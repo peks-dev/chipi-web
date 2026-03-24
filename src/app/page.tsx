@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Hero from "@/components/landing/Hero";
 
 const highlights = [
    {
@@ -125,11 +126,14 @@ export default function Home() {
                            </li>
                         ))}
                      </ul>
-                  </div>
-               </div>
-            </section>
+                   </div>
+                </div>
+             </section>
 
-            <section id="briefing" className="space-y-10">
+             {/* Test: Supabase Data */}
+             <Hero />
+
+             <section id="briefing" className="space-y-10">
                <div>
                   <p className="font-mono text-xs uppercase tracking-[0.3em] text-emerald-700">
                      Private Tour
