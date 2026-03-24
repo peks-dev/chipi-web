@@ -1,36 +1,146 @@
 @import "tailwindcss";
 
-:root {
-   --background: #f7f1eb;
-   --foreground: #0f172a;
-   --accent: #047857;
+@custom-variant dark {
+   &:where(.dark, .dark *) {
+      @slot;
+   }
+   @media (prefers-color-scheme: dark) {
+      &:where(:not(.light, .light *)) {
+         @slot;
+      }
+   }
 }
 
+/* ================================================
+   Tokens — Light mode (default)
+   Dominante: café · región yucateca
+   ================================================ */
+:root {
+   --background: #f7ede0; /* crema café — tono chukum/henequén */
+   --background-top: #fdf6ec; /* crema suave para navbar/cards */
+   --foreground: #3a1e0c; /* espresso — texto principal */
+   --button: #7a4a2a; /* café medio — CTA principal */
+   --surface: #faf3e8; /* superficie cálida */
+   --border: #d4b896; /* café claro — separadores */
+
+   /* Destinos — light */
+   --cenote: #1bc4d4; /* turquesa cenote */
+   --playa: #58b8e0; /* azul caribe */
+   --ruinas: #c9a235; /* piedra maya / ocre */
+   --colonial: #d4562a; /* terracota colonial */
+   --selva: #2a8a52; /* verde selva */
+}
+
+/* ================================================
+   Dark mode IMPLÍCITO
+   ================================================ */
+@media (prefers-color-scheme: dark) {
+   :root:not(.light) {
+      --background: #1e1208; /* espresso negro */
+      --background-top: #2c1e12; /* café oscuro */
+      --foreground: #f0d9b5; /* crema cálida */
+      --button: #c4905a; /* café dorado */
+      --surface: #261810; /* café profundo */
+      --border: #5a3820; /* café medio */
+
+      /* Destinos — dark (más luminosos para contrastar) */
+      --cenote: #35d8e8;
+      --playa: #7ccff0;
+      --ruinas: #e0bb55;
+      --colonial: #e8784e;
+      --selva: #4ab870;
+   }
+}
+
+/* ================================================
+   Dark mode EXPLÍCITO
+   ================================================ */
+.dark {
+   --background: #1e1208;
+   --background-top: #2c1e12;
+   --foreground: #f0d9b5;
+   --button: #c4905a;
+   --surface: #261810;
+   --border: #5a3820;
+   --cenote: #35d8e8;
+   --playa: #7ccff0;
+   --ruinas: #e0bb55;
+   --colonial: #e8784e;
+   --selva: #4ab870;
+}
+
+/* ================================================
+   Light mode EXPLÍCITO
+   ================================================ */
+.light {
+   --background: #f7ede0;
+   --background-top: #fdf6ec;
+   --foreground: #3a1e0c;
+   --button: #7a4a2a;
+   --surface: #faf3e8;
+   --border: #d4b896;
+   --cenote: #1bc4d4;
+   --playa: #58b8e0;
+   --ruinas: #c9a235;
+   --colonial: #d4562a;
+   --selva: #2a8a52;
+}
+
+/* ================================================
+      @theme inline — mapea CSS vars a Tailwind
+      ================================================ */
 @theme inline {
    --color-background: var(--background);
    --color-foreground: var(--foreground);
-   --color-accent: var(--accent);
-   --font-sans: var(--font-geist-sans);
+   --color-button: var(--button);
+   --color-surface: var(--surface);
+   --color-border: var(--border);
+   /* Destinos */
+   --color-cenote: var(--cenote);
+   --color-playa: var(--playa);
+   --color-ruinas: var(--ruinas);
+   --color-colonial: var(--colonial);
+   --color-selva: var(--selva);
+   /* Tipografías */
+   --font-sans: "Outfit", var(--font-geist-sans), system-ui, sans-serif;
+   --font-serif: "Cormorant Garamond", Georgia, serif;
    --font-mono: var(--font-geist-mono);
 }
 
-/*Overwrite openui internal container*/
+/* ================================================
+   Overwrite openui internal container
+   ================================================ */
 main > div {
    height: auto !important;
    flex-grow: 1 !important;
 }
 
+/* ================================================
+   reset css para elementos principales
+   ================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+   font-family: var(--font-serif);
+   font-weight: bold;
+}
+
+p {
+   color: var(--foreground);
+}
+button {
+   background: var(--button);
+   color: var(--background);
+   cursor: pointer;
+}
 body {
    margin: 0;
    min-height: 100vh;
-   background: radial-gradient(circle at top, #fff 0%, var(--background) 60%);
+   background: var(--background);
    color: var(--foreground);
-   font-family:
-      var(--font-sans),
-      "Geist",
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      sans-serif;
+   font-family: var(--font-sans);
 }
