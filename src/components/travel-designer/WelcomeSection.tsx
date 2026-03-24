@@ -23,15 +23,11 @@ export function WelcomeSection() {
    return (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
          <div className="flex max-w-2xl flex-col gap-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em]">
                {AGENT_NAME}
             </p>
-            <h1 className="text-3xl font-semibold text-slate-900">
-               {welcomeContent.title}
-            </h1>
-            <p className="text-base text-slate-600">
-               {welcomeContent.description}
-            </p>
+            <h1 className="text-3xl font-semibold">{welcomeContent.title}</h1>
+            <p className="text-base">{welcomeContent.description}</p>
          </div>
          <div className="flex flex-wrap justify-center gap-3">
             {starters.map((s) => (
@@ -40,7 +36,7 @@ export function WelcomeSection() {
                   type="button"
                   onClick={() => handleStarter(s.prompt)}
                   disabled={busy}
-                  className="rounded-full border border-emerald-100 bg-white/90 px-4 py-2 text-sm font-medium text-emerald-700 transition hover:border-emerald-200 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-full border px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                >
                   {s.displayText}
                </button>

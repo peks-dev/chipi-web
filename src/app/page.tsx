@@ -74,18 +74,18 @@ const peninsulaFocus = [
 
 export default function Home() {
    return (
-      <div className="overflow-scroll bg-linear-to-b from-[#f7f1eb] via-white to-white text-slate-900">
+      <div className="overflow-scroll">
          <div className="mx-auto overflow-scroll w-full max-w-5xl px-6 py-16 space-y-24">
             <section className="grid gap-16 lg:grid-cols-[2fr_1fr] lg:items-start">
                <div>
-                  <p className="font-mono text-sm uppercase tracking-[0.3em] text-emerald-700">
+                  <p className="font-mono text-sm uppercase tracking-[0.3em]">
                      Península México Tours
                   </p>
-                  <h1 className="mt-4 text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl">
+                  <h1 className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl">
                      Explora cenotes, ciudades mayas y costas vírgenes con un
                      solo scroll.
                   </h1>
-                  <p className="mt-6 text-lg text-slate-600">
+                  <p className="mt-6 text-lg ">
                      Este proyecto Next.js 14 combina Tailwind CSS, GSAP, React
                      Leaflet y Supabase para diseñar rutas memorables por
                      Yucatán, Campeche y Quintana Roo. El mapa y las
@@ -95,13 +95,13 @@ export default function Home() {
                   <div className="mt-8 flex flex-wrap gap-4">
                      <Link
                         href="/travel-designer"
-                        className="rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-700/30 transition hover:-translate-y-0.5"
+                        className="rounded-full px-6 py-3 text-sm font-semibold shadow-lg transition hover:-translate-y-0.5"
                      >
                         Abrir Travel Designer
                      </Link>
                      <a
                         href="#briefing"
-                        className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-600 hover:text-emerald-700"
+                        className="rounded-full px-6 py-3 text-sm font-semibold transition"
                      >
                         Ver briefing
                      </a>
@@ -118,12 +118,10 @@ export default function Home() {
                               key={item.title}
                               className="border-l-2 border-emerald-300 pl-4"
                            >
-                              <p className="text-sm font-semibold text-slate-900">
+                              <p className="text-sm font-semibold">
                                  {item.title}
                               </p>
-                              <p className="text-sm text-slate-600">
-                                 {item.copy}
-                              </p>
+                              <p className="text-sm">{item.copy}</p>
                            </li>
                         ))}
                      </ul>

@@ -12,7 +12,7 @@ const ChatInterface = dynamic(
       ssr: true,
       loading: () => (
          <div className="flex h-full w-full items-center justify-center bg-white/10">
-            <div className="animate-pulse text-sm text-slate-500">
+            <div className="animate-pulse text-sm">
                Cargando Travel Designer...
             </div>
          </div>
