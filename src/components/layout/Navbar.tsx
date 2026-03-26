@@ -48,6 +48,19 @@ const LEGAL_LINKS: MenuLink[] = [
    { href: "/politica-de-cookies", label: "Politica de Cookies" },
 ];
 
+// ─── Primary link ─────────────────────────────────────────────────────────────
+//
+// Estructura:
+//   <div overflow-hidden>          ← wrapper-máscara (estático)
+//     <Link ref={linkRef}>         ← GSAP anima yPercent en este elemento
+//       <span> indicador lineal    ← estado activo/hover vía CSS
+//       <span> texto del label     ← opacidad vía CSS
+//     </Link>
+//   </div>
+//
+// El efecto "text reveal" ocurre porque el link empieza en yPercent: 110
+// (debajo del wrapper) y sube a yPercent: 0. El wrapper lo enmascara.
+
 type PrimaryLinkProps = {
    href: string;
    label: string;
@@ -64,26 +77,55 @@ function PrimaryMenuLink({
    linkRef,
 }: PrimaryLinkProps) {
    return (
-      <Link
-         ref={linkRef}
-         href={href}
-         onClick={onClick}
-         className={`text-4xl font-semibold uppercase tracking-[0.12em] transition md:text-6xl ${
-            isActive ? "opacity-100" : "opacity-45 hover:opacity-70"
-         }`}
-         aria-current={isActive ? "page" : undefined}
-      >
-         <span className="flex items-center gap-3">
+      <div className="overflow-hidden pb-1 pt-0.5">
+         <Link
+            ref={linkRef}
+            href={href}
+            onClick={onClick}
+            aria-current={isActive ? "page" : undefined}
+            className="group flex items-end gap-4 md:gap-5"
+         >
+            {/*
+               Indicador lineal horizontal:
+               · Activo   → ancho fijo, completamente visible
+               · Inactivo → ancho 0, invisible
+               · Hover    → ancho parcial + semiopacidad
+               Transición: cubic-bezier suave, duración larga para que
+               el movimiento de la línea se sienta deliberado.
+            */}
             <span
-               className={`h-2.5 w-2.5 transition ${
-                  isActive ? "bg-current" : "bg-transparent"
-               }`}
+               className={[
+                  "mb-[0.3em] block h-3 w-3 shrink-0 bg-current md:h-4 md:w-4",
+                  "transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  isActive
+                     ? "scale-100 opacity-100"
+                     : "scale-0 opacity-0 group-hover:scale-75 group-hover:opacity-40",
+               ].join(" ")}
             />
-            {label}
-         </span>
-      </Link>
+
+            {/*
+               Texto:
+               · Activo   → opacidad plena
+               · Inactivo → opacidad 22% — establece jerarquía sin esconder
+               · Hover    → opacidad 62%
+            */}
+            <span
+               className={[
+                  "text-4xl font-semibold uppercase tracking-[0.12em] md:text-6xl",
+                  "transition-opacity duration-500 ease-out",
+                  isActive
+                     ? "opacity-100"
+                     : "opacity-[0.22] group-hover:opacity-[0.62]",
+               ].join(" ")}
+            >
+               {label}
+            </span>
+         </Link>
+      </div>
    );
 }
+
+// ─── Menu section ─────────────────────────────────────────────────────────────
 
 type MenuSectionProps = {
    title: string;
@@ -97,7 +139,7 @@ function MenuSection({ title, children, sectionRef }: MenuSectionProps) {
          ref={sectionRef}
          className="flex h-full flex-col justify-center gap-3 text-center"
       >
-         <span className="text-xs font-semibold uppercase tracking-[0.28em] opacity-70">
+         <span className="text-xs font-semibold uppercase tracking-[0.28em] opacity-40">
             {title}
          </span>
          {children}
@@ -105,20 +147,23 @@ function MenuSection({ title, children, sectionRef }: MenuSectionProps) {
    );
 }
 
+// ─── Navbar ───────────────────────────────────────────────────────────────────
+
 export default function Navbar() {
    const pathname = usePathname();
    const router = useRouter();
    const [isMenuVisible, setIsMenuVisible] = useState(false);
+
    const menuRef = useRef<HTMLElement | null>(null);
    const panelRef = useRef<HTMLDivElement | null>(null);
+   const footerRef = useRef<HTMLDivElement | null>(null); // divisor + secciones
    const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+   // Refs a los <Link> interiores — GSAP los desplaza en Y dentro del wrapper-máscara
    const primaryLinkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
    const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-   const openMenu = () => {
-      if (isMenuVisible) return;
-      setIsMenuVisible(true);
-   };
+   // ── Close ─────────────────────────────────────────────────────────────────
 
    const closeMenu = (onComplete?: () => void) => {
       if (!isMenuVisible || !panelRef.current || !menuRef.current) {
@@ -127,7 +172,7 @@ export default function Navbar() {
          return;
       }
 
-      const primaryLinks = primaryLinkRefs.current.filter(Boolean);
+      const links = primaryLinkRefs.current.filter(Boolean);
       const sections = sectionRefs.current.filter(Boolean);
 
       timelineRef.current?.kill();
@@ -139,30 +184,29 @@ export default function Navbar() {
       });
 
       timelineRef.current
-         .to(sections.slice().reverse(), {
+         // Footer desaparece primero — discreto, rápido
+         .to([footerRef.current, ...sections], {
             autoAlpha: 0,
-            y: 10,
-            duration: 0.18,
-            stagger: 0.04,
+            duration: 0.2,
             ease: "power2.in",
          })
+         // Links se hunden de vuelta bajo sus wrappers — inverso del reveal
+         // stagger from:"end" para que el último link entre primero (más natural al cerrar)
          .to(
-            primaryLinks.slice().reverse(),
+            links,
             {
-               autoAlpha: 0,
-               x: -10,
-               duration: 0.18,
-               stagger: 0.028,
-               ease: "power1.inOut",
+               yPercent: 110,
+               duration: 0.4,
+               stagger: { each: 0.05, from: "end" },
+               ease: "power3.in",
             },
-            "-=0.1",
+            "<",
          )
+         // Panel se desvanece — el último trazo
          .to(
             panelRef.current,
             {
                autoAlpha: 0,
-               y: 18,
-               scale: 0.985,
                duration: 0.26,
                ease: "power2.inOut",
             },
@@ -174,93 +218,94 @@ export default function Navbar() {
    const toggleMenu = () => {
       if (isMenuVisible) {
          closeMenu();
-         return;
+      } else {
+         setIsMenuVisible(true);
       }
-
-      openMenu();
    };
 
    const handleInternalNavigation =
       (href: string): React.MouseEventHandler<HTMLAnchorElement> =>
       (event) => {
          event.preventDefault();
-
          if (pathname === href) {
             closeMenu();
             return;
          }
-
-         closeMenu(() => {
-            router.push(href);
-         });
+         closeMenu(() => router.push(href));
       };
+
+   // ── Animation on open ─────────────────────────────────────────────────────
 
    useEffect(() => {
       if (!isMenuVisible || !menuRef.current || !panelRef.current) return;
 
-      const primaryLinks = primaryLinkRefs.current.filter(Boolean);
+      const links = primaryLinkRefs.current.filter(Boolean);
       const sections = sectionRefs.current.filter(Boolean);
 
       timelineRef.current?.kill();
 
-      gsap.set(menuRef.current, {
-         autoAlpha: 1,
-         pointerEvents: "auto",
-      });
-      gsap.set(panelRef.current, {
-         autoAlpha: 0,
-         y: 20,
-         scale: 0.985,
-         transformOrigin: "top right",
-      });
-      gsap.set(primaryLinks, {
-         autoAlpha: 0,
-         x: -12,
-      });
-      gsap.set(sections, {
-         autoAlpha: 0,
-         y: 16,
-      });
+      // Estados iniciales
+      gsap.set(menuRef.current, { autoAlpha: 1, pointerEvents: "auto" });
+      gsap.set(panelRef.current, { autoAlpha: 0 });
+      // Links arrancan debajo de sus wrappers-máscara
+      gsap.set(links, { yPercent: 110 });
+      // Footer e secciones invisibles
+      gsap.set([footerRef.current, ...sections], { autoAlpha: 0 });
 
       timelineRef.current = gsap.timeline();
+
       timelineRef.current
+         // 1. Panel aparece con fade limpio — sin movimiento propio.
+         //    El movimiento lo protagonizan los links; el panel quieto
+         //    da la sensación de "escenario que se ilumina".
          .to(panelRef.current, {
             autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.34,
+            duration: 0.3,
             ease: "power2.out",
          })
+
+         // 2. Text reveal: los links suben desde abajo del wrapper.
+         //    power4.out → arranque veloz, deceleración muy orgánica.
+         //    Es la curva que produce la sensación editorial de lujo.
+         //    stagger 0.08 = suficiente para leer la secuencia, sin teatralidad.
          .to(
-            primaryLinks,
+            links,
+            {
+               yPercent: 0,
+               duration: 0.62,
+               stagger: 0.08,
+               ease: "power4.out",
+            },
+            "-=0.12",
+         )
+
+         // 3. Footer y secciones aparecen cuando los links ya aterrizaron
+         .to(
+            footerRef.current,
             {
                autoAlpha: 1,
-               x: 0,
-               duration: 0.3,
-               stagger: 0.03,
+               duration: 0.35,
                ease: "power2.out",
-               onComplete: () => {
-                  gsap.set(primaryLinks, { clearProps: "opacity,visibility,transform" });
-               },
             },
-            "-=0.16",
+            "-=0.08",
          )
          .to(
             sections,
             {
                autoAlpha: 1,
-               y: 0,
-               duration: 0.28,
-               stagger: 0.06,
+               duration: 0.3,
+               stagger: 0.07,
                ease: "power2.out",
             },
-            "-=0.18",
+            "<+=0.05",
          );
 
       return () => {
          timelineRef.current?.kill();
       };
    }, [isMenuVisible]);
+
+   // ─────────────────────────────────────────────────────────────────────────
 
    return (
       <header className="fixed top-0 z-30 w-full px-3 py-2 md:px-4 md:py-3">
@@ -297,35 +342,48 @@ export default function Navbar() {
                         className="h-full rounded-[1.75rem] bg-surface p-6 shadow-[0_18px_40px_rgba(15,23,42,0.12)] md:p-8"
                      >
                         <div className="flex h-full flex-col justify-between gap-10">
-                           <div className="flex flex-col gap-4 md:gap-5">
+                           {/* Links primarios — cada uno tiene su wrapper-máscara en PrimaryMenuLink */}
+                           <div className="flex flex-col">
                               {PRIMARY_LINKS.map((link, index) => (
                                  <PrimaryMenuLink
                                     key={link.href}
                                     href={link.href}
                                     label={link.label}
                                     isActive={pathname === link.href}
-                                    onClick={handleInternalNavigation(link.href)}
-                                    linkRef={(element) => {
-                                       primaryLinkRefs.current[index] = element;
+                                    onClick={handleInternalNavigation(
+                                       link.href,
+                                    )}
+                                    linkRef={(el) => {
+                                       primaryLinkRefs.current[index] = el;
                                     }}
                                  />
                               ))}
                            </div>
 
-                           <div className="grid gap-8 border-t border-current/10 pt-6 md:grid-cols-2 md:gap-12">
+                           {/* Secciones inferiores — el ref está en el wrapper completo */}
+                           <div
+                              ref={footerRef}
+                              className="grid gap-8 border-t border-current/10 pt-6 md:grid-cols-2 md:gap-12"
+                           >
                               <MenuSection
                                  title="Contacto"
-                                 sectionRef={(element) => {
-                                    sectionRefs.current[0] = element;
+                                 sectionRef={(el) => {
+                                    sectionRefs.current[0] = el;
                                  }}
                               >
                                  {CONTACT_LINKS.map((link) => (
                                     <a
                                        key={link.href}
                                        href={link.href}
-                                       target={link.external ? "_blank" : undefined}
-                                       rel={link.external ? "noreferrer" : undefined}
-                                       className="text-sm transition hover:opacity-70 md:text-base"
+                                       target={
+                                          link.external ? "_blank" : undefined
+                                       }
+                                       rel={
+                                          link.external
+                                             ? "noreferrer"
+                                             : undefined
+                                       }
+                                       className="text-sm opacity-50 transition-opacity duration-300 hover:opacity-100 md:text-base"
                                     >
                                        {link.label}
                                     </a>
@@ -334,16 +392,18 @@ export default function Navbar() {
 
                               <MenuSection
                                  title="Legal"
-                                 sectionRef={(element) => {
-                                    sectionRefs.current[1] = element;
+                                 sectionRef={(el) => {
+                                    sectionRefs.current[1] = el;
                                  }}
                               >
                                  {LEGAL_LINKS.map((link) => (
                                     <Link
                                        key={link.href}
                                        href={link.href}
-                                       onClick={handleInternalNavigation(link.href)}
-                                       className="text-sm transition hover:opacity-70 md:text-base"
+                                       onClick={handleInternalNavigation(
+                                          link.href,
+                                       )}
+                                       className="text-sm opacity-50 transition-opacity duration-300 hover:opacity-100 md:text-base"
                                     >
                                        {link.label}
                                     </Link>
