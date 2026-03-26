@@ -36,7 +36,7 @@ export default function RootLayout({
       >
          <body className="h-screen bg-background text-foreground antialiased">
             <ThemeProvider>
-               <div className="flex max-h-full h-full flex-col relative">
+               <div className="flex max-h-full h-full flex-col relative overflow-scroll">
                   <Navbar />
                   <main className="flex grow">{children}</main>
                </div>

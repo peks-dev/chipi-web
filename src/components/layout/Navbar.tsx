@@ -13,7 +13,7 @@ const ThemeToggle = dynamic(
 
 export default function Navbar() {
    return (
-      <header className="bg-background py-2 px-4 backdrop-blur sticky">
+      <header className="py-2 px-4 fixed z-30 w-full top-0">
          <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
             <Link href="/" className="text-base font-semibold tracking-wide ">
                <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-6 py-4">
