@@ -1,5 +1,4 @@
 @import "tailwindcss";
-
 @custom-variant dark {
    &:where(.dark, .dark *) {
       @slot;
@@ -10,7 +9,6 @@
       }
    }
 }
-
 /* ================================================
    Tokens — Light mode (default)
    Dominante: café · región yucateca
@@ -22,15 +20,16 @@
    --button: #7a4a2a; /* café medio — CTA principal */
    --surface: #faf3e8; /* superficie cálida */
    --border: #d4b896; /* café claro — separadores */
-
    /* Destinos — light */
    --cenote: #1bc4d4; /* turquesa cenote */
    --playa: #58b8e0; /* azul caribe */
    --ruinas: #c9a235; /* piedra maya / ocre */
    --colonial: #d4562a; /* terracota colonial */
    --selva: #2a8a52; /* verde selva */
+   --hacienda: #c4607a; /* rosa yucateco */
+   --museo: #5c6b8a; /* azul pizarra */
+   --pueblo-magico: #7a4a9a; /* violeta místico */
 }
-
 /* ================================================
    Dark mode IMPLÍCITO
    ================================================ */
@@ -42,16 +41,17 @@
       --button: #c4905a; /* café dorado */
       --surface: #261810; /* café profundo */
       --border: #5a3820; /* café medio */
-
       /* Destinos — dark (más luminosos para contrastar) */
       --cenote: #35d8e8;
       --playa: #7ccff0;
       --ruinas: #e0bb55;
       --colonial: #e8784e;
       --selva: #4ab870;
+      --hacienda: #e08095;
+      --museo: #8090b8;
+      --pueblo-magico: #a070c8;
    }
 }
-
 /* ================================================
    Dark mode EXPLÍCITO
    ================================================ */
@@ -67,8 +67,10 @@
    --ruinas: #e0bb55;
    --colonial: #e8784e;
    --selva: #4ab870;
+   --hacienda: #e08095;
+   --museo: #8090b8;
+   --pueblo-magico: #a070c8;
 }
-
 /* ================================================
    Light mode EXPLÍCITO
    ================================================ */
@@ -84,8 +86,10 @@
    --ruinas: #c9a235;
    --colonial: #d4562a;
    --selva: #2a8a52;
+   --hacienda: #c4607a;
+   --museo: #5c6b8a;
+   --pueblo-magico: #7a4a9a;
 }
-
 /* ================================================
       @theme inline — mapea CSS vars a Tailwind
       ================================================ */
@@ -101,12 +105,14 @@
    --color-ruinas: var(--ruinas);
    --color-colonial: var(--colonial);
    --color-selva: var(--selva);
+   --color-hacienda: var(--hacienda);
+   --color-museo: var(--museo);
+   --color-pueblo-magico: var(--pueblo-magico);
    /* Tipografías */
    --font-sans: "Outfit", var(--font-geist-sans), system-ui, sans-serif;
    --font-serif: "Cormorant Garamond", Georgia, serif;
    --font-mono: var(--font-geist-mono);
 }
-
 /* ================================================
    Overwrite openui internal container
    ================================================ */
@@ -114,11 +120,9 @@ main > div {
    height: auto !important;
    flex-grow: 1 !important;
 }
-
 /* ================================================
    reset css para elementos principales
    ================================================ */
-
 h1,
 h2,
 h3,
@@ -128,7 +132,6 @@ h6 {
    font-family: var(--font-serif);
    font-weight: bold;
 }
-
 p {
    color: var(--foreground);
 }
