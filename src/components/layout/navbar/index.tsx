@@ -5,7 +5,10 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import LogoSite from "@/components/layout/Logo";
-import { FOOTER_SECTIONS, PRIMARY_LINKS } from "@/components/layout/navbar/navbar.data";
+import {
+   FOOTER_SECTIONS,
+   PRIMARY_LINKS,
+} from "@/components/layout/navbar/navbar.data";
 import { FooterMenuLink } from "@/components/layout/navbar/FooterMenuLink";
 import { MenuSection } from "@/components/layout/navbar/MenuSection";
 import { PrimaryMenuLink } from "@/components/layout/navbar/PrimaryMenuLink";
@@ -129,7 +132,7 @@ export default function Navbar() {
                isNavbarHidden ? "-translate-y-full" : "translate-y-0",
             ].join(" ")}
          >
-            <div className="mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
+            <div className="mx-auto grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-4">
                <div className="flex justify-start">
                   <ThemeToggle />
                </div>

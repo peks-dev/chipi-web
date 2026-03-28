@@ -47,6 +47,12 @@ export default function Hero() {
          ref={containerRef}
          className="flex flex-col items-center gap-3 px-2 text-center sm:px-0 md:gap-4"
       >
+         <p
+            data-welcome-hero="item"
+            className="uppercase tracking-[0.3em] opacity-0 text-sm font-semibold"
+         >
+            chipi - chipi
+         </p>
          <h1
             data-welcome-hero="item"
             className="text-[4.5rem] leading-none uppercase tracking-[0.08em] opacity-0 sm:text-[6rem] md:text-[7.5rem] lg:text-[9rem]"
@@ -55,7 +61,7 @@ export default function Hero() {
          </h1>
          <p
             data-welcome-hero="item"
-            className="max-w-[12ch] text-[1.9rem] leading-none text-balance opacity-0 sm:max-w-none sm:text-[2.8rem] md:text-[3.75rem] lg:text-[4.5rem]"
+            className=" text-[1.9rem] leading-none text-balance opacity-0 sm:max-w-none sm:text-[2.8rem] md:text-[3.75rem] lg:text-[4.5rem]"
          >
             privados y relajados
          </p>
@@ -74,15 +80,6 @@ export default function Hero() {
             >
                <Button variant="secondary" className="w-full sm:w-auto">
                   tour personalizado
-               </Button>
-            </Link>
-            <Link
-               href="/map"
-               data-welcome-hero="item"
-               className="w-full opacity-0 sm:w-auto"
-            >
-               <Button variant="secondary" className="w-full sm:w-auto">
-                  explorar mapa
                </Button>
             </Link>
          </nav>
