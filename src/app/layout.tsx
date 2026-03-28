@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "@openuidev/react-ui/components.css";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
+import Navbar from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/layout/theme/ThemeProvider";
 import { Outfit, Cormorant_Garamond } from "next/font/google";
 
@@ -36,7 +36,10 @@ export default function RootLayout({
       >
          <body className="h-screen bg-background text-foreground antialiased">
             <ThemeProvider>
-               <div className="flex max-h-full h-full flex-col relative overflow-scroll">
+               <div
+                  id="app-scroll-container"
+                  className="relative flex h-full max-h-full flex-col overflow-scroll"
+               >
                   <Navbar />
                   <main className="flex grow">{children}</main>
                </div>
