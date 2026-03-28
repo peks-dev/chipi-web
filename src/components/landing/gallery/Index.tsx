@@ -24,7 +24,7 @@ const galleryItems: GalleryItem[] = [
    },
    {
       id: "cenote-3",
-      title: "Cenotes",
+      title: "Cenotes cristalinos",
       subtitle: "Agua fresca, piedra caliza, oasis natural",
       desktopImageSrc: "/destinys-gallery/cenote/cenote-desktop.webp",
       mobileImageSrc: "/destinys-gallery/cenote/cenote-mobile.webp",
@@ -33,7 +33,7 @@ const galleryItems: GalleryItem[] = [
    },
    {
       id: "playa-4",
-      title: "Playas",
+      title: "Playas hermosas",
       subtitle: "Horizonte abierto, sal marina y luz intensa.",
       desktopImageSrc: "/destinys-gallery/playa/playa-desktop.webp",
       mobileImageSrc: "/destinys-gallery/playa/playa-mobile.webp",
@@ -51,7 +51,7 @@ const galleryItems: GalleryItem[] = [
    },
    {
       id: "selva-6",
-      title: "Selva",
+      title: "Selvas y fauna",
       subtitle: "Senderos húmedos y naturaleza cerrada.",
       desktopImageSrc: "/destinys-gallery/selva/celestun-desktop.webp",
       mobileImageSrc: "/destinys-gallery/selva/celestun-mobile.webp",
@@ -60,7 +60,7 @@ const galleryItems: GalleryItem[] = [
    },
    {
       id: "hacienda-7",
-      title: "Haciendas",
+      title: "Haciendas coloniales",
       subtitle: "Arquitectura detallada y herencia material.",
       desktopImageSrc: "/destinys-gallery/haciendas/hacienda-desktop.webp",
       mobileImageSrc: "/destinys-gallery/haciendas/hacienda-mobile.webp",
@@ -69,7 +69,7 @@ const galleryItems: GalleryItem[] = [
    },
    {
       id: "museo-8",
-      title: "Museos",
+      title: "Museos interesantes",
       subtitle: "Objetos, narrativa curada y detalle histórico.",
       desktopImageSrc: "/destinys-gallery/museo/museo-desktop.webp",
       mobileImageSrc: "/destinys-gallery/museo/museo-mobile.webp",

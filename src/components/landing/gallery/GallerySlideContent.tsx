@@ -1,66 +1,53 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import type { GalleryItem } from "./types";
 
 interface GallerySlideContentProps {
+   indicators: ReactNode;
+   controlls: ReactNode;
    detailsRef: RefObject<HTMLDivElement | null>;
    item: GalleryItem;
 }
 
 export default function GallerySlideContent({
+   indicators,
+   controlls,
    detailsRef,
    item,
 }: GallerySlideContentProps) {
    return (
-      <>
-         <div className="flex items-start justify-between gap-3">
-            <div
-               className="max-w-52 rounded-full px-3 py-2 backdrop-blur-md"
-               style={{
-                  border: "1px solid color-mix(in srgb, var(--border) 48%, transparent)",
-                  background:
-                     "color-mix(in srgb, var(--background-top) 58%, transparent)",
-               }}
-            >
-               <p className="text-[10px] font-semibold uppercase tracking-[0.32em]">
-                  Península mexicana
-               </p>
-            </div>
+      <div
+         ref={detailsRef}
+         className="w-full rounded-3xl p-4 backdrop-blur-md sm:p-6"
+         style={{
+            border:
+               "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
+            background:
+               "color-mix(in srgb, var(--background-top) 60%, transparent)",
+         }}
+      >
+         <div className="flex items-center gap-4 mb-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em]">
+               Tipos de destinos
+            </p>
+            {indicators}
          </div>
 
-         <div className="flex flex-1 items-center">
-            <div
-               ref={detailsRef}
-               className="w-full max-w-sm rounded-3xl p-5 backdrop-blur-md sm:max-w-md sm:p-6"
-               style={{
-                  border: "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
-                  background:
-                     "color-mix(in srgb, var(--background-top) 60%, transparent)",
-               }}
-            >
-               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em]">
-                  Tipos de destinos
-               </p>
-               <h2
-                  id="gallery-section-title"
-                  className="text-4xl leading-none sm:text-5xl"
-               >
-                  {item.title}
-               </h2>
-               <p className="mt-5 max-w-xs text-sm leading-6 sm:text-base">
-                  {item.subtitle}
-               </p>
-               <div
-                  className="mt-5 h-1 w-16"
-                  style={{
-                     background:
-                        "color-mix(in srgb, var(--gallery-accent) 72%, white)",
-                  }}
-               />
-            </div>
+         <h2
+            id="gallery-section-title"
+            className="text-4xl leading-none sm:text-5xl"
+         >
+            {item.title}
+         </h2>
+         <p className="mt-5 max-w-xs text-sm leading-6 sm:text-base">
+            {item.subtitle}
+         </p>
+
+         <div className="mt-2 flex items-center gap-4">
+            <div className="min-w-0 flex-1">{controlls}</div>
          </div>
-      </>
+      </div>
    );
 }

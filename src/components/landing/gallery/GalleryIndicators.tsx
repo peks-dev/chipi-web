@@ -20,7 +20,7 @@ export default function GalleryIndicators({
    return (
       <div
          ref={railRef}
-         className="flex min-h-8 items-center justify-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+         className="flex min-h-8 items-center justify-around grow overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
          {items.map((item, index) => {
             const isActive = index === activeIndex;
@@ -30,13 +30,13 @@ export default function GalleryIndicators({
                   key={item.id}
                   type="button"
                   onClick={() => onSelect(index)}
-                  className="shrink-0 rounded-full p-1"
+                  className="shrink-0 rounded-full"
                   aria-pressed={isActive}
                   aria-label={`Mostrar ${item.title}`}
                   title={item.title}
                >
                   <span
-                     className="block h-3 w-3 rounded-full border sm:h-3.5 sm:w-3.5"
+                     className="block h-3 w-3 rounded-full"
                      style={{
                         borderColor: isActive
                            ? "color-mix(in srgb, var(--gallery-accent) 58%, white)"

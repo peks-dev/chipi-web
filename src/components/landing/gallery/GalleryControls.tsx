@@ -12,19 +12,8 @@ export default function GalleryControls({
    onPrevious,
 }: GalleryControlsProps) {
    return (
-      <div
-         className="flex flex-col gap-4 rounded-3xl p-4 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-5"
-         style={{
-            border: "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
-            background:
-               "color-mix(in srgb, var(--background-top) 62%, transparent)",
-         }}
-      >
-         <p className="max-w-lg text-sm leading-6">
-            Abre el mapa para explorar ubicaciones, regiones y destinos
-            populares dentro de cada categoría.
-         </p>
-         <div className="flex items-center gap-2">
+      <div className="mt-2 flex items-center gap-3 sm:flex-row sm:items-center sm:justify-between">
+         <div className="flex gap-2">
             <button
                type="button"
                onClick={onPrevious}
@@ -67,13 +56,22 @@ export default function GalleryControls({
                   <path d="m9 18 6-6-6-6" />
                </svg>
             </button>
-            <Link
-               href="/map"
-               className="inline-flex h-10 items-center justify-center rounded-full border border-button bg-button px-5 text-sm font-semibold text-background transition-all duration-200 hover:brightness-110 active:brightness-90"
-            >
-               Explorar mapa
-            </Link>
          </div>
+
+         <div
+            className="h-1 w-1 shrink-0 grow"
+            style={{
+               background:
+                  "color-mix(in srgb, var(--gallery-accent) 72%, white)",
+            }}
+         />
+
+         <Link
+            href="/map"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-button bg-button px-5 text-sm font-semibold text-background transition-all duration-200 hover:brightness-110 active:brightness-90"
+         >
+            Explorar mapa
+         </Link>
       </div>
    );
 }

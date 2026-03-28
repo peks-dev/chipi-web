@@ -123,22 +123,25 @@ export default function GallerySectionClient({
                </div>
 
                <div className="relative flex h-full flex-col px-4 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-6">
-                  <GallerySlideContent
-                     detailsRef={detailsRef}
-                     item={activeItem}
-                  />
-
-                  <div className="mt-auto flex flex-col gap-3">
-                     <GalleryIndicators
-                        activeIndex={activeIndex}
-                        items={items}
-                        railRef={railRef}
-                        onSelect={handleSelect}
-                     />
-                     <GalleryControls
-                        onPrevious={() => moveBy(-1)}
-                        onNext={() => moveBy(1)}
-                     />
+                  <div className="absolute bottom-4 left-1/2 z-10 w-[min(95%,26rem)] -translate-x-1/2 sm:bottom-6 sm:left-6 sm:w-full sm:max-w-md sm:translate-x-0">
+                     <GallerySlideContent
+                        detailsRef={detailsRef}
+                        item={activeItem}
+                        controlls={
+                           <GalleryControls
+                              onPrevious={() => moveBy(-1)}
+                              onNext={() => moveBy(1)}
+                           />
+                        }
+                        indicators={
+                           <GalleryIndicators
+                              activeIndex={activeIndex}
+                              items={items}
+                              railRef={railRef}
+                              onSelect={handleSelect}
+                           />
+                        }
+                     ></GallerySlideContent>
                   </div>
                </div>
             </div>
