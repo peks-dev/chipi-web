@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "@openuidev/react-ui/components.css";
 import "./globals.css";
 import Navbar from "@/components/layout/navbar";
@@ -23,22 +24,28 @@ export const metadata: Metadata = {
    description: "Tours minimalistas en la península mexicana.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
    children,
 }: Readonly<{
    children: React.ReactNode;
 }>) {
+   const cookieStore = await cookies();
+   const themeCookie = cookieStore.get("theme")?.value;
+
+   const htmlClass =
+      themeCookie === "dark" ? "dark" : themeCookie === "light" ? "light" : "";
+
    return (
       <html
          lang="en"
          suppressHydrationWarning
-         className={`${cormorant.variable} ${outfit.variable} h-full antialiased`}
+         className={`${cormorant.variable} ${outfit.variable} h-full antialiased ${htmlClass}`}
       >
-         <body className="h-screen bg-background text-foreground antialiased">
+         <body className="min-h-screen bg-background text-foreground antialiased">
             <ThemeProvider>
                <div
                   id="app-scroll-container"
-                  className="relative flex h-full max-h-full flex-col overflow-scroll"
+                  className="relative flex flex-col"
                >
                   <Navbar />
                   <main className="flex grow">{children}</main>
