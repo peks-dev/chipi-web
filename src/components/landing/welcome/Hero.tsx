@@ -71,7 +71,7 @@ export default function Hero() {
                data-welcome-hero="item"
                className="w-full opacity-0 sm:w-auto"
             >
-               <Button className="w-full sm:w-auto">ver tours</Button>
+               <Button className="w-full sm:w-auto">catalogo de tours</Button>
             </Link>
             <Link
                href="/travel-designer"
@@ -79,7 +79,7 @@ export default function Hero() {
                className="w-full opacity-0 sm:w-auto"
             >
                <Button variant="secondary" className="w-full sm:w-auto">
-                  tour personalizado
+                  diseñar tour
                </Button>
             </Link>
          </nav>
