@@ -21,8 +21,8 @@ export default function MapPage() {
                </p>
             </div>
 
-            <div className="rounded-[2rem] bg-surface p-6 shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
-               <div className="flex min-h-[420px] items-center justify-center rounded-[1.5rem] border border-current/10 border-dashed px-6 text-center">
+            <div className="rounded-4xl bg-surface p-6 shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
+               <div className="flex min-h-105 items-center justify-center rounded-3xl border border-current/10 border-dashed px-6 text-center">
                   <p className="max-w-md text-sm leading-7 opacity-70 md:text-base">
                      Placeholder del mapa. Sustituye este bloque por tu
                      implementacion final cuando integres el mapa real.

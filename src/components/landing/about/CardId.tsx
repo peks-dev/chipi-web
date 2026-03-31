@@ -2,14 +2,7 @@
 
 import { useRef, useState, useEffect, ReactNode } from "react";
 import gsap from "gsap";
-import {
-   Globe,
-   Phone,
-   Utensils,
-   Trophy,
-   MessageCircle,
-   MapPin,
-} from "lucide-react";
+import { Globe, Utensils, Trophy, MapPin } from "lucide-react";
 import Image from "next/image";
 import { FacebookIcon, Pattern1, WhatsappIcon } from "@/components/layout/svgs";
 
