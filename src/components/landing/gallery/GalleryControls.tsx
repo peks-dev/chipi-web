@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Arrow } from "@/components/layout/svgs";
 
 interface GalleryControlsProps {
    onNext: () => void;
