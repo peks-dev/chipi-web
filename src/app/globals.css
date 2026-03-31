@@ -95,6 +95,7 @@
       ================================================ */
 @theme inline {
    --color-background: var(--background);
+   --color-background-top: var(--background-top);
    --color-foreground: var(--foreground);
    --color-button: var(--button);
    --color-surface: var(--surface);

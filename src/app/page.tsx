@@ -1,7 +1,9 @@
-import Hero from "@/components/landing/Hero";
 import GallerySection from "@/components/landing/gallery/Index";
 import WelcomeSection from "@/components/landing/welcome/Index";
 import PrivateTourSection from "@/components/landing/journaling/Index";
+import CustomSection from "@/components/landing/custom/Index";
+import TransportSection from "@/components/landing/transport/Index";
+import AboutSection from "@/components/landing/about/Index";
 
 export default function Home() {
    return (
@@ -9,9 +11,10 @@ export default function Home() {
          <div>
             <WelcomeSection />
             <PrivateTourSection />
+            <CustomSection />
             <GallerySection />
-            {/* Test: Supabase Data */}
-            <Hero />
+            <TransportSection />
+            <AboutSection />
          </div>
       </div>
    );

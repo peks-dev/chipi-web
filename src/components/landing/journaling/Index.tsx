@@ -236,7 +236,7 @@ export default function PrivateTourSection() {
                </div>
 
                {/* ── LISTA ── */}
-               <ol className="flex flex-col gap-2 max-w-125 lg:flex-1">
+               <ol className="flex flex-col gap-1 lg:gap-3 max-w-125 lg:flex-1">
                   {STEPS.map((step, i) => (
                      <TourStep
                         key={step.label}
