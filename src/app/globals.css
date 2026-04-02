@@ -146,3 +146,15 @@ body {
    color: var(--foreground);
    font-family: var(--font-sans);
 }
+
+/* ================================================
+   Scrollbar — ocultar manteniendo funcionalidad
+   ================================================ */
+.scrollbar-hidden {
+   scrollbar-width: none; /* Firefox */
+   -ms-overflow-style: none; /* IE/Edge legacy */
+}
+.scrollbar-hidden::-webkit-scrollbar {
+   display: none; /* Chrome/Safari/Edge */
+}
+
