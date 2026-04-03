@@ -1,60 +1,97 @@
 import type { Metadata } from "next";
+import { getTourById, getToursDiscoveryData } from "@/components/tours/data";
+import { ToursDiscovery } from "@/components/tours/ToursDiscovery";
 
-export const metadata: Metadata = {
+export const revalidate = 300;
+
+const DEFAULT_METADATA = {
    title: "Tours | chipi-chipi",
-   description: "Selección de tours y experiencias de chipi-chipi.",
+   description:
+      "Catálogo dinámico de tours de chipi-chipi con filtros por experiencia, intensidad, duración y presupuesto.",
 };
 
-const tours = [
-   {
-      title: "Tour Placeholder 01",
-      description:
-         "Sustituye esta tarjeta por tu primer tour real con nombre, descripcion y CTA.",
-   },
-   {
-      title: "Tour Placeholder 02",
-      description:
-         "Puedes usar esta segunda tarjeta para otra experiencia destacada o categoria.",
-   },
-   {
-      title: "Tour Placeholder 03",
-      description:
-         "Deja aqui un tercer tour o una propuesta especial mientras completas el contenido.",
-   },
-];
+function getSearchParamValue(
+   value: string | string[] | undefined,
+): string | null {
+   if (Array.isArray(value)) {
+      return value[0] ?? null;
+   }
 
-export default function ToursPage() {
+   return value ?? null;
+}
+
+export async function generateMetadata({
+   searchParams,
+}: {
+   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}): Promise<Metadata> {
+   const params = await searchParams;
+   const requestedTourId = getSearchParamValue(params.tour);
+
+   if (!requestedTourId) {
+      return DEFAULT_METADATA;
+   }
+
+   const tour = await getTourById(requestedTourId);
+
+   if (!tour) {
+      return DEFAULT_METADATA;
+   }
+
+   const primaryDestination =
+      tour.destinations.find((destination) => destination.isPrimary) ??
+      tour.destinations[0] ??
+      null;
+
+   const imageUrl =
+      primaryDestination?.imageUrl?.[0] ??
+      tour.destinations.find((destination) => destination.imageUrl?.length)?.imageUrl?.[0] ??
+      undefined;
+
+   const title = `${tour.name} | chipi-chipi`;
+   const description =
+      tour.shortDescription ||
+      `Descubre ${tour.name} en el catálogo de tours de chipi-chipi.`;
+
+   return {
+      title,
+      description,
+      openGraph: {
+         title,
+         description,
+         type: "website",
+         images: imageUrl ? [{ url: imageUrl, alt: tour.name }] : undefined,
+      },
+      twitter: {
+         card: imageUrl ? "summary_large_image" : "summary",
+         title,
+         description,
+         images: imageUrl ? [imageUrl] : undefined,
+      },
+   };
+}
+
+export default async function ToursPage({
+   searchParams,
+}: {
+   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+   const [params, data] = await Promise.all([
+      searchParams,
+      getToursDiscoveryData(),
+   ]);
+
+   const requestedTourId = getSearchParamValue(params.tour);
+   const initialSelectedTourId = data.tours.some(
+      (tour) => tour.id === requestedTourId,
+   )
+      ? requestedTourId
+      : null;
+
    return (
-      <section className="mx-auto flex w-full max-w-5xl px-6 pb-16 pt-28 md:pt-36">
-         <div className="flex w-full flex-col gap-8">
-            <div className="space-y-3">
-               <span className="text-xs font-semibold uppercase tracking-[0.28em] opacity-70">
-                  Experiences
-               </span>
-               <h1 className="text-4xl font-semibold md:text-6xl">Tours</h1>
-               <p className="max-w-2xl text-sm leading-7 opacity-75 md:text-base">
-                  Esta pagina ya tiene una estructura minima para listar tours sin
-                  romper el render. Puedes reemplazar las tarjetas por contenido
-                  real cuando lo tengas listo.
-               </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-               {tours.map((tour) => (
-                  <article
-                     key={tour.title}
-                     className="rounded-[1.75rem] bg-surface p-6 shadow-[0_20px_50px_rgba(15,23,42,0.08)]"
-                  >
-                     <div className="space-y-3">
-                        <h2 className="text-2xl font-semibold">{tour.title}</h2>
-                        <p className="text-sm leading-7 opacity-75 md:text-base">
-                           {tour.description}
-                        </p>
-                     </div>
-                  </article>
-               ))}
-            </div>
-         </div>
-      </section>
+      <ToursDiscovery
+         data={data}
+         initialSelectedTourId={initialSelectedTourId}
+      />
    );
 }

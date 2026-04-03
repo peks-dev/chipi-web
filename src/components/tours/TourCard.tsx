@@ -1,0 +1,135 @@
+"use client";
+
+import { ArrowRight, Clock3, MapPinned, Wallet } from "lucide-react";
+import {
+   formatCurrency,
+   formatDuration,
+   getIntensityMeta,
+   getTourAccent,
+   getTourCategoryTags,
+} from "./utils";
+import type { TourDiscoveryItem } from "./types";
+
+interface TourCardProps {
+   tour: TourDiscoveryItem;
+   onOpen: () => void;
+}
+
+function IntensityDots({
+   value,
+   accentColor,
+}: {
+   value: number;
+   accentColor: string;
+}) {
+   return (
+      <div className="flex items-center justify-center gap-1.5">
+         {Array.from({ length: 5 }).map((_, index) => (
+            <span
+               key={index}
+               className="h-2.5 w-2.5 rounded-full"
+               style={{
+                  backgroundColor:
+                     index < value
+                        ? accentColor
+                        : "color-mix(in srgb, var(--border) 75%, transparent)",
+               }}
+            />
+         ))}
+      </div>
+   );
+}
+
+export function TourCard({ tour, onOpen }: TourCardProps) {
+   const accent = getTourAccent(tour);
+   const intensity = getIntensityMeta(tour.intensity);
+   const tags = getTourCategoryTags(tour);
+
+   return (
+      <button
+         type="button"
+         onClick={onOpen}
+         className="z-10 group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-background-top px-3 py-3 text-left transition-transform duration-200 hover:-translate-y-1 hover:border-button hover:shadow-[0_24px_50px_rgba(58,30,12,0.12)] sm:rounded-[1.75rem]"
+      >
+         <div className="flex flex-col">
+            <div className="flex flex-col items-start">
+               <span
+                  className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
+                  style={{
+                     borderColor: accent.color,
+                     color: accent.color,
+                     backgroundColor:
+                        "color-mix(in srgb, var(--background) 70%, transparent)",
+                  }}
+               >
+                  {accent.typeLabel}
+               </span>
+               <h2 className="my-3 text-[1.6rem] leading-none sm:text-[1.75rem]">
+                  {tour.name}
+               </h2>
+            </div>
+
+            <p className="line-clamp-3 text-sm leading-6 text-foreground/68 sm:leading-7">
+               {tour.shortDescription}
+            </p>
+
+            <div className="flex flex-wrap gap-2 py-3">
+               {tags.map((tag) => (
+                  <span
+                     key={tag}
+                     className="rounded-full border border-border bg-surface px-3 py-1 text-xs text-foreground/62"
+                  >
+                     {tag}
+                  </span>
+               ))}
+            </div>
+         </div>
+
+         <div className="grid grid-cols-3 border-t border-border">
+            <div className="flex flex-col items-center gap-2 py-2">
+               <Clock3 className="h-4 w-4 text-foreground/45" />
+               <div className="text-center">
+                  <p className="text-sm font-semibold">
+                     {formatDuration(tour.durationHours)}
+                  </p>
+                  <p className="text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">
+                     duración
+                  </p>
+               </div>
+            </div>
+
+            <div className="flex flex-col items-center gap-2 border-x border-border py-2">
+               <Wallet className="h-4 w-4 text-foreground/45" />
+               <div className="text-center">
+                  <p className="text-sm font-semibold">
+                     {formatCurrency(tour.basePriceMxn)}
+                  </p>
+                  <p className="text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">
+                     desde
+                  </p>
+               </div>
+            </div>
+
+            <div className="flex flex-col items-center gap-2 py-2">
+               <MapPinned className="h-4 w-4 text-foreground/45" />
+               <div className="text-center">
+                  <IntensityDots
+                     value={tour.intensity}
+                     accentColor={accent.color}
+                  />
+                  <p className="mt-1 text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">
+                     {intensity.label}
+                  </p>
+               </div>
+            </div>
+         </div>
+
+         <div className="flex items-center justify-between gap-3 border-t border-border px-2 pt-2 text-sm text-foreground/62 transition-colors group-hover:text-button">
+            <span className="min-w-0 truncate">{tour.dominantExperience}</span>
+            <span className="inline-flex items-center gap-2 font-medium">
+               Ver tour <ArrowRight className="h-4 w-4" />
+            </span>
+         </div>
+      </button>
+   );
+}

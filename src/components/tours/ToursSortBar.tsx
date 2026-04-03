@@ -1,0 +1,101 @@
+"use client";
+
+import { Search } from "lucide-react";
+
+type SortMode =
+   | "recommended"
+   | "price-asc"
+   | "price-desc"
+   | "duration-asc";
+
+interface ToursSortBarProps {
+   sortMode: SortMode;
+   searchQuery: string;
+   resultCount: number;
+   activeFilterCount: number;
+   onSortChange: (value: SortMode) => void;
+   onSearchChange: (value: string) => void;
+   onOpenFilters: () => void;
+}
+
+const SORT_OPTIONS: Array<{ value: SortMode; label: string }> = [
+   { value: "recommended", label: "Recomendados" },
+   { value: "price-asc", label: "Precio ↑" },
+   { value: "price-desc", label: "Precio ↓" },
+   { value: "duration-asc", label: "Duración ↑" },
+];
+
+export function ToursSortBar({
+   sortMode,
+   searchQuery,
+   resultCount,
+   activeFilterCount,
+   onSortChange,
+   onSearchChange,
+   onOpenFilters,
+}: ToursSortBarProps) {
+   return (
+      <div className="fixed inset-x-0 bottom-0 z-25 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:px-6">
+         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="flex items-center justify-between gap-4">
+               <div className="min-w-0 flex items-center gap-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-foreground/45">
+                     Ordenar
+                  </p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">
+                     {resultCount} tours
+                     {activeFilterCount > 0
+                        ? ` · ${activeFilterCount} filtros`
+                        : ""}
+                  </p>
+               </div>
+               <button
+                  type="button"
+                  onClick={onOpenFilters}
+                  className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium text-foreground xl:hidden"
+               >
+                  Filtros
+                  {activeFilterCount > 0 ? (
+                     <span className="grid h-5 w-5 place-items-center rounded-full bg-button text-[0.7rem] text-background">
+                        {activeFilterCount}
+                     </span>
+                  ) : null}
+               </button>
+            </div>
+
+            <div className="flex flex-1 flex-wrap gap-2">
+               {SORT_OPTIONS.map((option) => (
+                  <button
+                     key={option.value}
+                     type="button"
+                     onClick={() => onSortChange(option.value)}
+                     className={[
+                        "rounded-full border px-2 py-1 text-xs transition-colors sm:text-sm",
+                        sortMode === option.value
+                           ? "border-button bg-button text-background"
+                           : "border-border text-button hover:border-button hover:text-button",
+                     ].join(" ")}
+                  >
+                     {option.label}
+                  </button>
+               ))}
+            </div>
+
+            <label className="relative min-w-full lg:ml-auto lg:min-w-72 lg:max-w-xs">
+               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground/35">
+                  <Search className="h-4 w-4" />
+               </span>
+               <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) =>
+                     onSearchChange(event.currentTarget.value)
+                  }
+                  placeholder="Buscar tour o destino"
+                  className="w-full rounded-full border border-border bg-background px-10 py-2.5 text-sm outline-none transition-colors placeholder:text-foreground/35 focus:border-button"
+               />
+            </label>
+         </div>
+      </div>
+   );
+}
