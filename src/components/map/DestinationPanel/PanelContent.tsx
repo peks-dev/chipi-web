@@ -1,5 +1,10 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 import {
+   ChevronLeft,
+   ChevronRight,
    MapPin,
    Clock,
    Compass,
@@ -11,10 +16,168 @@ import type { Destination } from "../map.types";
 import { TIPO_CSS_VAR, TIPO_ICONS, TIPO_LABELS } from "../map.constants";
 import { Tag, Divider, LevelDots, StatItem } from "./panel.primitives";
 
+function DestinationImageGallery({
+   images,
+   destinationName,
+}: {
+   images: string[];
+   destinationName: string;
+}) {
+   const [activeImageIndex, setActiveImageIndex] = useState(0);
+   const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
+   const activeImage = images[activeImageIndex] ?? images[0] ?? null;
+   const isActiveImageLoaded = activeImage
+      ? Boolean(loadedImages[activeImage])
+      : false;
+
+   useEffect(() => {
+      const pendingImages: HTMLImageElement[] = [];
+
+      images.forEach((src) => {
+         if (loadedImages[src]) {
+            return;
+         }
+
+         const preloadImage = new window.Image();
+         preloadImage.onload = () => {
+            setLoadedImages((current) =>
+               current[src] ? current : { ...current, [src]: true },
+            );
+         };
+         preloadImage.src = src;
+         pendingImages.push(preloadImage);
+      });
+
+      return () => {
+         pendingImages.forEach((preloadImage) => {
+            preloadImage.onload = null;
+         });
+      };
+   }, [images, loadedImages]);
+
+   if (!activeImage) {
+      return null;
+   }
+
+   const showPreviousImage = () => {
+      setActiveImageIndex((current) =>
+         current === 0 ? images.length - 1 : current - 1,
+      );
+   };
+
+   const showNextImage = () => {
+      setActiveImageIndex((current) =>
+         current === images.length - 1 ? 0 : current + 1,
+      );
+   };
+
+   return (
+      <>
+         {!isActiveImageLoaded ? (
+            <div className="absolute inset-0 animate-pulse bg-linear-to-br from-(--c)/15 to-(--c)/35" />
+         ) : null}
+         <Image
+            src={activeImage}
+            alt={destinationName}
+            fill
+            className={[
+               "object-cover transition-opacity duration-200",
+               isActiveImageLoaded ? "opacity-100" : "opacity-0",
+            ].join(" ")}
+            sizes="(max-width: 768px) 100vw, 420px"
+            priority
+            onLoad={() =>
+               setLoadedImages((current) =>
+                  current[activeImage]
+                     ? current
+                     : { ...current, [activeImage]: true },
+               )
+            }
+         />
+
+         {images.length > 1 ? (
+            <>
+               <button
+                  type="button"
+                  onClick={showPreviousImage}
+                  className="absolute left-3 top-1/2 z-1 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-foreground backdrop-blur-md transition-colors"
+                  style={{
+                     border:
+                        "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
+                     background:
+                        "color-mix(in srgb, var(--background-top) 60%, transparent)",
+                  }}
+                  aria-label="Ver imagen anterior"
+               >
+                  <ChevronLeft className="h-4 w-4" />
+               </button>
+               <button
+                  type="button"
+                  onClick={showNextImage}
+                  className="absolute right-3 top-1/2 z-1 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-foreground backdrop-blur-md transition-colors"
+                  style={{
+                     border:
+                        "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
+                     background:
+                        "color-mix(in srgb, var(--background-top) 60%, transparent)",
+                  }}
+                  aria-label="Ver imagen siguiente"
+               >
+                  <ChevronRight className="h-4 w-4" />
+               </button>
+               <div
+                  className="absolute right-3 top-3 z-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-foreground backdrop-blur-md"
+                  style={{
+                     border:
+                        "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
+                     background:
+                        "color-mix(in srgb, var(--background-top) 60%, transparent)",
+                  }}
+               >
+                  {activeImageIndex + 1}/{images.length}
+               </div>
+               <div
+                  className="absolute bottom-3 left-1/2 z-1 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 backdrop-blur-md"
+                  style={{
+                     border:
+                        "1px solid color-mix(in srgb, var(--border) 52%, transparent)",
+                     background:
+                        "color-mix(in srgb, var(--background-top) 60%, transparent)",
+                  }}
+               >
+                  {images.map((src, index) => (
+                     <button
+                        key={`${src}-${index}`}
+                        type="button"
+                        onClick={() => setActiveImageIndex(index)}
+                        className={[
+                           "h-1.5 rounded-full transition-all",
+                           index === activeImageIndex ? "w-6" : "w-1.5",
+                        ].join(" ")}
+                        style={{
+                           background:
+                              index === activeImageIndex
+                                 ? "var(--foreground)"
+                                 : "color-mix(in srgb, var(--foreground) 38%, transparent)",
+                        }}
+                        aria-label={`Ver imagen ${index + 1} de ${images.length}`}
+                     />
+                  ))}
+               </div>
+            </>
+         ) : null}
+      </>
+   );
+}
+
 export function PanelContent({ destination }: { destination: Destination }) {
    const color = TIPO_CSS_VAR[destination.tipo];
    const Icon = TIPO_ICONS[destination.tipo];
    const typeLabel = TIPO_LABELS[destination.tipo];
+   const images = useMemo(
+      () => destination.image_url?.filter(Boolean) ?? [],
+      [destination.image_url],
+   );
 
    return (
       // --c declarado una sola vez aquí: todos los hijos lo heredan
@@ -23,13 +186,11 @@ export function PanelContent({ destination }: { destination: Destination }) {
 
          {/* Imagen — fuera del sticky, queda arriba y desaparece al hacer scroll */}
          <div className="relative w-full h-48 md:h-56 overflow-hidden">
-            {destination.image_url ? (
-               <Image
-                  src={destination.image_url}
-                  alt={destination.nombre}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 420px"
+            {images.length > 0 ? (
+               <DestinationImageGallery
+                  key={destination.id}
+                  images={images}
+                  destinationName={destination.nombre}
                />
             ) : (
                <div

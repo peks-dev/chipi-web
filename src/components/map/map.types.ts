@@ -32,7 +32,7 @@ export interface Destination {
    cur_recomendaciones_guia: string;
    compat_combina_con: string[];
    compat_no_combinar: string[];
-   image_url: string | null;
+   image_url: string[] | null;
    lat: number;
    lng: number;
 }
