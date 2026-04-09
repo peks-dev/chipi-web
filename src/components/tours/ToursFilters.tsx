@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/layout/Button";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { formatCurrency, formatDuration } from "./utils";
 import type { TourFilterOption, TourIntensityOption } from "./types";
 
@@ -19,7 +20,6 @@ interface ToursFiltersProps {
       min: number;
       max: number;
    };
-   resultCount: number;
    activeFilterCount: number;
    isMobileOpen: boolean;
    onToggleExperience: (value: string) => void;
@@ -64,7 +64,6 @@ function FiltersContent({
    maxBudget,
    durationBounds,
    budgetBounds,
-   resultCount,
    onToggleExperience,
    onToggleIntensity,
    onDurationChange,
@@ -75,25 +74,27 @@ function FiltersContent({
 }: Omit<ToursFiltersProps, "activeFilterCount" | "isMobileOpen"> & {
    showCloseButton: boolean;
 }) {
+   const { locale, dictionary } = useLocale();
+
    return (
       <>
          <div className="flex items-center justify-between py-4">
             <div>
                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-foreground/45">
-                  Filtros
+                  {dictionary.toursPage.filterPanel.title}
                </p>
             </div>
 
             <div className="flex items-center gap-2">
                <Button variant="ghost" size="sm" onClick={onReset}>
-                  Limpiar
+                  {dictionary.toursPage.filterPanel.clear}
                </Button>
                {showCloseButton ? (
                   <button
                      type="button"
                      onClick={onCloseMobile}
                      className="grid h-9 w-9 place-items-center rounded-full border border-border text-foreground/55"
-                     aria-label="Cerrar filtros"
+                     aria-label={dictionary.toursPage.filterPanel.close}
                   >
                      ✕
                   </button>
@@ -105,10 +106,13 @@ function FiltersContent({
             <section className="space-y-3">
                <div className="flex items-center justify-between">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     Tipo de experiencia
+                     {dictionary.toursPage.filterPanel.experience}
                   </span>
                   <span className="text-xs text-foreground/45">
-                     {selectedExperiences.length} activas
+                     {dictionary.toursPage.filterPanel.active.replace(
+                        "{count}",
+                        String(selectedExperiences.length),
+                     )}
                   </span>
                </div>
 
@@ -127,10 +131,13 @@ function FiltersContent({
             <section className="space-y-3 pt-3">
                <div className="flex flex-wrap items-center justify-between">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     Intensidad física
+                     {dictionary.toursPage.filterPanel.physicalIntensity}
                   </span>
                   <span className="text-xs text-foreground/45">
-                     {selectedIntensities.length} activas
+                     {dictionary.toursPage.filterPanel.active.replace(
+                        "{count}",
+                        String(selectedIntensities.length),
+                     )}
                   </span>
                </div>
 
@@ -149,7 +156,7 @@ function FiltersContent({
             <section className="pt-2">
                <div className="flex items-center justify-between">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     Duración
+                     {dictionary.toursPage.filterPanel.duration}
                   </span>
                   <p className="mt-1 text-sm font-semibold text-button">
                      {formatDuration(maxDuration)}
@@ -172,10 +179,10 @@ function FiltersContent({
             <section className="space-y-2 pt-2">
                <div className="flex items-center justify-between">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     Precio
+                     {dictionary.toursPage.filterPanel.price}
                   </span>
                   <p className="text-sm font-semibold text-button">
-                     {formatCurrency(maxBudget)}
+                     {formatCurrency(maxBudget, locale)}
                   </p>
                </div>
 

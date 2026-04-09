@@ -10,23 +10,18 @@ import {
    MayaFigure2,
    MayaFigure3,
 } from "@/components/layout/svgs";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const OPTIONS = [
+const OPTION_ICONS = [
    {
-      title: "Modify destinations",
-      text: "Add, remove, or create a route from scratch tailored to you.",
       icon: MayaFigure1,
    },
    {
-      title: "Change the meal",
-      text: "Choose another restaurant or go to one you have in mind.",
       icon: MayaFigure2,
    },
    {
-      title: "Adjust schedules",
-      text: "Set the time at each place, including departure and duration.",
       icon: MayaFigure3,
    },
 ];
@@ -38,8 +33,13 @@ const SCRUB = 0.6; // suavizado del scroll: 0 = instantáneo, 2 = muy suave/lent
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function CustomSection() {
+   const { dictionary } = useLocale();
    const wrapperRef = useRef<HTMLDivElement>(null);
    const cardsRef = useRef<(HTMLLIElement | null)[]>([]);
+   const options = dictionary.landing.custom.options.map((option, index) => ({
+      ...option,
+      icon: OPTION_ICONS[index]?.icon ?? MayaFigure1,
+   }));
 
    useGSAP(
       () => {
@@ -96,13 +96,13 @@ export default function CustomSection() {
             <div className="h-full flex flex-col justify-center items-center gap-8 px-4">
                <header className="flex flex-col items-center gap-2 z-10">
                   <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em]">
-                     tour a medida
+                     {dictionary.landing.custom.eyebrow}
                   </span>
                   <h2 className="font-bold text-4xl md:text-5xl lg:text-6xl capitalize text-center">
-                     customize your aventure
+                     {dictionary.landing.custom.title}
                   </h2>
                   <p className="text-center">
-                     this is your trip, we build it together
+                     {dictionary.landing.custom.subtitle}
                   </p>
                </header>
 
@@ -110,7 +110,7 @@ export default function CustomSection() {
                   className="relative w-full max-w-xl list-none mt-5"
                   style={{ height: "240px" }}
                >
-                  {OPTIONS.map((e, i) => (
+                  {options.map((e, i) => (
                      <li
                         key={i}
                         ref={(el) => {

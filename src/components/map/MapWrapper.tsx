@@ -6,6 +6,7 @@ import type { Destination, DestinationType } from "./map.types";
 import { MapFilters } from "./MapFilters";
 import { DestinationPanel } from "./DestinationPanel/Index";
 import { MapLoader } from "./MapLoader";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 const MapLeaflet = dynamic(() => import("./Mapleaflet"), {
    ssr: false,
@@ -17,6 +18,7 @@ interface MapWrapperProps {
 }
 
 export function MapWrapper({ destinations }: MapWrapperProps) {
+   const { dictionary } = useLocale();
    const [selectedDestination, setSelectedDestination] =
       useState<Destination | null>(null);
 
@@ -127,7 +129,10 @@ export function MapWrapper({ destinations }: MapWrapperProps) {
                   transition: "opacity 0.2s",
                }}
             >
-               {visibleDestinations.length} destinos
+               {dictionary.mapPage.visibleDestinations.replace(
+                  "{count}",
+                  String(visibleDestinations.length),
+               )}
             </div>
          )}
       </div>

@@ -1,17 +1,20 @@
+"use client";
+
 import { Hotel, MapPin, Plane, type LucideIcon } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
-const FEATURES: { color: string; label: string }[] = [
-   { color: "bg-cenote", label: "cancel free up to 24h before" },
-   { color: "bg-museo", label: "price per trip, no complications" },
-   { color: "bg-ruinas", label: "book with just 10% deposit" },
+const FEATURE_COLORS = [
+   "bg-cenote",
+   "bg-museo",
+   "bg-ruinas",
 ];
 
-const DESTINATIONS: { label: string; Icon: LucideIcon }[] = [
-   { label: "airports", Icon: Plane },
-   { label: "hotels", Icon: Hotel },
-   { label: "destinations", Icon: MapPin },
+const DESTINATION_ICONS: LucideIcon[] = [
+   Plane,
+   Hotel,
+   MapPin,
 ];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -39,25 +42,37 @@ function DestinationCard({ label, Icon }: { label: string; Icon: LucideIcon }) {
 // ─── Section ─────────────────────────────────────────────────────────────────
 
 export default function TransportSection() {
+   const { dictionary } = useLocale();
+   const features = dictionary.landing.transport.features.map((label, index) => ({
+      color: FEATURE_COLORS[index] ?? "bg-cenote",
+      label,
+   }));
+   const destinations = dictionary.landing.transport.destinations.map(
+      (label, index) => ({
+         label,
+         Icon: DESTINATION_ICONS[index] ?? MapPin,
+      }),
+   );
+
    return (
       <section className="w-full">
          <div className="w-full px-6 flex flex-col gap-7 justify-around lg:flex-row">
             <header className="flex flex-col gap-2 z-10">
                <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em]">
-                  transport service
+                  {dictionary.landing.transport.eyebrow}
                </span>
                <h2 className="font-bold text-4xl md:text-5xl lg:text-6xl capitalize">
-                  where to?
+                  {dictionary.landing.transport.title}
                </h2>
                <ul className="flex flex-col gap-3 mt-3">
-                  {FEATURES.map((feature) => (
+                  {features.map((feature) => (
                      <FeatureItem key={feature.label} {...feature} />
                   ))}
                </ul>
             </header>
 
             <ul className="flex flex-col gap-3 max-w-xl">
-               {DESTINATIONS.map((destination) => (
+               {destinations.map((destination) => (
                   <DestinationCard key={destination.label} {...destination} />
                ))}
             </ul>

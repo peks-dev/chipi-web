@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { Globe, Utensils, Trophy, MapPin } from "lucide-react";
 import Image from "next/image";
 import { FacebookIcon, Pattern1, WhatsappIcon } from "@/components/layout/svgs";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 // -- Types ------------------------------------------------------------------
 
@@ -37,6 +38,7 @@ const DEFAULT_PROPS: BadgeProps = {
 // -- Component --------------------------------------------------------------
 
 export default function BadgeCard(props: Partial<BadgeProps>) {
+   const { dictionary } = useLocale();
    const {
       name,
       role,
@@ -49,6 +51,8 @@ export default function BadgeCard(props: Partial<BadgeProps>) {
       facebook,
    } = {
       ...DEFAULT_PROPS,
+      role: dictionary.landing.about.card.role,
+      about: dictionary.landing.about.card.about,
       ...props,
    };
 
@@ -185,6 +189,8 @@ function FrontFace({
    phone,
    facebook,
 }: FrontFaceProps) {
+   const { dictionary } = useLocale();
+
    return (
       <div className="w-full h-full flex flex-col bg-background-top">
          {/* Top bar */}
@@ -219,15 +225,18 @@ function FrontFace({
          <div className="relative z-2 bg-background-top mx-6 mt-4 mb-4 flex items-center justify-between rounded-2xl px-5 py-4 border-2 border-border shrink-0">
             <div className="flex flex-col gap-1">
                <span className="text-[10px] uppercase tracking-wider opacity-80">
-                  contact
+                  {dictionary.landing.about.card.contact}
                </span>
                <span className="text-[15px] opacity-75">{email}</span>
             </div>
             <div className="flex gap-3 shrink-0 ">
-               <ContactBtn href={phone} label="Phone">
+               <ContactBtn href={phone} label={dictionary.landing.about.card.phone}>
                   <WhatsappIcon />
                </ContactBtn>
-               <ContactBtn href={facebook} label="Facebook">
+               <ContactBtn
+                  href={facebook}
+                  label={dictionary.landing.about.card.facebook}
+               >
                   <FacebookIcon />
                </ContactBtn>
             </div>
@@ -242,7 +251,7 @@ function FrontFace({
          {/* Hint */}
          <div className="mt-auto p-2 text-center">
             <span className="text-[13px] uppercase tracking-[0.22em] opacity-70">
-               tap to flip
+               {dictionary.landing.about.card.tapToFlip}
             </span>
          </div>
       </div>
@@ -257,11 +266,12 @@ interface BackFaceProps {
 }
 
 function BackFace({ about, languages }: BackFaceProps) {
+   const { dictionary } = useLocale();
    const traits = [
       { icon: <Globe size={14} />, label: languages.join(" · ") },
-      { icon: <MapPin size={14} />, label: "Yucateco" },
-      { icon: <Trophy size={14} />, label: "Basketbolista" },
-      { icon: <Utensils size={14} />, label: "Comelon" },
+      { icon: <MapPin size={14} />, label: dictionary.landing.about.card.traits.origin },
+      { icon: <Trophy size={14} />, label: dictionary.landing.about.card.traits.sport },
+      { icon: <Utensils size={14} />, label: dictionary.landing.about.card.traits.food },
    ];
 
    return (
@@ -269,7 +279,7 @@ function BackFace({ about, languages }: BackFaceProps) {
          {/* Top bar */}
          <div className="flex justify-center items-center px-6 py-3.5 border-b-2 shrink-0 border-border">
             <span className="text-[11px] font-bold uppercase tracking-[0.28em]">
-               about me
+               {dictionary.landing.about.card.aboutMe}
             </span>
          </div>
 
@@ -294,7 +304,7 @@ function BackFace({ about, languages }: BackFaceProps) {
          {/* Hint */}
          <div className="mt-auto p-2 text-center">
             <span className="text-[13px] uppercase tracking-[0.22em] opacity-70">
-               tap to flip
+               {dictionary.landing.about.card.tapToFlip}
             </span>
          </div>
       </div>

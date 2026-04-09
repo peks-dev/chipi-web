@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 import type { GalleryItem } from "./types";
 
@@ -17,6 +18,8 @@ export default function GallerySlideContent({
    detailsRef,
    item,
 }: GallerySlideContentProps) {
+   const { dictionary } = useLocale();
+
    return (
       <div
          ref={detailsRef}
@@ -30,7 +33,7 @@ export default function GallerySlideContent({
       >
          <div className="flex items-center gap-4 mb-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em]">
-               Tipos de destinos
+               {dictionary.landing.gallery.eyebrow}
             </p>
             {indicators}
          </div>

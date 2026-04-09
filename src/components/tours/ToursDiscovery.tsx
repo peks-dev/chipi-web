@@ -18,6 +18,7 @@ import { ToursHero } from "./ToursHero";
 import { ToursSortBar } from "./ToursSortBar";
 import { getFilterMatchScore, getTourSearchText } from "./utils";
 import type { ToursDiscoveryData } from "./types";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 type SortMode =
    | "recommended"
@@ -56,6 +57,7 @@ export function ToursDiscovery({
    data,
    initialSelectedTourId,
 }: ToursDiscoveryProps) {
+   const { locale, dictionary } = useLocale();
    const sectionRef = useRef<HTMLElement | null>(null);
    const sortBarRef = useRef<HTMLDivElement | null>(null);
    const cardsGridRef = useRef<HTMLUListElement | null>(null);
@@ -183,10 +185,11 @@ export function ToursDiscovery({
          data.tours.find((tour) => tour.id === selectedTourId) ?? null;
 
       const shareData: ShareData = {
-         title: selectedTour?.name ?? "Tour chipi-chipi",
+         title:
+            selectedTour?.name ?? dictionary.toursPage.detail.shareTitleFallback,
          text:
             selectedTour?.shortDescription ??
-            "Mira este tour de chipi-chipi",
+            dictionary.toursPage.detail.shareTextFallback,
          url,
       };
 
@@ -206,9 +209,9 @@ export function ToursDiscovery({
 
       try {
          await navigator.clipboard.writeText(url);
-         setShareFeedback("Link copiado");
+         setShareFeedback(dictionary.toursPage.detail.copiedLink);
       } catch {
-         setShareFeedback("No se pudo compartir");
+         setShareFeedback(dictionary.toursPage.detail.shareFailed);
       }
    }
 
@@ -254,7 +257,7 @@ export function ToursDiscovery({
          }
 
          if (normalizedSearch.length > 0) {
-            return getTourSearchText(tour).includes(normalizedSearch);
+            return getTourSearchText(tour, locale).includes(normalizedSearch);
          }
 
          return true;
@@ -303,7 +306,7 @@ export function ToursDiscovery({
             return left.basePriceMxn - right.basePriceMxn;
          }
 
-         return left.name.localeCompare(right.name, "es-MX");
+         return left.name.localeCompare(right.name, locale === "es" ? "es-MX" : "en-US");
       });
 
    const selectedTour =
@@ -415,7 +418,6 @@ export function ToursDiscovery({
                   min: data.bounds.minBudget,
                   max: data.bounds.maxBudget,
                }}
-               resultCount={visibleTours.length}
                activeFilterCount={activeFilterCount}
                isMobileOpen={isMobileFiltersOpen}
                onToggleExperience={(value) =>
@@ -464,10 +466,9 @@ export function ToursDiscovery({
                   </div>
                ) : (
                   <div className="mx-4 mb-32 border border-dashed border-border bg-background-top px-6 py-16 text-center sm:mx-6 xl:mx-0 xl:mb-0">
-                     <h2 className="text-4xl">No hubo coincidencias</h2>
+                     <h2 className="text-4xl">{dictionary.toursPage.empty.title}</h2>
                      <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-foreground/64">
-                        Ajusta los filtros o limpia la búsqueda para volver a
-                        ver el catálogo completo de tours.
+                        {dictionary.toursPage.empty.description}
                      </p>
                   </div>
                )}

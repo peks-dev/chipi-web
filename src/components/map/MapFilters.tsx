@@ -9,8 +9,9 @@ import {
    ALL_TIPOS,
    TIPO_CSS_VAR,
    TIPO_ICONS,
-   TIPO_LABELS,
+   getTipoLabel,
 } from "./map.constants";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 interface MapFiltersProps {
    activeFilters: Set<DestinationType>;
@@ -29,6 +30,7 @@ export function MapFilters({
    atMaxFilters,
    hasActiveFilters,
 }: MapFiltersProps) {
+   const { locale, dictionary } = useLocale();
    const barRef = useRef<HTMLDivElement>(null);
    const chipsRef = useRef<HTMLDivElement>(null);
 
@@ -72,12 +74,12 @@ export function MapFilters({
             <button
                onClick={onClear}
                disabled={!hasActiveFilters}
-               aria-label="Limpiar filtros"
+               aria-label={dictionary.mapPage.clearFilters}
                suppressHydrationWarning
                title={
                   hasActiveFilters
-                     ? "Ver todos los destinos"
-                     : "No hay filtros activos"
+                     ? dictionary.mapPage.seeAllDestinations
+                     : dictionary.mapPage.noActiveFilters
                }
                className={clsx(
                   "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium",
@@ -86,9 +88,11 @@ export function MapFilters({
                      ? "border-button text-button bg-button/10 hover:bg-button/20"
                      : "border-border text-foreground opacity-30 cursor-not-allowed",
                )}
-            >
-               <X size={13} strokeWidth={2.5} />
-               <span className="hidden sm:inline">Limpiar</span>
+               >
+                  <X size={13} strokeWidth={2.5} />
+               <span className="hidden sm:inline">
+                  {dictionary.mapPage.clearFilters}
+               </span>
                {/* En mobile solo el icono, en sm+ aparece el label */}
             </button>
          </div>
@@ -129,7 +133,7 @@ export function MapFilters({
                      }
                   >
                      <Icon size={16} />
-                     <span>{TIPO_LABELS[tipo]}</span>
+                     <span>{getTipoLabel(tipo, locale)}</span>
                      <span
                         className={clsx(
                            "text-[10px] font-semibold rounded-full px-1.5 py-0.5",

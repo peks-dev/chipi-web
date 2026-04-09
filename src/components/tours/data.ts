@@ -1,6 +1,12 @@
 import { cache } from "react";
 import { createServerClient } from "@/lib/supabase/server";
-import { TOUR_INTENSITY_OPTIONS } from "./utils";
+import type { Locale } from "@/i18n/config";
+import {
+   translateClusterLabel,
+   translateExperience,
+   translateTourListItem,
+} from "@/i18n/db";
+import { getTourIntensityOptions } from "./utils";
 import type {
    TourClusterSummary,
    TourDestination,
@@ -16,6 +22,7 @@ interface TourRow {
    intensidad_promedio: number;
    duracion_horas: number | string;
    descripcion_corta: string;
+   descripcion_corta_en: string | null;
    incluye: string[] | null;
    no_incluye: string[] | null;
    costo_base_mxn: number | string;
@@ -77,14 +84,14 @@ function getSingleDestination(
 }
 
 export const getToursDiscoveryData = cache(
-   async (): Promise<ToursDiscoveryData> => {
+   async (locale: Locale = "en"): Promise<ToursDiscoveryData> => {
       try {
          const supabase = await createServerClient();
 
          const toursResponse = await supabase
             .from("tours")
             .select(
-               "id,nombre,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,incluye,no_incluye,costo_base_mxn",
+               "id,nombre,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,no_incluye,costo_base_mxn",
             )
             .eq("activo", true)
             .order("nombre", { ascending: true });
@@ -144,7 +151,7 @@ export const getToursDiscoveryData = cache(
                cluster.id,
                {
                   id: cluster.id,
-                  name: cluster.nombre,
+                  name: translateClusterLabel(cluster.id, locale),
                   directionFromMerida: cluster.direccion_desde_merida,
                   rhythm: cluster.ritmo_caracteristico,
                   averageIntensity: cluster.nivel_intensidad_promedio,
@@ -219,13 +226,24 @@ export const getToursDiscoveryData = cache(
                return {
                   id: tour.id,
                   name: tour.nombre,
-                  dominantExperience: tour.experiencia_dominante,
+                  dominantExperience: translateExperience(
+                     tour.experiencia_dominante,
+                     locale,
+                  ),
                   intensity: tour.intensidad_promedio,
                   durationHours: toNumber(tour.duracion_horas),
-                  shortDescription: tour.descripcion_corta,
+                  shortDescription:
+                     locale === "en" && tour.descripcion_corta_en
+                        ? tour.descripcion_corta_en
+                        : tour.descripcion_corta,
+                  shortDescriptionFallback: tour.descripcion_corta,
                   basePriceMxn: toNumber(tour.costo_base_mxn),
-                  includes: tour.incluye ?? [],
-                  excludes: tour.no_incluye ?? [],
+                  includes: (tour.incluye ?? []).map((item) =>
+                     translateTourListItem(item, locale),
+                  ),
+                  excludes: (tour.no_incluye ?? []).map((item) =>
+                     translateTourListItem(item, locale),
+                  ),
                   destinations,
                   clusters,
                };
@@ -249,7 +267,7 @@ export const getToursDiscoveryData = cache(
                   return right[1] - left[1];
                }
 
-               return left[0].localeCompare(right[0], "es-MX");
+               return left[0].localeCompare(right[0], locale === "es" ? "es-MX" : "en-US");
             })
             .map(([value, count]) => ({
                value,
@@ -260,7 +278,8 @@ export const getToursDiscoveryData = cache(
          const availableIntensityValues = new Set(
             tours.map((tour) => tour.intensity),
          );
-         const intensities = TOUR_INTENSITY_OPTIONS.filter((option) =>
+         const intensityOptions = getTourIntensityOptions(locale);
+         const intensities = intensityOptions.filter((option) =>
             availableIntensityValues.has(option.value),
          );
 
@@ -294,7 +313,7 @@ function emptyToursDiscoveryData(): ToursDiscoveryData {
    return {
       tours: [],
       experiences: [],
-      intensities: TOUR_INTENSITY_OPTIONS,
+      intensities: getTourIntensityOptions("en"),
       bounds: {
          minDuration: 0,
          maxDuration: 0,

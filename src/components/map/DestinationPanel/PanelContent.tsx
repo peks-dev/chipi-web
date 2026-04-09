@@ -13,15 +13,30 @@ import {
    CalendarCheck,
 } from "lucide-react";
 import type { Destination } from "../map.types";
-import { TIPO_CSS_VAR, TIPO_ICONS, TIPO_LABELS } from "../map.constants";
+import { TIPO_CSS_VAR, TIPO_ICONS, getTipoLabel } from "../map.constants";
 import { Tag, Divider, LevelDots, StatItem } from "./panel.primitives";
+import { useLocale } from "@/i18n/LocaleProvider";
+import {
+   translateCategory,
+   translateClimate,
+   translateClusterLabel,
+   translateDayMoment,
+   translateEnergy,
+   translateRhythm,
+} from "@/i18n/db";
 
 function DestinationImageGallery({
    images,
    destinationName,
+   previousLabel,
+   nextLabel,
+   imageIndicatorLabel,
 }: {
    images: string[];
    destinationName: string;
+   previousLabel: string;
+   nextLabel: string;
+   imageIndicatorLabel: string;
 }) {
    const [activeImageIndex, setActiveImageIndex] = useState(0);
    const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
@@ -107,7 +122,7 @@ function DestinationImageGallery({
                      background:
                         "color-mix(in srgb, var(--background-top) 60%, transparent)",
                   }}
-                  aria-label="Ver imagen anterior"
+                  aria-label={previousLabel}
                >
                   <ChevronLeft className="h-4 w-4" />
                </button>
@@ -121,7 +136,7 @@ function DestinationImageGallery({
                      background:
                         "color-mix(in srgb, var(--background-top) 60%, transparent)",
                   }}
-                  aria-label="Ver imagen siguiente"
+                  aria-label={nextLabel}
                >
                   <ChevronRight className="h-4 w-4" />
                </button>
@@ -134,7 +149,9 @@ function DestinationImageGallery({
                         "color-mix(in srgb, var(--background-top) 60%, transparent)",
                   }}
                >
-                  {activeImageIndex + 1}/{images.length}
+                  {imageIndicatorLabel
+                     .replace("{current}", String(activeImageIndex + 1))
+                     .replace("{total}", String(images.length))}
                </div>
                <div
                   className="absolute bottom-3 left-1/2 z-1 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 backdrop-blur-md"
@@ -171,9 +188,10 @@ function DestinationImageGallery({
 }
 
 export function PanelContent({ destination }: { destination: Destination }) {
+   const { locale, dictionary } = useLocale();
    const color = TIPO_CSS_VAR[destination.tipo];
    const Icon = TIPO_ICONS[destination.tipo];
-   const typeLabel = TIPO_LABELS[destination.tipo];
+   const typeLabel = getTipoLabel(destination.tipo, locale);
    const images = useMemo(
       () => destination.image_url?.filter(Boolean) ?? [],
       [destination.image_url],
@@ -191,6 +209,9 @@ export function PanelContent({ destination }: { destination: Destination }) {
                   key={destination.id}
                   images={images}
                   destinationName={destination.nombre}
+                  previousLabel={dictionary.mapPage.previousImage}
+                  nextLabel={dictionary.mapPage.nextImage}
+                  imageIndicatorLabel={dictionary.mapPage.imageIndicator}
                />
             ) : (
                <div
@@ -203,7 +224,7 @@ export function PanelContent({ destination }: { destination: Destination }) {
                      className="opacity-60 text-(--c)"
                   />
                   <span className="text-xs font-medium uppercase tracking-widest opacity-40 text-(--c)">
-                     sin imagen
+                     {dictionary.mapPage.noImage}
                   </span>
                </div>
             )}
@@ -220,7 +241,10 @@ export function PanelContent({ destination }: { destination: Destination }) {
                <Tag label={typeLabel} color={color} />
                {destination.cluster_geografico && (
                   <Tag
-                     label={destination.cluster_geografico.replace(/_/g, " ")}
+                     label={translateClusterLabel(
+                        destination.cluster_geografico,
+                        locale,
+                     )}
                   />
                )}
                {destination.op_requiere_reserva && (
@@ -230,7 +254,7 @@ export function PanelContent({ destination }: { destination: Destination }) {
                          bg-ruinas/10 text-ruinas border border-ruinas"
                   >
                      <CalendarCheck size={11} />
-                     Requiere reserva
+                     {dictionary.mapPage.reservationRequired}
                   </span>
                )}
             </div>
@@ -248,37 +272,58 @@ export function PanelContent({ destination }: { destination: Destination }) {
                destination.op_sensibilidad_clima) && (
                <div className="rounded-xl p-4 space-y-3 bg-surface border border-border">
                   <p className="text-xs font-semibold uppercase tracking-widest opacity-40">
-                     Logística
+                     {dictionary.mapPage.logistics}
                   </p>
                   <div className="grid grid-cols-2 gap-x-6 gap-y-3">
                      {destination.log_distancia_merida_km && (
                         <StatItem
                            icon={<MapPin size={15} />}
-                           label={`${destination.log_distancia_merida_km} km de Mérida`}
+                           label={dictionary.mapPage.fromMerida.replace(
+                              "{value}",
+                              String(destination.log_distancia_merida_km),
+                           )}
                         />
                      )}
                      {destination.log_traslado_merida_min && (
                         <StatItem
                            icon={<Clock size={15} />}
-                           label={`~${destination.log_traslado_merida_min} min en auto`}
+                           label={dictionary.mapPage.driveTime.replace(
+                              "{value}",
+                              String(destination.log_traslado_merida_min),
+                           )}
                         />
                      )}
                      {destination.log_tiempo_visita_horas && (
                         <StatItem
                            icon={<Compass size={15} />}
-                           label={`${destination.log_tiempo_visita_horas} h de visita`}
+                           label={dictionary.mapPage.visitTime.replace(
+                              "{value}",
+                              String(destination.log_tiempo_visita_horas),
+                           )}
                         />
                      )}
                      {destination.op_mejor_momento_dia && (
                         <StatItem
                            icon={<Sun size={15} />}
-                           label={`Mejor: ${destination.op_mejor_momento_dia}`}
+                           label={dictionary.mapPage.bestTime.replace(
+                              "{value}",
+                              translateDayMoment(
+                                 destination.op_mejor_momento_dia,
+                                 locale,
+                              ),
+                           )}
                         />
                      )}
                      {destination.op_sensibilidad_clima && (
                         <StatItem
                            icon={<Cloud size={15} />}
-                           label={`Clima: ${destination.op_sensibilidad_clima}`}
+                           label={dictionary.mapPage.weather.replace(
+                              "{value}",
+                              translateClimate(
+                                 destination.op_sensibilidad_clima,
+                                 locale,
+                              ),
+                           )}
                         />
                      )}
                   </div>
@@ -301,18 +346,30 @@ export function PanelContent({ destination }: { destination: Destination }) {
                   <>
                      <div className="space-y-2">
                         <p className="text-xs font-semibold uppercase tracking-widest opacity-40">
-                           Experiencia
+                           {dictionary.mapPage.experience}
                         </p>
                         <div className="flex gap-2 flex-wrap">
                            {destination.exp_energia && (
                               <Tag
-                                 label={`energía ${destination.exp_energia}`}
+                                 label={dictionary.mapPage.energy.replace(
+                                    "{value}",
+                                    translateEnergy(
+                                       destination.exp_energia,
+                                       locale,
+                                    ),
+                                 )}
                                  color={color}
                               />
                            )}
                            {destination.exp_ritmo_recomendado && (
                               <Tag
-                                 label={`ritmo ${destination.exp_ritmo_recomendado}`}
+                                 label={dictionary.mapPage.pace.replace(
+                                    "{value}",
+                                    translateRhythm(
+                                       destination.exp_ritmo_recomendado,
+                                       locale,
+                                    ),
+                                 )}
                               />
                            )}
                         </div>
@@ -325,13 +382,13 @@ export function PanelContent({ destination }: { destination: Destination }) {
                   <>
                      <div className="space-y-2">
                         <p className="text-xs font-semibold uppercase tracking-widest opacity-40">
-                           Categorías
+                           {dictionary.mapPage.categories}
                         </p>
                         <div className="flex gap-2 flex-wrap">
                            {destination.exp_categorias.map((cat) => (
                               <Tag
                                  key={cat}
-                                 label={cat.replace(/_/g, " ")}
+                                 label={translateCategory(cat, locale)}
                                  color={color}
                               />
                            ))}
@@ -343,28 +400,31 @@ export function PanelContent({ destination }: { destination: Destination }) {
 
                <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-widest opacity-40">
-                     Niveles
+                     {dictionary.mapPage.levels}
                   </p>
                   <div className="space-y-3">
                      {[
                         {
                            label: "Intensidad",
+                           translated: dictionary.mapPage.intensity,
                            value: destination.exp_nivel_intensidad,
                         },
                         {
                            label: "Exclusividad",
+                           translated: dictionary.mapPage.exclusivity,
                            value: destination.exp_nivel_exclusividad,
                         },
                         {
                            label: "Afluencia",
+                           translated: dictionary.mapPage.crowdLevel,
                            value: destination.exp_nivel_afluencia,
                         },
-                     ].map(({ label, value }) => (
+                     ].map(({ label, translated, value }) => (
                         <div
                            key={label}
                            className="flex items-center justify-between"
                         >
-                           <span className="text-sm opacity-60">{label}</span>
+                           <span className="text-sm opacity-60">{translated}</span>
                            <LevelDots level={value} />
                         </div>
                      ))}
@@ -376,7 +436,7 @@ export function PanelContent({ destination }: { destination: Destination }) {
                      <Divider />
                      <div className="space-y-2">
                         <p className="text-xs font-semibold uppercase tracking-widest opacity-40">
-                           Lo que lo hace especial
+                           {dictionary.mapPage.whatMakesItSpecial}
                         </p>
                         <p className="text-base leading-relaxed opacity-80">
                            {destination.cur_diferencial}
@@ -390,7 +450,7 @@ export function PanelContent({ destination }: { destination: Destination }) {
                      <Divider />
                      <div className="space-y-2">
                         <p className="text-xs font-semibold uppercase tracking-widest opacity-40">
-                           Tip del guía
+                           {dictionary.mapPage.guideTip}
                         </p>
                         <div
                            className="p-4 text-sm leading-relaxed rounded-r-xl

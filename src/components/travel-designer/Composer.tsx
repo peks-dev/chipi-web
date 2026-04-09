@@ -2,8 +2,10 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { useThread } from "@openuidev/react-headless";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 export function Composer() {
+   const { dictionary } = useLocale();
    const [value, setValue] = useState("");
    const { processMessage, cancelMessage, isRunning, isLoadingMessages } =
       useThread();
@@ -45,7 +47,7 @@ export function Composer() {
                   onKeyDown={onKeyDown}
                   disabled={busy}
                   rows={1}
-                  placeholder="Cuéntame ciudades, mood, presupuesto o fechas y diseñamos juntos"
+                  placeholder={dictionary.travelDesigner.composer.placeholder}
                   className="min-h-14 flex-1 resize-none rounded-2xl border border-transparent px-4 py-3 text-base outline-none disabled:bg-white/40"
                />
                {isRunning ? (
@@ -54,7 +56,7 @@ export function Composer() {
                      onClick={cancelMessage}
                      className="rounded-full border px-4 py-2 text-sm font-semibold text-red-600"
                   >
-                     Detener
+                     {dictionary.travelDesigner.composer.stop}
                   </button>
                ) : (
                   <button
@@ -62,12 +64,12 @@ export function Composer() {
                      disabled={!value.trim() || busy}
                      className="rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:bg-white/40"
                   >
-                     Enviar
+                     {dictionary.travelDesigner.composer.send}
                   </button>
                )}
             </div>
             <p className="text-xs ">
-               Enter para enviar · Shift + Enter para salto de línea
+               {dictionary.travelDesigner.composer.hint}
             </p>
          </form>
       </div>

@@ -1,29 +1,40 @@
-import {
-   TOUR_DESTINATION_COLORS,
-   TOUR_DESTINATION_LABELS,
-} from "./constants";
+import { TOUR_DESTINATION_COLORS } from "./constants";
 import type {
+   TourClusterSummary,
    TourDiscoveryItem,
    TourDestination,
    TourIntensityOption,
 } from "./types";
+import type { Locale } from "@/i18n/config";
+import {
+   translateCategory,
+   translateClusterLabel,
+   translateDestinationType,
+   translateExperience,
+} from "@/i18n/db";
 
-export const TOUR_INTENSITY_OPTIONS: TourIntensityOption[] = [
-   { value: 1, label: "Muy tranquila", icon: "🧘" },
-   { value: 2, label: "Relajada", icon: "🚶" },
-   { value: 3, label: "Moderada", icon: "🏃" },
-   { value: 4, label: "Activa", icon: "⚡" },
-   { value: 5, label: "Intensa", icon: "⛰️" },
-];
+const INTENSITY_LABELS: Record<number, { en: string; es: string; icon: string }> = {
+   1: { en: "Very relaxed", es: "Muy tranquila", icon: "🧘" },
+   2: { en: "Relaxed", es: "Relajada", icon: "🚶" },
+   3: { en: "Moderate", es: "Moderada", icon: "🏃" },
+   4: { en: "Active", es: "Activa", icon: "⚡" },
+   5: { en: "Intense", es: "Intensa", icon: "⛰️" },
+};
 
-const moneyFormatter = new Intl.NumberFormat("es-MX", {
-   style: "currency",
-   currency: "MXN",
-   maximumFractionDigits: 0,
-});
+export function getTourIntensityOptions(locale: Locale): TourIntensityOption[] {
+   return Object.entries(INTENSITY_LABELS).map(([value, item]) => ({
+      value: Number(value),
+      label: item[locale],
+      icon: item.icon,
+   }));
+}
 
-export function formatCurrency(value: number) {
-   return moneyFormatter.format(value);
+export function formatCurrency(value: number, locale: Locale) {
+   return new Intl.NumberFormat(locale === "es" ? "es-MX" : "en-US", {
+      style: "currency",
+      currency: "MXN",
+      maximumFractionDigits: 0,
+   }).format(value);
 }
 
 export function formatDuration(hours: number) {
@@ -31,23 +42,26 @@ export function formatDuration(hours: number) {
    return `${rounded} h`;
 }
 
-export function formatClusterDirection(direction: string | null) {
+export function formatClusterDirection(
+   direction: string | null,
+   locale: Locale,
+) {
    if (!direction) {
       return null;
    }
 
-   return direction.replace(/_/g, " ");
+   return translateClusterLabel(direction, locale);
 }
 
-export function humanizeLabel(value: string) {
-   return value.replace(/_/g, " ");
+export function humanizeLabel(value: string, locale: Locale) {
+   return translateCategory(value, locale);
 }
 
-export function getIntensityMeta(value: number) {
+export function getIntensityMeta(value: number, locale: Locale) {
    return (
-      TOUR_INTENSITY_OPTIONS.find((option) => option.value === value) ?? {
+      getTourIntensityOptions(locale).find((option) => option.value === value) ?? {
          value,
-         label: "Variable",
+         label: locale === "es" ? "Variable" : "Variable",
          icon: "•",
       }
    );
@@ -63,40 +77,40 @@ export function getPrimaryDestination(
    );
 }
 
-export function getTourAccent(tour: TourDiscoveryItem) {
+export function getTourAccent(tour: TourDiscoveryItem, locale: Locale) {
    const primaryDestination = getPrimaryDestination(tour);
 
    if (!primaryDestination) {
       return {
          color: "var(--button)",
-         label: "Experiencia",
-         typeLabel: "Experiencia",
+         label: locale === "es" ? "Experiencia" : "Experience",
+         typeLabel: locale === "es" ? "Experiencia" : "Experience",
       };
    }
 
    return {
       color: TOUR_DESTINATION_COLORS[primaryDestination.type],
       label: primaryDestination.name,
-      typeLabel: TOUR_DESTINATION_LABELS[primaryDestination.type],
+      typeLabel: translateDestinationType(primaryDestination.type, locale),
    };
 }
 
-export function getTourClusterLabel(tour: TourDiscoveryItem) {
+export function getTourClusterLabel(tour: TourDiscoveryItem, locale: Locale) {
    const firstCluster = tour.clusters[0];
 
    if (!firstCluster) {
-      return "Ruta flexible";
+      return locale === "es" ? "Ruta flexible" : "Flexible route";
    }
 
-   return firstCluster.name;
+   return translateClusterName(firstCluster, locale);
 }
 
-export function getTourCategoryTags(tour: TourDiscoveryItem) {
+export function getTourCategoryTags(tour: TourDiscoveryItem, locale: Locale) {
    const tags = new Set<string>();
 
    for (const destination of tour.destinations) {
       for (const category of destination.categories) {
-         tags.add(humanizeLabel(category));
+         tags.add(humanizeLabel(category, locale));
          if (tags.size >= 4) {
             return Array.from(tags);
          }
@@ -104,20 +118,29 @@ export function getTourCategoryTags(tour: TourDiscoveryItem) {
    }
 
    if (tags.size === 0) {
-      tags.add(tour.dominantExperience);
+      tags.add(translateExperience(tour.dominantExperience, locale));
    }
 
    return Array.from(tags);
 }
 
-export function getTourSearchText(tour: TourDiscoveryItem) {
+function translateClusterName(cluster: TourClusterSummary, locale: Locale) {
+   return translateClusterLabel(cluster.id, locale);
+}
+
+export function getTourSearchText(tour: TourDiscoveryItem, locale: Locale) {
    return [
       tour.name,
-      tour.dominantExperience,
+      translateExperience(tour.dominantExperience, locale),
       tour.shortDescription,
-      ...tour.clusters.map((cluster) => cluster.name),
+      tour.shortDescriptionFallback,
+      ...tour.clusters.map((cluster) => translateClusterName(cluster, locale)),
       ...tour.destinations.map((destination) => destination.name),
-      ...tour.destinations.flatMap((destination) => destination.categories),
+      ...tour.destinations.flatMap((destination) =>
+         destination.categories.map((category) =>
+            translateCategory(category, locale),
+         ),
+      ),
    ]
       .join(" ")
       .toLowerCase();

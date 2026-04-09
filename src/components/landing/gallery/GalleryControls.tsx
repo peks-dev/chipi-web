@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Arrow } from "@/components/layout/svgs";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 interface GalleryControlsProps {
    onNext: () => void;
@@ -12,6 +12,8 @@ export default function GalleryControls({
    onNext,
    onPrevious,
 }: GalleryControlsProps) {
+   const { dictionary } = useLocale();
+
    return (
       <div className="mt-2 flex items-center gap-3 sm:flex-row sm:items-center sm:justify-between">
          <div className="flex gap-2">
@@ -19,7 +21,7 @@ export default function GalleryControls({
                type="button"
                onClick={onPrevious}
                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-button bg-button text-background text-xl transition-all duration-200 hover:brightness-110 active:brightness-90"
-               aria-label="Categoría anterior"
+               aria-label={dictionary.landing.gallery.previousCategory}
             >
                <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -40,7 +42,7 @@ export default function GalleryControls({
                type="button"
                onClick={onNext}
                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-button bg-button text-background text-xl transition-all duration-200 hover:brightness-110 active:brightness-90"
-               aria-label="Siguiente categoría"
+               aria-label={dictionary.landing.gallery.nextCategory}
             >
                <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -71,7 +73,7 @@ export default function GalleryControls({
             href="/map"
             className="inline-flex h-10 items-center justify-center rounded-full border border-button bg-button px-5 text-sm font-semibold text-background transition-all duration-200 hover:brightness-110 active:brightness-90"
          >
-            Explorar mapa
+            {dictionary.landing.gallery.exploreMap}
          </Link>
       </div>
    );

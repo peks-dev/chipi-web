@@ -6,40 +6,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import TourStep from "./TourStep";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
 gsap.config({
    force3D: true,
 });
-
-const STEPS = [
-   {
-      number: "1",
-      label: "departure",
-      description: "I pick you up wherever you are",
-   },
-   {
-      number: "2",
-      label: "main destination",
-      description: "no rush, enjoy to the fullest",
-   },
-   {
-      number: "3",
-      label: "nearby place",
-      description: "interesting site or natural beauty",
-   },
-   {
-      number: "4",
-      label: "local food",
-      description: "a break to savor the area",
-   },
-   {
-      number: "5",
-      label: "return to Mérida",
-      description: "your afternoon free in the city",
-   },
-];
 
 const STEP_IMAGES = [
    {
@@ -65,9 +38,11 @@ const STEP_IMAGES = [
 ];
 
 export default function PrivateTourSection() {
+   const { dictionary } = useLocale();
    const containerRef = useRef<HTMLDivElement>(null);
    const stepsRef = useRef<HTMLLIElement[]>([]);
    const imgRefs = useRef<(HTMLDivElement | null)[]>([]);
+   const steps = dictionary.landing.journaling.steps;
 
    useGSAP(
       () => {
@@ -77,7 +52,7 @@ export default function PrivateTourSection() {
 
          if (!container || !steps.length) return;
 
-         const SEGMENT = 1 / STEPS.length;
+         const SEGMENT = 1 / steps.length;
 
          // ── Estado inicial ─────────────────────────────
 
@@ -198,18 +173,18 @@ export default function PrivateTourSection() {
             className="h-screen flex flex-col justify-center px-6 py-7 md:px-20"
          >
             <header>
-               <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em]">
-                  private tour
+                  <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em]">
+                  {dictionary.landing.journaling.eyebrow}
                </span>
                <h2 className="font-bold mb-5 text-4xl md:text-5xl lg:text-6xl capitalize">
-                  how we travel
+                  {dictionary.landing.journaling.title}
                </h2>
             </header>
             {/* ── IMAGEN (UN SOLO CONTENEDOR) ── */}
             <div className="flex flex-col lg:flex-row-reverse gap-8 lg:items-center lg:justify-center">
                {/* ── IMAGEN ── */}
                <div className="relative h-38 lg:h-[70vh] lg:w-80 xl:w-96 shrink-0 rounded-lg overflow-hidden bg-surface">
-                  {STEP_IMAGES.map((img, i) => (
+                     {STEP_IMAGES.map((img, i) => (
                      <div
                         key={i}
                         ref={(el) => {
@@ -237,7 +212,7 @@ export default function PrivateTourSection() {
 
                {/* ── LISTA ── */}
                <ol className="flex flex-col gap-1 lg:gap-3 max-w-125 lg:flex-1">
-                  {STEPS.map((step, i) => (
+                  {steps.map((step, i) => (
                      <TourStep
                         key={step.label}
                         ref={(el) => {
@@ -246,7 +221,7 @@ export default function PrivateTourSection() {
                         number={step.number}
                         label={step.label}
                         description={step.description}
-                        isLast={i === STEPS.length - 1}
+                        isLast={i === steps.length - 1}
                      />
                   ))}
                </ol>

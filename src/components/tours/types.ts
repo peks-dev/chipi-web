@@ -31,6 +31,7 @@ export interface TourDiscoveryItem {
    intensity: number;
    durationHours: number;
    shortDescription: string;
+   shortDescriptionFallback: string;
    basePriceMxn: number;
    includes: string[];
    excludes: string[];

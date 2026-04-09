@@ -1,11 +1,13 @@
 "use client";
 
 import { Button } from "@/components/layout/Button";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Link from "next/link";
 
 export default function Hero() {
+   const { dictionary } = useLocale();
    const containerRef = useRef<HTMLElement>(null);
 
    useEffect(() => {
@@ -51,19 +53,19 @@ export default function Hero() {
             data-welcome-hero="item"
             className="uppercase tracking-[0.3em] opacity-0 text-sm font-semibold"
          >
-            chipi - chipi
+            {dictionary.landing.hero.brand}
          </p>
          <h1
             data-welcome-hero="item"
             className="text-[4.5rem] leading-none uppercase tracking-[0.08em] opacity-0 sm:text-[6rem] md:text-[7.5rem] lg:text-[9rem]"
          >
-            tours
+            {dictionary.landing.hero.title}
          </h1>
          <p
             data-welcome-hero="item"
             className=" text-[1.9rem] leading-none text-balance opacity-0 sm:max-w-none sm:text-[2.8rem] md:text-[3.75rem] lg:text-[4.5rem]"
          >
-            privados y relajados
+            {dictionary.landing.hero.subtitle}
          </p>
          <nav className="mt-4 flex w-full max-w-5xl flex-col items-stretch gap-3 sm:mt-5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4 md:gap-5">
             <Link
@@ -71,7 +73,9 @@ export default function Hero() {
                data-welcome-hero="item"
                className="w-full opacity-0 sm:w-auto"
             >
-               <Button className="w-full sm:w-auto">catalogo de tours</Button>
+               <Button className="w-full sm:w-auto">
+                  {dictionary.landing.hero.toursCta}
+               </Button>
             </Link>
             <Link
                href="/travel-designer"
@@ -79,7 +83,7 @@ export default function Hero() {
                className="w-full opacity-0 sm:w-auto"
             >
                <Button variant="secondary" className="w-full sm:w-auto">
-                  diseñar tour
+                  {dictionary.landing.hero.designerCta}
                </Button>
             </Link>
          </nav>

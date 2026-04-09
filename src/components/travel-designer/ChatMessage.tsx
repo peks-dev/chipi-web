@@ -4,6 +4,7 @@ import { openuiChatLibrary } from "@openuidev/react-ui";
 import type { Message } from "@openuidev/react-headless";
 import { AGENT_NAME, LOGO_URL } from "./constants";
 import { getTextFromContent } from "./utils";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 export function ChatMessage({
    message,
@@ -12,6 +13,8 @@ export function ChatMessage({
    message: Message;
    isStreaming: boolean;
 }) {
+   const { dictionary } = useLocale();
+
    if (message.role === "user") {
       return (
          <div className="flex justify-end">
@@ -42,7 +45,7 @@ export function ChatMessage({
                      isStreaming={isStreaming}
                   />
                ) : (
-                  <span className="">Thinking...</span>
+                  <span className="">{dictionary.travelDesigner.thinking}</span>
                )}
             </div>
          </div>

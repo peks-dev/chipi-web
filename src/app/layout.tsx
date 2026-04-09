@@ -4,6 +4,9 @@ import "@openuidev/react-ui/components.css";
 import "./globals.css";
 import Navbar from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/layout/theme/ThemeProvider";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { LOCALE_COOKIE_NAME } from "@/i18n/config";
+import { getRequestLocale } from "@/i18n/server";
 import { Outfit, Cormorant_Garamond } from "next/font/google";
 
 const outfit = Outfit({
@@ -31,26 +34,32 @@ export default async function RootLayout({
 }>) {
    const cookieStore = await cookies();
    const themeCookie = cookieStore.get("theme")?.value;
+   const localeCookie = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
+   const locale = localeCookie === "en" || localeCookie === "es"
+      ? localeCookie
+      : await getRequestLocale();
 
    const htmlClass =
       themeCookie === "dark" ? "dark" : themeCookie === "light" ? "light" : "";
 
    return (
       <html
-         lang="en"
+         lang={locale}
          suppressHydrationWarning
          className={`${cormorant.variable} ${outfit.variable} h-full antialiased ${htmlClass}`}
       >
          <body className="min-h-screen bg-background text-foreground antialiased">
-            <ThemeProvider>
-               <div
-                  id="app-scroll-container"
-                  className="relative flex flex-col"
-               >
-                  <Navbar />
-                  <main className="flex grow">{children}</main>
-               </div>
-            </ThemeProvider>
+            <LocaleProvider initialLocale={locale}>
+               <ThemeProvider>
+                  <div
+                     id="app-scroll-container"
+                     className="relative flex flex-col"
+                  >
+                     <Navbar />
+                     <main className="flex grow">{children}</main>
+                  </div>
+               </ThemeProvider>
+            </LocaleProvider>
          </body>
       </html>
    );

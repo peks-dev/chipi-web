@@ -1,22 +1,23 @@
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-   title: "Travel Designer - chipi-chipi",
-};
-
 import dynamic from "next/dynamic";
+import type { Metadata } from "next";
+import { TravelDesignerLoading } from "@/components/travel-designer/TravelDesignerLoading";
+import { getDictionary } from "@/i18n/messages";
+import { getRequestLocale } from "@/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+   const locale = await getRequestLocale();
+   const dictionary = getDictionary(locale);
+
+   return {
+      title: dictionary.travelDesigner.title,
+   };
+}
 
 const ChatInterface = dynamic(
    () => import("@/components/travel-designer/index"),
    {
       ssr: true,
-      loading: () => (
-         <div className="flex h-full w-full items-center justify-center bg-white/10">
-            <div className="animate-pulse text-sm">
-               Cargando Travel Designer...
-            </div>
-         </div>
-      ),
+      loading: () => <TravelDesignerLoading />,
    },
 );
 

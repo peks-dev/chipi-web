@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTourById, getToursDiscoveryData } from "@/components/tours/data";
 import { ToursDiscovery } from "@/components/tours/ToursDiscovery";
+import { getRequestLocale } from "@/i18n/server";
 
 export const revalidate = 300;
 
@@ -76,9 +77,10 @@ export default async function ToursPage({
 }: {
    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+   const locale = await getRequestLocale();
    const [params, data] = await Promise.all([
       searchParams,
-      getToursDiscoveryData(),
+      getToursDiscoveryData(locale),
    ]);
 
    const requestedTourId = getSearchParamValue(params.tour);

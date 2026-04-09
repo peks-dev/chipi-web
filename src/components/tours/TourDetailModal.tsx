@@ -23,6 +23,7 @@ import {
    humanizeLabel,
 } from "./utils";
 import type { TourDiscoveryItem } from "./types";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 const TourDestinationsMap = dynamic(
    () =>
@@ -78,8 +79,12 @@ interface TourGalleryImage {
 
 function TourImageGallery({
    images,
+   previousLabel,
+   nextLabel,
 }: {
    images: TourGalleryImage[];
+   previousLabel: string;
+   nextLabel: string;
 }) {
    const [activeImageIndex, setActiveImageIndex] = useState(0);
    const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
@@ -167,7 +172,7 @@ function TourImageGallery({
                            background:
                               "color-mix(in srgb, var(--background-top) 60%, transparent)",
                         }}
-                        aria-label="Ver imagen anterior"
+                        aria-label={previousLabel}
                      >
                         <ChevronLeft className="h-5 w-5" />
                      </button>
@@ -181,7 +186,7 @@ function TourImageGallery({
                            background:
                               "color-mix(in srgb, var(--background-top) 60%, transparent)",
                         }}
-                        aria-label="Ver imagen siguiente"
+                        aria-label={nextLabel}
                      >
                         <ChevronRight className="h-5 w-5" />
                      </button>
@@ -214,6 +219,7 @@ export function TourDetailModal({
    onShare,
    shareFeedback,
 }: TourDetailModalProps) {
+   const { locale, dictionary } = useLocale();
    const galleryImages = useMemo<TourGalleryImage[]>(() => {
       if (!tour) {
          return [];
@@ -234,7 +240,7 @@ export function TourDetailModal({
       return null;
    }
 
-   const accent = getTourAccent(tour);
+   const accent = getTourAccent(tour, locale);
    const primaryCluster = tour.clusters[0];
 
    return (
@@ -270,7 +276,7 @@ export function TourDetailModal({
                   type="button"
                   onClick={onClose}
                   className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full border border-border bg-background/70 text-foreground/55 backdrop-blur transition-colors hover:bg-surface hover:text-foreground"
-                  aria-label="Cerrar detalle del tour"
+                  aria-label={dictionary.toursPage.detail.close}
                >
                   <X className="h-4 w-4" />
                </button>
@@ -305,7 +311,7 @@ export function TourDetailModal({
                         className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.24em] text-foreground/45"
                         style={{ fontFamily: "var(--font-sans)" }}
                      >
-                        Experiencia dominante
+                        {dictionary.toursPage.detail.dominantExperience}
                      </h5>
                      <p className="text-xl leading-tight sm:text-2xl">
                         {tour.dominantExperience}
@@ -318,7 +324,7 @@ export function TourDetailModal({
                               key={theme}
                               className="rounded-full border border-border px-3 py-1 text-xs"
                            >
-                              {humanizeLabel(theme)}
+                              {humanizeLabel(theme, locale)}
                            </span>
                         ))}
                      </div>
@@ -333,6 +339,8 @@ export function TourDetailModal({
                   <TourImageGallery
                      key={tour.id}
                      images={galleryImages}
+                     previousLabel={dictionary.toursPage.detail.previousImage}
+                     nextLabel={dictionary.toursPage.detail.nextImage}
                   />
                ) : null}
 
@@ -343,7 +351,7 @@ export function TourDetailModal({
                         {formatDuration(tour.durationHours)}
                      </p>
                      <p className="text-center text-xs text-foreground/58 sm:text-sm">
-                        duración estimada
+                        {dictionary.toursPage.detail.estimatedDuration}
                      </p>
                   </div>
 
@@ -354,7 +362,7 @@ export function TourDetailModal({
                         accentColor={accent.color}
                      />
                      <p className="text-center text-xs text-foreground/58 sm:text-sm">
-                        intensidad física
+                        {dictionary.toursPage.detail.physicalIntensity}
                      </p>
                   </div>
 
@@ -364,7 +372,7 @@ export function TourDetailModal({
                         {tour.destinations.length}
                      </p>
                      <p className="text-center text-xs text-foreground/58 sm:text-sm">
-                        destinos
+                        {dictionary.toursPage.detail.destinations}
                      </p>
                   </div>
                </section>
@@ -372,9 +380,9 @@ export function TourDetailModal({
                   <h5
                      className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.24em] text-foreground/45"
                      style={{ fontFamily: "var(--font-sans)" }}
-                  >
-                     Destinos que visitarás
-                  </h5>
+                     >
+                        {dictionary.toursPage.detail.destinationsToVisit}
+                     </h5>
                   <div className="flex items-start gap-3">
                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-foreground/45" />
                      <div>
@@ -408,7 +416,7 @@ export function TourDetailModal({
                         className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45"
                         style={{ fontFamily: "var(--font-sans)" }}
                      >
-                        Qué incluye
+                        {dictionary.toursPage.detail.includes}
                      </h5>
                      <div className="grid gap-2">
                         {tour.includes.map((item) => (
@@ -429,7 +437,7 @@ export function TourDetailModal({
                            className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45"
                            style={{ fontFamily: "var(--font-sans)" }}
                         >
-                           Qué no incluye
+                           {dictionary.toursPage.detail.excludes}
                         </h5>
                         <div className="grid gap-2">
                            {tour.excludes.map((item) => (
@@ -455,11 +463,13 @@ export function TourDetailModal({
                ) : null}
                <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     <span className="sm:hidden">Precio</span>
-                     <span className="hidden sm:inline">Precio base</span>
+                     <span className="sm:hidden">{dictionary.toursPage.detail.price}</span>
+                     <span className="hidden sm:inline">
+                        {dictionary.toursPage.detail.basePrice}
+                     </span>
                   </p>
                   <p className="mt-1 text-3xl font-semibold">
-                     {formatCurrency(tour.basePriceMxn)}
+                     {formatCurrency(tour.basePriceMxn, locale)}
                   </p>
                </div>
 
@@ -468,15 +478,17 @@ export function TourDetailModal({
                      variant="ghost"
                      onClick={onShare}
                      className="w-auto rounded-full border-0 bg-transparent p-2 text-foreground/72 shadow-none transition-colors hover:bg-surface hover:text-foreground"
-                     aria-label="Compartir tour"
+                     aria-label={dictionary.toursPage.detail.shareTour}
                   >
                      <Share2 className="h-5 w-5" />
                   </Button>
                   <Link href="/travel-designer" className="shrink-0">
                      <Button className="w-auto px-3 sm:px-4">
-                        <span className="sm:hidden">Diseñar</span>
+                        <span className="sm:hidden">
+                           {dictionary.toursPage.detail.designShort}
+                        </span>
                         <span className="hidden sm:inline">
-                           Diseñar a partir de este tour
+                           {dictionary.toursPage.detail.designFromTour}
                         </span>
                      </Button>
                   </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 import type { GalleryItem } from "./types";
 
@@ -17,6 +18,8 @@ export default function GalleryIndicators({
    railRef,
    onSelect,
 }: GalleryIndicatorsProps) {
+   const { dictionary } = useLocale();
+
    return (
       <div
          ref={railRef}
@@ -32,7 +35,7 @@ export default function GalleryIndicators({
                   onClick={() => onSelect(index)}
                   className="shrink-0 rounded-full"
                   aria-pressed={isActive}
-                  aria-label={`Mostrar ${item.title}`}
+                  aria-label={`${dictionary.landing.gallery.showCategory} ${item.title}`}
                   title={item.title}
                >
                   <span

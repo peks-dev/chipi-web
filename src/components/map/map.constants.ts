@@ -11,6 +11,7 @@ import {
    Amphora,
 } from "lucide-react";
 import type { DestinationType } from "./map.types";
+import type { Locale } from "@/i18n/config";
 
 // ————————————————————————————————————————
 // Colores — HEX para Leaflet divIcon (CSS vars no funcionan en inline styles de Leaflet)
@@ -39,16 +40,20 @@ export const TIPO_CSS_VAR: Record<DestinationType, string> = {
    pueblo_magico: "var(--pueblo-magico)",
 };
 
-export const TIPO_LABELS: Record<DestinationType, string> = {
-   cenote: "Cenote",
-   playa: "Playa",
-   zona_arqueologica: "Zona Arqueológica",
-   ciudad_colonial: "Ciudad Colonial",
-   naturaleza: "Naturaleza",
-   hacienda: "Hacienda",
-   museo: "Museo",
-   pueblo_magico: "Pueblo Mágico",
-};
+export function getTipoLabel(tipo: DestinationType, locale: Locale) {
+   const labels: Record<DestinationType, { en: string; es: string }> = {
+      cenote: { en: "Cenote", es: "Cenote" },
+      playa: { en: "Beach", es: "Playa" },
+      zona_arqueologica: { en: "Archaeological Site", es: "Zona Arqueológica" },
+      ciudad_colonial: { en: "Colonial City", es: "Ciudad Colonial" },
+      naturaleza: { en: "Nature", es: "Naturaleza" },
+      hacienda: { en: "Hacienda", es: "Hacienda" },
+      museo: { en: "Museum", es: "Museo" },
+      pueblo_magico: { en: "Magical Town", es: "Pueblo Mágico" },
+   };
+
+   return labels[tipo][locale];
+}
 
 export const TIPO_ICONS: Record<DestinationType, ElementType> = {
    cenote: Waves,
@@ -91,4 +96,4 @@ export const TILE_URL = TILE_URL_LIGHT;
 export const TILE_ATTRIBUTION =
    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>';
 
-export const ALL_TIPOS = Object.keys(TIPO_LABELS) as DestinationType[];
+export const ALL_TIPOS = Object.keys(TIPO_CSS_VAR) as DestinationType[];

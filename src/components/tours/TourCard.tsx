@@ -9,6 +9,7 @@ import {
    getTourCategoryTags,
 } from "./utils";
 import type { TourDiscoveryItem } from "./types";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 interface TourCardProps {
    tour: TourDiscoveryItem;
@@ -41,9 +42,10 @@ function IntensityDots({
 }
 
 export function TourCard({ tour, onOpen }: TourCardProps) {
-   const accent = getTourAccent(tour);
-   const intensity = getIntensityMeta(tour.intensity);
-   const tags = getTourCategoryTags(tour);
+   const { locale, dictionary } = useLocale();
+   const accent = getTourAccent(tour, locale);
+   const intensity = getIntensityMeta(tour.intensity, locale);
+   const tags = getTourCategoryTags(tour, locale);
 
    return (
       <button
@@ -93,7 +95,7 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
                      {formatDuration(tour.durationHours)}
                   </p>
                   <p className="text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">
-                     duración
+                     {dictionary.toursPage.card.duration}
                   </p>
                </div>
             </div>
@@ -102,10 +104,10 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
                <Wallet className="h-4 w-4 text-foreground/45" />
                <div className="text-center">
                   <p className="text-sm font-semibold">
-                     {formatCurrency(tour.basePriceMxn)}
+                     {formatCurrency(tour.basePriceMxn, locale)}
                   </p>
                   <p className="text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">
-                     desde
+                     {dictionary.toursPage.card.from}
                   </p>
                </div>
             </div>
@@ -127,7 +129,8 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
          <div className="flex items-center justify-between gap-3 border-t border-border px-2 pt-2 text-sm text-foreground/62 transition-colors group-hover:text-button">
             <span className="min-w-0 truncate">{tour.dominantExperience}</span>
             <span className="inline-flex items-center gap-2 font-medium">
-               Ver tour <ArrowRight className="h-4 w-4" />
+               {dictionary.toursPage.card.viewTour}{" "}
+               <ArrowRight className="h-4 w-4" />
             </span>
          </div>
       </button>

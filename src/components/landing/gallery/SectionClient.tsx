@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import gsap from "gsap";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 import GalleryControls from "./GalleryControls";
 import GalleryIndicators from "./GalleryIndicators";
@@ -18,6 +19,7 @@ interface GallerySectionClientProps {
 export default function GallerySectionClient({
    items,
 }: GallerySectionClientProps) {
+   const { dictionary } = useLocale();
    const [activeIndex, setActiveIndex] = useState(0);
    const frameRef = useRef<HTMLDivElement>(null);
    const imageRef = useRef<HTMLDivElement>(null);
@@ -25,7 +27,12 @@ export default function GallerySectionClient({
    const railRef = useRef<HTMLDivElement>(null);
    const activeIndexRef = useRef(0);
 
-   const activeItem = items[activeIndex];
+   const localizedItems = items.map((item, index) => ({
+      ...item,
+      ...dictionary.landing.gallery.items[index],
+   }));
+
+   const activeItem = localizedItems[activeIndex];
 
    useEffect(() => {
       activeIndexRef.current = activeIndex;
@@ -136,7 +143,7 @@ export default function GallerySectionClient({
                         indicators={
                            <GalleryIndicators
                               activeIndex={activeIndex}
-                              items={items}
+                              items={localizedItems}
                               railRef={railRef}
                               onSelect={handleSelect}
                            />
