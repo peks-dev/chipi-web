@@ -28,8 +28,11 @@ export interface Destination {
    log_traslado_merida_min: number;
    log_tiempo_visita_horas: number;
    cur_narrativa: string;
+   cur_narrativa_en?: string | null;
    cur_diferencial: string;
+   cur_diferencial_en?: string | null;
    cur_recomendaciones_guia: string;
+   cur_recomendaciones_guia_en?: string | null;
    compat_combina_con: string[];
    compat_no_combinar: string[];
    image_url: string[] | null;

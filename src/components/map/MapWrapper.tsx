@@ -19,8 +19,9 @@ interface MapWrapperProps {
 
 export function MapWrapper({ destinations }: MapWrapperProps) {
    const { dictionary } = useLocale();
-   const [selectedDestination, setSelectedDestination] =
-      useState<Destination | null>(null);
+   const [selectedDestinationId, setSelectedDestinationId] = useState<
+      string | null
+   >(null);
 
    const [mapReady, setMapReady] = useState(false);
    const [showFilters, setShowFilters] = useState(false);
@@ -68,6 +69,14 @@ export function MapWrapper({ destinations }: MapWrapperProps) {
       return destinations.filter((d) => activeFilters.has(d.tipo));
    }, [destinations, activeFilters, hasActiveFilters]);
 
+   const selectedDestination = useMemo(
+      () =>
+         destinations.find(
+            (destination) => destination.id === selectedDestinationId,
+         ) ?? null,
+      [destinations, selectedDestinationId],
+   );
+
    const countsByType = useMemo(() => {
       return destinations.reduce<Partial<Record<DestinationType, number>>>(
          (acc, d) => {
@@ -79,11 +88,11 @@ export function MapWrapper({ destinations }: MapWrapperProps) {
    }, [destinations]);
 
    const handleSelect = useCallback((destination: Destination) => {
-      setSelectedDestination(destination);
+      setSelectedDestinationId(destination.id);
    }, []);
 
    const handleDeselect = useCallback(() => {
-      setSelectedDestination(null);
+      setSelectedDestinationId(null);
    }, []);
 
    return (

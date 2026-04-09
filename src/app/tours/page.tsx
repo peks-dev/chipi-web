@@ -26,6 +26,7 @@ export async function generateMetadata({
 }: {
    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
+   const locale = await getRequestLocale();
    const params = await searchParams;
    const requestedTourId = getSearchParamValue(params.tour);
 
@@ -33,7 +34,7 @@ export async function generateMetadata({
       return DEFAULT_METADATA;
    }
 
-   const tour = await getTourById(requestedTourId);
+   const tour = await getTourById(requestedTourId, locale);
 
    if (!tour) {
       return DEFAULT_METADATA;

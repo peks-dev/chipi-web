@@ -1,13 +1,16 @@
 "use client";
 
 import {
+   startTransition,
    createContext,
    useContext,
+   useCallback,
    useEffect,
    useMemo,
    useState,
    type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import {
    getOppositeLocale,
    LOCALE_COOKIE_NAME,
@@ -31,6 +34,7 @@ export function LocaleProvider({
    children: ReactNode;
    initialLocale: Locale;
 }) {
+   const router = useRouter();
    const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
    useEffect(() => {
@@ -38,16 +42,28 @@ export function LocaleProvider({
       document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; path=/; max-age=31536000; samesite=lax`;
    }, [locale]);
 
+   const setLocale = useCallback((nextLocale: Locale) => {
+      setLocaleState(nextLocale);
+      document.documentElement.lang = nextLocale;
+      document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; samesite=lax`;
+
+      startTransition(() => {
+         router.refresh();
+      });
+   }, [router]);
+
+   const toggleLocale = useCallback(() => {
+      setLocale(getOppositeLocale(locale));
+   }, [locale, setLocale]);
+
    const value = useMemo<LocaleContextValue>(
       () => ({
          locale,
          dictionary: getDictionary(locale),
-         setLocale: setLocaleState,
-         toggleLocale: () => {
-            setLocaleState((current) => getOppositeLocale(current));
-         },
+         setLocale,
+         toggleLocale,
       }),
-      [locale],
+      [locale, setLocale, toggleLocale],
    );
 
    return (

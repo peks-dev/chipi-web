@@ -24,7 +24,9 @@ interface TourRow {
    descripcion_corta: string;
    descripcion_corta_en: string | null;
    incluye: string[] | null;
+   incluye_en: string[] | null;
    no_incluye: string[] | null;
+   no_incluye_en: string[] | null;
    costo_base_mxn: number | string;
 }
 
@@ -91,7 +93,7 @@ export const getToursDiscoveryData = cache(
          const toursResponse = await supabase
             .from("tours")
             .select(
-               "id,nombre,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,no_incluye,costo_base_mxn",
+               "id,nombre,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_mxn",
             )
             .eq("activo", true)
             .order("nombre", { ascending: true });
@@ -238,12 +240,18 @@ export const getToursDiscoveryData = cache(
                         : tour.descripcion_corta,
                   shortDescriptionFallback: tour.descripcion_corta,
                   basePriceMxn: toNumber(tour.costo_base_mxn),
-                  includes: (tour.incluye ?? []).map((item) =>
-                     translateTourListItem(item, locale),
-                  ),
-                  excludes: (tour.no_incluye ?? []).map((item) =>
-                     translateTourListItem(item, locale),
-                  ),
+                  includes:
+                     locale === "en" && tour.incluye_en?.length
+                        ? tour.incluye_en
+                        : (tour.incluye ?? []).map((item) =>
+                             translateTourListItem(item, locale),
+                          ),
+                  excludes:
+                     locale === "en" && tour.no_incluye_en?.length
+                        ? tour.no_incluye_en
+                        : (tour.no_incluye ?? []).map((item) =>
+                             translateTourListItem(item, locale),
+                          ),
                   destinations,
                   clusters,
                };
@@ -304,8 +312,8 @@ export const getToursDiscoveryData = cache(
    },
 );
 
-export async function getTourById(tourId: string) {
-   const data = await getToursDiscoveryData();
+export async function getTourById(tourId: string, locale: Locale = "en") {
+   const data = await getToursDiscoveryData(locale);
    return data.tours.find((tour) => tour.id === tourId) ?? null;
 }
 

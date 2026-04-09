@@ -1,7 +1,16 @@
 import { createServerClient } from "@/lib/supabase/server";
+import type { Locale } from "@/i18n/config";
 import type { Destination } from "./map.types";
 
-export async function getDestinationsForMap(): Promise<Destination[]> {
+interface DestinationMapRow extends Destination {
+   cur_narrativa_en?: string | null;
+   cur_diferencial_en?: string | null;
+   cur_recomendaciones_guia_en?: string | null;
+}
+
+export async function getDestinationsForMap(
+   locale: Locale = "en",
+): Promise<Destination[]> {
    const supabase = await createServerClient();
    const { data, error } = await supabase
       .from("destinations_map")
@@ -13,5 +22,19 @@ export async function getDestinationsForMap(): Promise<Destination[]> {
       return [];
    }
 
-   return (data as Destination[]) ?? [];
+   return ((data as DestinationMapRow[]) ?? []).map((destination) => ({
+      ...destination,
+      cur_narrativa:
+         locale === "en" && destination.cur_narrativa_en
+            ? destination.cur_narrativa_en
+            : destination.cur_narrativa,
+      cur_diferencial:
+         locale === "en" && destination.cur_diferencial_en
+            ? destination.cur_diferencial_en
+            : destination.cur_diferencial,
+      cur_recomendaciones_guia:
+         locale === "en" && destination.cur_recomendaciones_guia_en
+            ? destination.cur_recomendaciones_guia_en
+            : destination.cur_recomendaciones_guia,
+   }));
 }

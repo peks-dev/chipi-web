@@ -85,12 +85,12 @@ export const messages = {
             items: [
                {
                   title: "Colonial cities",
-                  subtitle: "Architecture, plazas, and streets with a slow rhythm.",
+                  subtitle: "Architecture, plazas, and streets.",
                   imageAlt: "Colonial city in the Mexican peninsula",
                },
                {
                   title: "Magical towns",
-                  subtitle: "Color, tradition, and layers of everyday history.",
+                  subtitle: "Color, tradition, and layers of history.",
                   imageAlt: "Magical town in the Mexican peninsula",
                },
                {
@@ -120,7 +120,7 @@ export const messages = {
                },
                {
                   title: "Interesting museums",
-                  subtitle: "Objects, curated narrative, and historical detail.",
+                  subtitle: "Curated narrative and historical detail.",
                   imageAlt: "Representative museum in the Mexican peninsula",
                },
             ],
@@ -140,8 +140,7 @@ export const messages = {
             designerCta: "tour creator",
             card: {
                role: "Tour Guide",
-               about:
-                  "I live in Río Lagartos, Yucatán, and I have spent years exploring this region and falling in love with it. My passion is showing you the best of these places in a calm and authentic way. I am not an agency. I am a person like you, wanting you to experience something unique.",
+               about: "I live in Río Lagartos, Yucatán, and I have spent years exploring this region and falling in love with it. My passion is showing you the best of these places in a calm and authentic way. I am not an agency. I am a person like you, wanting you to experience something unique.",
                contact: "contact",
                phone: "Phone",
                facebook: "Facebook",
@@ -432,8 +431,7 @@ export const messages = {
             designerCta: "creador de tours",
             card: {
                role: "Guía de tours",
-               about:
-                  "Vivo en Río Lagartos, Yucatán, explorando y enamorándome de esta región desde hace años. Mi pasión es mostrarte lo mejor de estos lugares de forma tranquila y auténtica. No soy una agencia, soy una persona como tú que quiere que vivas algo único.",
+               about: "Vivo en Río Lagartos, Yucatán, explorando y enamorándome de esta región desde hace años. Mi pasión es mostrarte lo mejor de estos lugares de forma tranquila y auténtica. No soy una agencia, soy una persona como tú que quiere que vivas algo único.",
                contact: "contacto",
                phone: "Teléfono",
                facebook: "Facebook",
