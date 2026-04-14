@@ -23,7 +23,7 @@ const ChatInterface = dynamic(
 
 export default function TravelDesignerPage() {
    return (
-      <div className="h-screen flex flex-col">
+      <div className="min-h-screen h-screen flex flex-col px-4 py-6">
          <ChatInterface />
       </div>
    );

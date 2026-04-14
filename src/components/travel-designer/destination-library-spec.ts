@@ -1,0 +1,140 @@
+// ✅ Server-compatible: solo usa @openuidev/lang-core (sin React)
+// route.ts puede importar este archivo sin errores de contexto
+import { defineComponent, createLibrary } from "@openuidev/lang-core";
+import { z } from "zod";
+
+// ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
+
+const Card = defineComponent({
+   name: "Card",
+   description:
+      "Vertical container for all content in a chat response. Children stack top to bottom automatically.",
+   props: z.object({
+      children: z.array(z.any()).optional(),
+   }),
+   component: null,
+});
+
+// ─── DestinationCard ──────────────────────────────────────────────────────────
+
+const DestinationCard = defineComponent({
+   name: "DestinationCard",
+   description:
+      "Card for a single destination option with image, narrative, differentiator and a select button. Wrap inside DestinationPicker — never render standalone.",
+   props: z.object({
+      nombre: z.string().describe("Destination name, e.g. Campeche"),
+      tipo: z
+         .string()
+         .describe(
+            "Destination type label, e.g. Pueblo Mágico, Ciudad Colonial, Zona Arqueológica"
+         ),
+      region: z
+         .string()
+         .describe("Geographic cluster or region, e.g. Península de Yucatán"),
+      narrativa: z
+         .string()
+         .describe(
+            "Short compelling hook for the destination, 1-2 evocative sentences."
+         ),
+      diferencial: z
+         .string()
+         .describe(
+            "One specific reason why this destination fits THIS traveler's profile over the others."
+         ),
+      ritmo: z
+         .string()
+         .describe(
+            "Experience pace matching the traveler profile, e.g. Tranquilo, Activo / Aventura"
+         ),
+      duracion: z
+         .string()
+         .describe("Recommended stay, e.g. 2–3 días, 1 semana"),
+      imagen: z
+         .string()
+         .optional()
+         .describe("Image URL if available from context, otherwise omit"),
+      accion: z
+         .string()
+         .optional()
+         .describe(
+            "ContinueConversation context string when user selects this destination. Default: 'Quiero ir a {nombre}'"
+         ),
+   }),
+   component: null,
+});
+
+// ─── DestinationPicker ────────────────────────────────────────────────────────
+
+const DestinationPicker = defineComponent({
+   name: "DestinationPicker",
+   description:
+      "Gallery grid for destination options. ALWAYS use this (not Stack or Card) when presenting multiple travel destinations. Wrap DestinationCard items inside.",
+   props: z.object({
+      titulo: z.string().describe("Section heading above the grid"),
+      descripcion: z
+         .string()
+         .optional()
+         .describe("Optional short subtitle shown below the heading"),
+      destinos: z
+         .array(DestinationCard.ref)
+         .describe(
+            "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4."
+         ),
+   }),
+   component: null,
+});
+
+// ─── Library ──────────────────────────────────────────────────────────────────
+
+export const travelChatLibrary = createLibrary({
+   components: [Card, DestinationCard, DestinationPicker],
+   root: "Card",
+   componentGroups: [
+      {
+         name: "Travel — Destinations",
+         components: ["DestinationCard", "DestinationPicker"],
+         notes: [
+            "Use DestinationPicker (NOT Stack or Card) when presenting multiple destination options.",
+            "Always wrap DestinationCard items inside a DestinationPicker.",
+            "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
+            "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
+         ],
+      },
+   ],
+});
+
+// ─── PromptOptions ─────────────────────────────────────────────────────────────
+
+export const travelPromptOptions = {
+   examples: [
+      `root = Card([picker])
+picker = DestinationPicker(
+   "Tus dos opciones perfectas",
+   "Basado en tu perfil, aquí tienes los destinos que mejor encajan:",
+   [campeche, merida]
+)
+campeche = DestinationCard(
+   "Campeche",
+   "Ciudad Amurallada",
+   "Península de Yucatán",
+   "Una ciudad que parece un sueño pintado: murallas coloniales de colores frente al Golfo.",
+   "Perfecto para tu ritmo tranquilo — callejear sin prisa es el plan.",
+   "Tranquilo",
+   "3–4 días",
+   null,
+   "Quiero ir a Campeche"
+)
+merida = DestinationCard(
+   "Mérida",
+   "Capital Cultural",
+   "Península de Yucatán",
+   "La ciudad blanca que nunca duerme: mercados, cenotes cercanos y gastronomía yucateca.",
+   "Base ideal si quieres combinar cultura urbana con excursiones arqueológicas.",
+   "Tranquilo / Cultural",
+   "4–5 días",
+   null,
+   "Quiero ir a Mérida"
+)
+`,
+   ],
+};

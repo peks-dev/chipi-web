@@ -1,100 +1,132 @@
 import { readFileSync } from "fs";
 import { join } from "path";
+import { streamText, stepCountIs } from "ai";
+import { createMCPClient } from "@ai-sdk/mcp";
+import { NextRequest } from "next/server";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { travelChatLibrary, travelPromptOptions } from "@/components/travel-designer/destination-library-spec";
 
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+export const maxDuration = 60;
 
-type ChatRequestBody = {
-   model?: string;
-   messages?: unknown;
-   stream?: boolean;
-   [key: string]: unknown;
-};
-
-const DEFAULT_MODEL = "anthropic/claude-3-5-sonnet-20241022";
-const SYSTEM_PROMPT = readFileSync(
+// Reglas de negocio del Travel Designer (secciones 1-9, 11-13)
+const businessRules = readFileSync(
    join(process.cwd(), "src/components/travel-designer/system-prompt.txt"),
    "utf-8",
 );
 
-const getEnv = (key: string, fallback?: string) => {
-   const value = process.env[key];
-   return value && value.length > 0 ? value : fallback;
-};
+// Prompt de componentes OpenUI generado dinámicamente desde la librería
+const openUIPrompt = travelChatLibrary.prompt(travelPromptOptions);
 
-export async function POST(req: Request) {
-   if (!process.env.OPENROUTER_API_KEY) {
-      return Response.json(
-         { error: "Missing OPENROUTER_API_KEY environment variable" },
-         { status: 500 },
+// Combinar: reglas de negocio + spec de componentes
+const systemPrompt = `${businessRules}\n\n${openUIPrompt}`;
+
+const encoder = new TextEncoder();
+
+function chunkToOpenAISSE(chunk: unknown, id: string): Uint8Array | null {
+   const c = chunk as { type: string; text?: string; finishReason?: string };
+
+   if (c.type === "text-delta" && c.text != null) {
+      const payload = {
+         id,
+         object: "chat.completion.chunk",
+         choices: [
+            { index: 0, delta: { content: c.text }, finish_reason: null },
+         ],
+      };
+      return encoder.encode(`data: ${JSON.stringify(payload)}\n\n`);
+   }
+
+   if (c.type === "finish") {
+      const payload = {
+         id,
+         object: "chat.completion.chunk",
+         choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+      };
+      return encoder.encode(
+         `data: ${JSON.stringify(payload)}\n\ndata: [DONE]\n\n`,
       );
    }
 
-   let requestBody: ChatRequestBody;
-   try {
-      requestBody = (await req.json()) as ChatRequestBody;
-   } catch (error) {
-      return Response.json({ error: "Invalid JSON body" }, { status: 400 });
-   }
+   return null;
+}
 
-   const messages = Array.isArray(requestBody.messages)
-      ? requestBody.messages
-      : [];
-   const messagesWithSystem = [
-      { role: "system", content: SYSTEM_PROMPT },
-      ...messages,
-   ];
-
-   const payload: ChatRequestBody = {
-      ...requestBody,
-      model: requestBody?.model ?? getEnv("OPENROUTER_MODEL", DEFAULT_MODEL),
-      messages: messagesWithSystem,
-      stream: true,
-   };
+export async function POST(req: NextRequest) {
+   let mcpClient: Awaited<ReturnType<typeof createMCPClient>> | undefined;
+   const openrouter = createOpenRouter({
+      apiKey: process.env.OPENROUTER_API_KEY,
+   });
 
    try {
-      const upstreamResponse = await fetch(OPENROUTER_URL, {
-         method: "POST",
-         headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-            "HTTP-Referer": getEnv(
-               "OPENROUTER_REFERER",
-               "http://localhost:3000",
-            )!,
-            "X-Title": getEnv("OPENROUTER_TITLE", "chipi-web")!,
+      const { messages } = await req.json();
+      console.log("✅ 1. Request recibido, mensajes:", messages.length);
+
+      mcpClient = await createMCPClient({
+         transport: {
+            type: "http",
+            url: `https://mcp.supabase.com/mcp?project_ref=${process.env.SUPABASE_PROJECT_REF}&read_only=true`,
+            headers: {
+               Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
+            },
          },
-         body: JSON.stringify(payload),
-         cache: "no-store",
-         signal: req.signal,
+      });
+      console.log("✅ 2. MCP client creado");
+
+      const mcpTools = await mcpClient.tools();
+      console.log("✅ 3. MCP tools obtenidos:", Object.keys(mcpTools));
+
+      const id = `chatcmpl-${Date.now()}`;
+
+      const result = streamText({
+         model: openrouter("google/gemini-3.1-flash-lite-preview"),
+         system: systemPrompt,
+         providerOptions: {
+            openrouter: {
+               reasoning: {
+                  effort: "high", // 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh'
+                  enabled: true,
+               },
+            },
+         },
+         messages,
+         tools: mcpTools,
+         stopWhen: stepCountIs(10),
+         onFinish: async ({ finishReason, usage }) => {
+            console.log("✅ 5. onFinish:", finishReason, usage);
+            await mcpClient?.close();
+         },
       });
 
-      if (!upstreamResponse.ok && !upstreamResponse.body) {
-         const errorText = await upstreamResponse.text();
-         return Response.json(
-            { error: "OpenRouter request failed", details: errorText },
-            { status: upstreamResponse.status },
-         );
-      }
-
-      const headers = new Headers();
-      headers.set(
-         "Content-Type",
-         upstreamResponse.headers.get("content-type") ?? "text/event-stream",
-      );
-      headers.set("Cache-Control", "no-cache, no-transform");
-      headers.set("Connection", "keep-alive");
-      headers.set("X-Accel-Buffering", "no");
-
-      return new Response(upstreamResponse.body, {
-         status: upstreamResponse.status,
-         statusText: upstreamResponse.statusText,
-         headers,
+      const stream = new ReadableStream({
+         async start(controller) {
+            try {
+               for await (const chunk of result.fullStream) {
+                  console.log("📦 chunk:", chunk.type); // ← clave para ver qué llega
+                  const encoded = chunkToOpenAISSE(chunk, id);
+                  if (encoded) controller.enqueue(encoded);
+               }
+               console.log("✅ 4. Stream terminó");
+            } catch (err) {
+               console.error("❌ Stream error:", err);
+            } finally {
+               controller.close();
+            }
+         },
       });
-   } catch (error) {
-      console.error("OpenRouter proxy error", error);
-      return Response.json(
-         { error: "Failed to connect to OpenRouter" },
-         { status: 500 },
-      );
+
+      return new Response(stream, {
+         headers: {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache, no-transform",
+            Connection: "keep-alive",
+         },
+      });
+   } catch (err) {
+      console.error("❌ Error en POST:", err);
+      await mcpClient?.close();
+      const message = err instanceof Error ? err.message : "Unknown error";
+      return new Response(JSON.stringify({ error: message }), {
+         status: 500,
+         headers: { "Content-Type": "application/json" },
+      });
    }
 }

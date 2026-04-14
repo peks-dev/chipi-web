@@ -1,3 +1,1 @@
-import { openuiChatLibrary } from "@openuidev/react-ui";
-
-export const library = openuiChatLibrary;
+export { travelChatLibrary as library, travelPromptOptions } from "./components/travel-designer/destination-library-spec";

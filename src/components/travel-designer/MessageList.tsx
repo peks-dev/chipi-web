@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useThread } from "@openuidev/react-headless";
 import { ChatMessage } from "./ChatMessage";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -9,8 +9,14 @@ const VISIBLE_ROLES = new Set(["user", "assistant", "tool"]);
 
 export function MessageList() {
    const { dictionary } = useLocale();
-   const { messages, isRunning } = useThread();
+   const { messages, isRunning, processMessage } = useThread();
    const scrollRef = useRef<HTMLDivElement>(null);
+
+   // Persiste el estado de los formularios por messageId para evitar
+   // que se reinicien si el componente re-renderiza
+   const [formStates, setFormStates] = useState<
+      Record<string, Record<string, any>>
+   >({});
 
    useEffect(() => {
       if (scrollRef.current) {
@@ -25,7 +31,7 @@ export function MessageList() {
    return (
       <div
          ref={scrollRef}
-         className="flex h-full flex-col gap-4 overflow-y-auto pr-2"
+         className="flex h-full flex-col gap-4 overflow-y-auto"
       >
          {visible.map((message, i) => (
             <ChatMessage
@@ -36,10 +42,22 @@ export function MessageList() {
                   message.role === "assistant" &&
                   i === visible.length - 1
                }
+               // Recupera el estado guardado del formulario de este mensaje
+               initialState={formStates[message.id]}
+               // Guarda el estado del formulario cada vez que el usuario
+               // interactúa con un campo (Input, Select, TextArea, etc.)
+               onStateUpdate={(messageId, state) => {
+                  setFormStates((prev) => ({ ...prev, [messageId]: state }));
+               }}
+               // Cuando el usuario hace clic en un botón o submit del formulario,
+               // enviamos el texto al agente como nuevo mensaje del usuario
+               onSubmitAction={(text) => {
+                  processMessage({ role: "user", content: text });
+               }}
             />
          ))}
          {isRunning && (
-            <div className="self-start rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700">
+            <div className="self-start rounded-lg border border-border/30 bg-background/50 px-3 py-1.5 text-sm text-foreground/50">
                {dictionary.travelDesigner.thinking}
             </div>
          )}

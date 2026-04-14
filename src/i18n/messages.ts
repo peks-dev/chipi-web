@@ -251,15 +251,15 @@ export const messages = {
             description:
                "Share the experience you're looking for and we'll design a tour together across the Mexican peninsula.",
             starters: [
-               "Cenotes + haciendas route",
-               "Peninsular flavors",
-               "Work & travel",
+               "Celebrate Aniversary in cenotes",
+               "Know better Mayan culture",
+               "Archaeological experience",
             ],
          },
          starterPrompts: [
-            "Design a 3-day route between cenotes and historic haciendas with private van transfers",
-            "Create a food itinerary with Maya cooking classes and reservations at chef-driven restaurants",
-            "Propose a 1-week remote work plan with coworking spaces, lodging, and sunset experiences",
+            "I want to celebrate my wedding anniversary in cenotes",
+            "I want to better understand the Mayan culture and their ancient world",
+            "I want to explore the most important archaeological sites in the region",
          ],
          composer: {
             placeholder:
@@ -542,15 +542,15 @@ export const messages = {
             description:
                "Comparte la experiencia que andas buscando para diseñar juntos un tour dentro de la península mexicana.",
             starters: [
-               "Ruta cenotes + haciendas",
-               "Sabores peninsulares",
-               "Work & travel",
+               "Aniversario en cenotes",
+               "Conocer el mundo maya",
+               "Arqueologias mas importantes",
             ],
          },
          starterPrompts: [
-            "Diseña una ruta de 3 días entre cenotes y haciendas históricas con traslados en van privada",
-            "Crea un itinerario gastronómico con clases de cocina maya y reservas en restaurantes de autor",
-            "Propón un plan de trabajo remoto de 1 semana con espacios cowork, hospedaje y experiencias al atardecer",
+            "Me gustaria celebrar mi aniversario de boda en cenotes",
+            "Quiero comprender mejor la cultura maya y su mundo antiguo",
+            "Diseña un tour para conocer las arqueologías más importantes de la region",
          ],
          composer: {
             placeholder:

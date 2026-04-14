@@ -1,0 +1,40 @@
+#openui-wrapper.light,
+#openui-wrapper:not(.dark) {
+   --openui-interactive-accent-default: #7a4a2a !important;
+   --openui-interactive-accent-hover: #8c5b3a !important;
+   --openui-interactive-accent-pressed: #6a3a1a !important;
+   --openui-interactive-accent-disabled: #a47a5a !important;
+   --openui-text-neutral-primary: #3a1e0c !important;
+   --openui-text-neutral-secondary: #5a3a2a !important;
+   --openui-text-neutral-tertiary: #8a6a5a !important;
+   --openui-background: #f7ede0 !important;
+   --openui-surface: #faf3e8 !important;
+   --openui-foreground: #3a1e0c !important;
+   --openui-border-default: #d4b896 !important;
+   --openui-border-interactive: #d4b896 !important;
+   --openui-highlight: rgba(122, 74, 42, 0.1) !important;
+}
+
+#openui-wrapper.dark {
+   --openui-interactive-accent-default: #c4905a !important;
+   --openui-interactive-accent-hover: #d4a06a !important;
+   --openui-interactive-accent-pressed: #b4804a !important;
+   --openui-interactive-accent-disabled: #e4b08a !important;
+   --openui-text-neutral-primary: #f0d9b5 !important;
+   --openui-text-neutral-secondary: #c0a080 !important;
+   --openui-text-neutral-tertiary: #a09070 !important;
+   --openui-background: #1e1208 !important;
+   --openui-surface: #261810 !important;
+   --openui-foreground: #f0d9b5 !important;
+   --openui-border-default: #5a3820 !important;
+   --openui-border-interactive: #5a3820 !important;
+   --openui-highlight: rgba(196, 144, 90, 0.1) !important;
+}
+
+.openui-card-card {
+   background-color: var(--openui-background) !important;
+   color: var(--openui-foreground) !important;
+}
+.openui-carousel-item {
+   background: transparent !important;
+}

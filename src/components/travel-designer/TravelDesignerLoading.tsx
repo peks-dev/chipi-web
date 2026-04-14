@@ -6,8 +6,8 @@ export function TravelDesignerLoading() {
    const { dictionary } = useLocale();
 
    return (
-      <div className="flex h-full w-full items-center justify-center bg-white/10">
-         <div className="animate-pulse text-sm">
+      <div className="flex h-full w-full items-center justify-center bg-surface">
+         <div className="text-sm text-foreground/60">
             {dictionary.travelDesigner.loading}
          </div>
       </div>

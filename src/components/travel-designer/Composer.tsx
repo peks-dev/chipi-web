@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { useThread } from "@openuidev/react-headless";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { Button } from "@/components/layout/Button";
 
 export function Composer() {
    const { dictionary } = useLocale();
@@ -32,15 +33,15 @@ export function Composer() {
    };
 
    return (
-      <div className="rounded-[28px] border p-4 shadow-[0_20px_50px_rgba(15,23,42,0.12)] backdrop-blur">
+      <div className="rounded-2xl shadow-none">
          <form
             onSubmit={(e) => {
                e.preventDefault();
                void handleSubmit();
             }}
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-2 "
          >
-            <div className="flex items-end gap-3">
+            <div className="flex gap-2 justify-center">
                <textarea
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
@@ -48,29 +49,28 @@ export function Composer() {
                   disabled={busy}
                   rows={1}
                   placeholder={dictionary.travelDesigner.composer.placeholder}
-                  className="min-h-14 flex-1 resize-none rounded-2xl border border-transparent px-4 py-3 text-base outline-none disabled:bg-white/40"
+                  className="min-h-12 flex-1 resize-none rounded-xl border border-border/30 bg-background px-3 py-2 text-base outline-none transition-colors focus:border-button placeholder:text-foreground/40 disabled:bg-surface/50 disabled:text-foreground/40"
                />
                {isRunning ? (
-                  <button
+                  <Button
                      type="button"
                      onClick={cancelMessage}
-                     className="rounded-full border px-4 py-2 text-sm font-semibold text-red-600"
+                     variant="ghost"
+                     size="sm"
                   >
                      {dictionary.travelDesigner.composer.stop}
-                  </button>
+                  </Button>
                ) : (
-                  <button
+                  <Button
                      type="submit"
                      disabled={!value.trim() || busy}
-                     className="rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:bg-white/40"
+                     variant="primary"
+                     size="sm"
                   >
                      {dictionary.travelDesigner.composer.send}
-                  </button>
+                  </Button>
                )}
             </div>
-            <p className="text-xs ">
-               {dictionary.travelDesigner.composer.hint}
-            </p>
          </form>
       </div>
    );

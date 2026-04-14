@@ -1,0 +1,188 @@
+// ✅ Componentes React con JSX — este archivo es solo para el Renderer del cliente
+import {
+   defineComponent,
+   createLibrary,
+   useTriggerAction,
+} from "@openuidev/react-lang";
+import { z } from "zod";
+import { openuiChatLibrary } from "@openuidev/react-ui";
+import { DestinationCardUI } from "./openUiCustom";
+
+// Reusamos los schemas del spec file para evitar duplicación
+// Solo definimos los renderers JSX aquí
+
+// ─── DestinationCard ──────────────────────────────────────────────────────────
+// Componente individual de destino. El agente genera uno por cada opción.
+// Usa useTriggerAction (hook de react-lang) para disparar ContinueConversation
+// cuando el usuario hace clic en "Elegir este".
+
+const DestinationCard = defineComponent({
+   name: "DestinationCard",
+   description:
+      "Card for a single destination option with image, narrative, differentiator and a select button. Wrap inside DestinationPicker — never render standalone.",
+   props: z.object({
+      nombre: z.string().describe("Destination name, e.g. Campeche"),
+      tipo: z
+         .string()
+         .describe(
+            "Destination type label, e.g. Pueblo Mágico, Ciudad Colonial, Zona Arqueológica",
+         ),
+      region: z
+         .string()
+         .describe("Geographic cluster or region, e.g. Península de Yucatán"),
+      narrativa: z
+         .string()
+         .describe(
+            "Short compelling hook for the destination, 1-2 evocative sentences.",
+         ),
+      diferencial: z
+         .string()
+         .describe(
+            "One specific reason why this destination fits THIS traveler's profile over the others.",
+         ),
+      ritmo: z
+         .string()
+         .describe(
+            "Experience pace matching the traveler profile, e.g. Tranquilo, Activo / Aventura",
+         ),
+      duracion: z
+         .string()
+         .describe("Recommended stay, e.g. 2–3 días, 1 semana"),
+      imagen: z
+         .string()
+         .optional()
+         .describe("Image URL if available from context, otherwise omit"),
+      accion: z
+         .string()
+         .optional()
+         .describe(
+            "ContinueConversation context string when user selects this destination. Default: 'Quiero ir a {nombre}'",
+         ),
+   }),
+   component: ({ props }) => {
+      const triggerAction = useTriggerAction();
+
+      return (
+         <DestinationCardUI
+            nombre={props.nombre}
+            tipo={props.tipo}
+            region={props.region}
+            ritmo={props.ritmo}
+            duracion={props.duracion}
+            narrativa={props.narrativa}
+            diferencial={props.diferencial}
+            imagen={props.imagen}
+            accion={props.accion}
+            onSelect={(accion) =>
+               triggerAction(
+                  accion ?? `Quiero ir a ${props.nombre}`,
+                  undefined,
+                  { type: "ContinueConversation" },
+               )
+            }
+         />
+      );
+   },
+});
+
+// ─── DestinationPicker ────────────────────────────────────────────────────────
+// Grid contenedor. El agente siempre usa este componente como raíz cuando
+// presenta múltiples opciones de destino. renderNode renderiza cada tarjeta.
+
+const DestinationPicker = defineComponent({
+   name: "DestinationPicker",
+   description:
+      "Gallery grid for destination options. ALWAYS use this (not Stack or Card) when presenting multiple travel destinations. Wrap DestinationCard items inside.",
+   props: z.object({
+      titulo: z.string().describe("Section heading above the grid"),
+      descripcion: z
+         .string()
+         .optional()
+         .describe("Optional short subtitle shown below the heading"),
+      destinos: z
+         .array(DestinationCard.ref)
+         .describe(
+            "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4.",
+         ),
+   }),
+   component: ({ props, renderNode }) => {
+      return (
+         <section className="flex flex-col gap-6">
+            {/* Encabezado */}
+            <header className="flex flex-col gap-1">
+               <h2 className="text-xl font-bold">{props.titulo}</h2>
+               {props.descripcion && <p className="">{props.descripcion}</p>}
+            </header>
+            {/* Grid de tarjetas — 1 col mobile, 2 col sm+ */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+               {(props.destinos ?? []).map((card: any, i: number) => (
+                  <ul key={i} className="h-full">
+                     {renderNode(card)}
+                  </ul>
+               ))}
+            </div>
+         </section>
+      );
+   },
+});
+
+// ─── Library combinada ────────────────────────────────────────────────────────
+// Fusiona la librería estándar del chat con los componentes del travel designer.
+// ChatMessage.tsx debe usar esta library en el <Renderer />.
+
+export const travelChatLibrary = createLibrary({
+   components: [
+      ...Object.values(openuiChatLibrary.components),
+      DestinationCard,
+      DestinationPicker,
+   ],
+   root: openuiChatLibrary.root,
+   componentGroups: [
+      {
+         name: "Travel — Destinations",
+         components: ["DestinationCard", "DestinationPicker"],
+         notes: [
+            "Use DestinationPicker (NOT Stack or Card) when presenting multiple destination options.",
+            "Always wrap DestinationCard items inside a DestinationPicker.",
+            "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
+            "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
+         ],
+      },
+   ],
+});
+
+// ─── PromptOptions ─────────────────────────────────────────────────────────────
+
+export const travelPromptOptions = {
+   examples: [
+      `root = Card([picker])
+picker = DestinationPicker(
+   "Tus dos opciones perfectas",
+   "Basado en tu perfil, aquí tienes los destinos que mejor encajan:",
+   [campeche, merida]
+)
+campeche = DestinationCard(
+   "Campeche",
+   "Ciudad Amurallada",
+   "Península de Yucatán",
+   "Una ciudad que parece un sueño pintado: murallas coloniales de colores frente al Golfo.",
+   "Perfecto para tu ritmo tranquilo — callejear sin prisa es el plan.",
+   "Tranquilo",
+   "3–4 días",
+   null,
+   "Seleccionar"
+)
+merida = DestinationCard(
+   "Mérida",
+   "Capital Cultural",
+   "Península de Yucatán",
+   "La ciudad blanca que nunca duerme: mercados, cenotes cercanos y gastronomía yucateca.",
+   "Base ideal si quieres combinar cultura urbana con excursiones arqueológicas.",
+   "Tranquilo / Cultural",
+   "4–5 días",
+   null,
+   "Seleccionar"
+)
+`,
+   ],
+};
