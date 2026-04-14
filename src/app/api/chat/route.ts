@@ -1,12 +1,55 @@
 import { readFileSync } from "fs";
 import { join } from "path";
-import { streamText, stepCountIs } from "ai";
+import { streamText, stepCountIs, tool } from "ai";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { NextRequest } from "next/server";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { travelChatLibrary, travelPromptOptions } from "@/components/travel-designer/destination-library-spec";
+import { z } from "zod";
 
 export const maxDuration = 60;
+
+// Tool para enviar emails via Resend API
+const sendEmailTool = tool({
+   description: "Send an email using Resend. Use this when the user wants to send an email.",
+   inputSchema: z.object({
+      to: z.string().describe("Recipient email address"),
+      subject: z.string().describe("Email subject line"),
+      html: z.string().optional().describe("HTML email body"),
+      text: z.string().optional().describe("Plain text email body"),
+   }),
+   execute: async ({ to, subject, html, text }: { to: string; subject: string; html?: string; text?: string }) => {
+      const resendApiKey = process.env.RESEND_API_KEY;
+
+      if (!resendApiKey) {
+         throw new Error("RESEND_API_KEY not configured");
+      }
+
+      const senderEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+
+      const response = await fetch("https://api.resend.com/emails", {
+         method: "POST",
+         headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+         },
+         body: JSON.stringify({
+            from: senderEmail,
+            to,
+            subject,
+            html,
+            text,
+         }),
+      });
+
+      if (!response.ok) {
+         const error = await response.json().catch(() => ({ message: "Unknown error" }));
+         throw new Error(error.message || `Resend API error: ${response.status}`);
+      }
+
+      return await response.json();
+   },
+});
 
 // Reglas de negocio del Travel Designer (secciones 1-9, 11-13)
 const businessRules = readFileSync(
@@ -74,6 +117,13 @@ export async function POST(req: NextRequest) {
       const mcpTools = await mcpClient.tools();
       console.log("✅ 3. MCP tools obtenidos:", Object.keys(mcpTools));
 
+      // Combinar tools de MCP con tools custom (Resend)
+      const tools = {
+         ...mcpTools,
+         send_email: sendEmailTool,
+      };
+      console.log("✅ 3.1. Tools combined:", Object.keys(tools));
+
       const id = `chatcmpl-${Date.now()}`;
 
       const result = streamText({
@@ -88,7 +138,7 @@ export async function POST(req: NextRequest) {
             },
          },
          messages,
-         tools: mcpTools,
+         tools,
          stopWhen: stepCountIs(10),
          onFinish: async ({ finishReason, usage }) => {
             console.log("✅ 5. onFinish:", finishReason, usage);
@@ -116,7 +166,7 @@ export async function POST(req: NextRequest) {
       return new Response(stream, {
          headers: {
             "Content-Type": "text/event-stream",
-            "Cache-Control": "no-cache, no-transform",
+            "Cache-Control": "no-transform",
             Connection: "keep-alive",
          },
       });
