@@ -242,28 +242,34 @@ export const messages = {
          whatMakesItSpecial: "What makes it special",
          guideTip: "Guide tip",
       },
-      travelDesigner: {
-         title: "Travel Designer - chipi-chipi",
-         loading: "Loading Travel Designer...",
-         welcome: {
+       travelDesigner: {
+          title: "Travel Designer - chipi-chipi",
+          loading: "Loading Travel Designer...",
+          betaWarning: {
+             title: "Experimental Feature",
+             subtitle: "AI-powered assistant in beta",
+             message: "Chipi Designer is an experimental chatbot powered by AI. It may occasionally produce inaccurate, incomplete, or unexpected responses. Please verify all recommendations before making decisions.",
+             understand: "I understand",
+          },
+          welcome: {
             agentName: "Chipi Designer",
-            title: "Relaxed peninsula tour designer",
+            title: "Yucatán Peninsula Relaxed Tour Designer",
             description:
-               "Share the experience you're looking for and we'll design a tour together across the Mexican peninsula.",
+               "Share the experience you're looking for and we'll design your perfect tour across the Mexican peninsula together.",
             starters: [
-               "Celebrate Aniversary in cenotes",
-               "Know better Mayan culture",
-               "Archaeological experience",
+               "Family tour for all ages",
+               "Dive into Mayan culture",
+               "Authentic Yucatán, off the beaten path",
             ],
          },
          starterPrompts: [
-            "I want to celebrate my wedding anniversary in cenotes",
-            "I want to better understand the Mayan culture and their ancient world",
-            "I want to explore the most important archaeological sites in the region",
+            "We're traveling as a family with kids and grandparents, I want to plan something that works for everyone",
+            "I'm traveling to Mérida and want to immerse myself in Mayan culture",
+            "I want to plan something away from the typical tourist scene and discover the most authentic side of Yucatán",
          ],
          composer: {
             placeholder:
-               "Tell me cities, mood, budget, or dates and we'll design it together",
+               "What do you want to experience during your visit to the Peninsula?",
             stop: "Stop",
             send: "Send",
             hint: "Enter to send · Shift + Enter for a new line",
@@ -533,28 +539,33 @@ export const messages = {
          whatMakesItSpecial: "Lo que lo hace especial",
          guideTip: "Tip del guía",
       },
-      travelDesigner: {
-         title: "Travel Designer - chipi-chipi",
-         loading: "Cargando Travel Designer...",
-         welcome: {
+       travelDesigner: {
+          title: "Travel Designer - chipi-chipi",
+          loading: "Cargando Travel Designer...",
+          betaWarning: {
+             title: "Función Experimental",
+             subtitle: "Asistente con IA en fase beta",
+             message: "Chipi Designer es un chatbot experimental impulsado por IA. Ocasionalmente puede generar respuestas inexactas, incompletas o inesperadas. Por favor, verifica todas las recomendaciones antes de tomar decisiones.",
+             understand: "Entendido",
+          },
+          welcome: {
             agentName: "Chipi Designer",
             title: "Diseñador de tours tranquilos peninsular",
             description:
                "Comparte la experiencia que andas buscando para diseñar juntos un tour dentro de la península mexicana.",
             starters: [
-               "Aniversario en cenotes",
-               "Conocer el mundo maya",
-               "Arqueologias mas importantes",
+               "Tour familiar para todas las edades",
+               "Conocer mejor la cultura maya",
+               "Yucatán auténtico, sin masas",
             ],
          },
          starterPrompts: [
-            "Me gustaria celebrar mi aniversario de boda en cenotes",
-            "Quiero comprender mejor la cultura maya y su mundo antiguo",
-            "Diseña un tour para conocer las arqueologías más importantes de la region",
+            "Viajamos en familia con niños y abuelos, quiero planear algo que funcione para todos",
+            "Voy a viajar a Mérida y quiero sumergirme en la cultura Maya",
+            "Quiero planear algo alejado del turismo típico y descubrir el Yucatán más auténtico",
          ],
          composer: {
-            placeholder:
-               "Cuéntame ciudades, mood, presupuesto o fechas y diseñamos juntos",
+            placeholder: "¿Qué quieres vivir en tu visita a la Península?",
             stop: "Detener",
             send: "Enviar",
             hint: "Enter para enviar · Shift + Enter para salto de línea",
