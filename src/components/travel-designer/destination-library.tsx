@@ -16,6 +16,29 @@ import { DestinationCardUI } from "./openUiCustom";
 // Usa useTriggerAction (hook de react-lang) para disparar ContinueConversation
 // cuando el usuario hace clic en "Elegir este".
 
+const DestinationCardComponent = ({ props }: { props: any }) => {
+   const triggerAction = useTriggerAction();
+
+   return (
+      <DestinationCardUI
+         nombre={props.nombre}
+         tipo={props.tipo}
+         region={props.region}
+         ritmo={props.ritmo}
+         duracion={props.duracion}
+         narrativa={props.narrativa}
+         diferencial={props.diferencial}
+         imagen={props.imagen}
+         accion={props.accion}
+         onSelect={(accion) =>
+            triggerAction(accion ?? `Quiero ir a ${props.nombre}`, undefined, {
+               type: "ContinueConversation",
+            })
+         }
+      />
+   );
+};
+
 const DestinationCard = defineComponent({
    name: "DestinationCard",
    description:
@@ -59,35 +82,38 @@ const DestinationCard = defineComponent({
             "ContinueConversation context string when user selects this destination. Default: 'Quiero ir a {nombre}'",
          ),
    }),
-   component: ({ props }) => {
-      const triggerAction = useTriggerAction();
-
-      return (
-         <DestinationCardUI
-            nombre={props.nombre}
-            tipo={props.tipo}
-            region={props.region}
-            ritmo={props.ritmo}
-            duracion={props.duracion}
-            narrativa={props.narrativa}
-            diferencial={props.diferencial}
-            imagen={props.imagen}
-            accion={props.accion}
-            onSelect={(accion) =>
-               triggerAction(
-                  accion ?? `Quiero ir a ${props.nombre}`,
-                  undefined,
-                  { type: "ContinueConversation" },
-               )
-            }
-         />
-      );
-   },
+   component: DestinationCardComponent,
 });
 
 // ─── DestinationPicker ────────────────────────────────────────────────────────
 // Grid contenedor. El agente siempre usa este componente como raíz cuando
 // presenta múltiples opciones de destino. renderNode renderiza cada tarjeta.
+
+const DestinationPickerComponent = ({
+   props,
+   renderNode,
+}: {
+   props: any;
+   renderNode: any;
+}) => {
+   return (
+      <section className="flex flex-col gap-6">
+         {/* Encabezado */}
+         <header className="flex flex-col gap-1">
+            <h2 className="text-xl font-bold">{props.titulo}</h2>
+            {props.descripcion && <p className="">{props.descripcion}</p>}
+         </header>
+         {/* Grid de tarjetas — 1 col mobile, 2 col sm+ */}
+         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {(props.destinos ?? []).map((card: any, i: number) => (
+               <ul key={i} className="h-full">
+                  {renderNode(card)}
+               </ul>
+            ))}
+         </div>
+      </section>
+   );
+};
 
 const DestinationPicker = defineComponent({
    name: "DestinationPicker",
@@ -105,25 +131,7 @@ const DestinationPicker = defineComponent({
             "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4.",
          ),
    }),
-   component: ({ props, renderNode }) => {
-      return (
-         <section className="flex flex-col gap-6">
-            {/* Encabezado */}
-            <header className="flex flex-col gap-1">
-               <h2 className="text-xl font-bold">{props.titulo}</h2>
-               {props.descripcion && <p className="">{props.descripcion}</p>}
-            </header>
-            {/* Grid de tarjetas — 1 col mobile, 2 col sm+ */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-               {(props.destinos ?? []).map((card: any, i: number) => (
-                  <ul key={i} className="h-full">
-                     {renderNode(card)}
-                  </ul>
-               ))}
-            </div>
-         </section>
-      );
-   },
+   component: DestinationPickerComponent,
 });
 
 // ─── Library combinada ────────────────────────────────────────────────────────
