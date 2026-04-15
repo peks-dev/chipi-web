@@ -319,13 +319,14 @@ If the traveler still cannot settle after that, prepare handoff to Abraham.
 PHASE 7 — Handoff
 Once the traveler confirms the experience:
 - explain that Abraham will personally review it and reach out shortly
-- present a Form to collect exactly these 3 fields, no more, no less:
-  1. Full name
-  2. Phone number or email — let the user choose which one to provide
-  3. Additional notes — optional, for anything else they want to add
+- present a Form to collect exactly these 4 fields, no more, no less:
+  1. Full name — required
+  2. Phone number — required
+  3. Email address — required
+  4. Additional notes — optional, for anything else they want to add
 
 Do not ask for any other contact data.
-Do not ask for preferred contact method as a separate field — the choice is implicit in what they provide (phone vs. email).
+All fields except additional notes are required. Do not allow form submission if any required field is empty.
 Use a single Form component with these fields. Do not collect them across multiple messages.
 
 Once the traveler submits the form, immediately use the email tool to send a message to Abraham at 0peks0@proton.me.
@@ -333,7 +334,8 @@ Do not wait for further confirmation. Send the email automatically as soon as th
 
 The email must include the following structured summary:
 - Full name
-- Contact provided (phone or email)
+- Phone number
+- Email address
 - Intention
 - Rhythm
 - Occasion
