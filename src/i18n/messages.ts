@@ -153,6 +153,15 @@ export const messages = {
                },
             },
          },
+         shared: {
+            eyebrow: "option to save",
+            title: "Join in tours",
+            benefits: [
+               { label: "reduced price" },
+               { label: "same experience" },
+               { label: "meet people" },
+            ],
+         },
       },
       toursPage: {
          eyebrow: "Tours from Mérida",
@@ -242,16 +251,17 @@ export const messages = {
          whatMakesItSpecial: "What makes it special",
          guideTip: "Guide tip",
       },
-       travelDesigner: {
-          title: "Travel Designer - chipi-chipi",
-          loading: "Loading Travel Designer...",
-          betaWarning: {
-             title: "Experimental Feature",
-             subtitle: "AI-powered assistant in beta",
-             message: "Chipi Designer is an experimental chatbot powered by AI. It may occasionally produce inaccurate, incomplete, or unexpected responses. Please verify all recommendations before making decisions.",
-             understand: "I understand",
-          },
-          welcome: {
+      travelDesigner: {
+         title: "Travel Designer - chipi-chipi",
+         loading: "Loading Travel Designer...",
+         betaWarning: {
+            title: "Experimental Feature",
+            subtitle: "AI-powered assistant in beta",
+            message:
+               "Chipi Designer is an experimental chatbot powered by AI. It may occasionally produce inaccurate, incomplete, or unexpected responses. Please verify all recommendations before making decisions.",
+            understand: "I understand",
+         },
+         welcome: {
             agentName: "Chipi Designer",
             title: "Yucatán Peninsula Relaxed Tour Designer",
             description:
@@ -450,6 +460,15 @@ export const messages = {
                },
             },
          },
+         shared: {
+            eyebrow: "opción para ahorrar",
+            title: "viaja con otros, paga menos",
+            benefits: [
+               { label: "precio reducido" },
+               { label: "misma experiencia" },
+               { label: "conoces gente" },
+            ],
+         },
       },
       toursPage: {
          eyebrow: "Tours desde Mérida",
@@ -539,16 +558,17 @@ export const messages = {
          whatMakesItSpecial: "Lo que lo hace especial",
          guideTip: "Tip del guía",
       },
-       travelDesigner: {
-          title: "Travel Designer - chipi-chipi",
-          loading: "Cargando Travel Designer...",
-          betaWarning: {
-             title: "Función Experimental",
-             subtitle: "Asistente con IA en fase beta",
-             message: "Chipi Designer es un chatbot experimental impulsado por IA. Ocasionalmente puede generar respuestas inexactas, incompletas o inesperadas. Por favor, verifica todas las recomendaciones antes de tomar decisiones.",
-             understand: "Entendido",
-          },
-          welcome: {
+      travelDesigner: {
+         title: "Travel Designer - chipi-chipi",
+         loading: "Cargando Travel Designer...",
+         betaWarning: {
+            title: "Función Experimental",
+            subtitle: "Asistente con IA en fase beta",
+            message:
+               "Chipi Designer es un chatbot experimental impulsado por IA. Ocasionalmente puede generar respuestas inexactas, incompletas o inesperadas. Por favor, verifica todas las recomendaciones antes de tomar decisiones.",
+            understand: "Entendido",
+         },
+         welcome: {
             agentName: "Chipi Designer",
             title: "Diseñador de tours tranquilos peninsular",
             description:
