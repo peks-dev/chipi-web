@@ -76,7 +76,7 @@ export default function PrivateTourSection() {
                trigger: container,
                pin: true,
                start: "top top",
-               end: "+=120%",
+               end: "+=400%",
                scrub: true,
                invalidateOnRefresh: true,
             },
@@ -173,7 +173,7 @@ export default function PrivateTourSection() {
             className="h-screen flex flex-col justify-center px-6 py-7 md:px-20"
          >
             <header>
-                  <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em]">
+               <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em] text-foreground/70">
                   {dictionary.landing.journaling.eyebrow}
                </span>
                <h2 className="font-bold mb-5 text-4xl md:text-5xl lg:text-6xl capitalize">
@@ -184,7 +184,7 @@ export default function PrivateTourSection() {
             <div className="flex flex-col lg:flex-row-reverse gap-8 lg:items-center lg:justify-center">
                {/* ── IMAGEN ── */}
                <div className="relative h-38 lg:h-[70vh] lg:w-80 xl:w-96 shrink-0 rounded-lg overflow-hidden bg-surface">
-                     {STEP_IMAGES.map((img, i) => (
+                  {STEP_IMAGES.map((img, i) => (
                      <div
                         key={i}
                         ref={(el) => {

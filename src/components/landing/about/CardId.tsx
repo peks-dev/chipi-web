@@ -26,7 +26,7 @@ interface BadgeProps {
 const DEFAULT_PROPS: BadgeProps = {
    name: "Abraham",
    role: "Tour Guide",
-   image: "/assets/chimps.jpg",
+   image: "/assets/chimpi/chimps-card.webp",
    idNumber: "CH-2026-001",
    about: "I live in Río Lagartos, Yucatán, exploring and falling in love with this region for years. My passion is showing you the best of these places in a calm and authentic way. I'm not an agency — I'm a person like you, wanting you to experience something unique.",
    languages: ["Esp", "Eng"],
@@ -230,7 +230,10 @@ function FrontFace({
                <span className="text-[15px] opacity-75">{email}</span>
             </div>
             <div className="flex gap-3 shrink-0 ">
-               <ContactBtn href={phone} label={dictionary.landing.about.card.phone}>
+               <ContactBtn
+                  href={phone}
+                  label={dictionary.landing.about.card.phone}
+               >
                   <WhatsappIcon />
                </ContactBtn>
                <ContactBtn
@@ -269,9 +272,18 @@ function BackFace({ about, languages }: BackFaceProps) {
    const { dictionary } = useLocale();
    const traits = [
       { icon: <Globe size={14} />, label: languages.join(" · ") },
-      { icon: <MapPin size={14} />, label: dictionary.landing.about.card.traits.origin },
-      { icon: <Trophy size={14} />, label: dictionary.landing.about.card.traits.sport },
-      { icon: <Utensils size={14} />, label: dictionary.landing.about.card.traits.food },
+      {
+         icon: <MapPin size={14} />,
+         label: dictionary.landing.about.card.traits.origin,
+      },
+      {
+         icon: <Trophy size={14} />,
+         label: dictionary.landing.about.card.traits.sport,
+      },
+      {
+         icon: <Utensils size={14} />,
+         label: dictionary.landing.about.card.traits.food,
+      },
    ];
 
    return (

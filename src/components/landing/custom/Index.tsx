@@ -95,7 +95,7 @@ export default function CustomSection() {
          <section className="sticky top-0 h-screen overflow-hidden">
             <div className="h-full flex flex-col justify-center items-center gap-8 px-4">
                <header className="flex flex-col items-center gap-2 z-10">
-                  <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em]">
+                  <span className="text-xs md:text-sm font-semibold uppercase tracking-[0.28em] text-foreground/70">
                      {dictionary.landing.custom.eyebrow}
                   </span>
                   <h2 className="font-bold text-4xl md:text-5xl lg:text-6xl capitalize text-center">

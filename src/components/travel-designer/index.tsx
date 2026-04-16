@@ -16,7 +16,9 @@ export default function TravelDesigner() {
 
    return (
       <>
-         <TravelDesignerBetaWarning dictionary={dictionary.travelDesigner.betaWarning} />
+         <TravelDesignerBetaWarning
+            dictionary={dictionary.travelDesigner.betaWarning}
+         />
          <ChatProvider
             apiUrl="/api/chat"
             streamProtocol={openAIAdapter()}
@@ -35,7 +37,7 @@ export default function TravelDesigner() {
                </div>
 
                {/* Composer sticky en el fondo */}
-               <div className="sticky bottom-0 z-10 bg-background/95 px-4 pb-4 pt-2 sm:px-6">
+               <div className="sticky bottom-0 z-10 bg-background/95">
                   <div className="mx-auto max-w-4xl">
                      <Composer />
                   </div>
