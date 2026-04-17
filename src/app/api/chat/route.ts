@@ -4,28 +4,43 @@ import { streamText, stepCountIs, tool } from "ai";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { NextRequest } from "next/server";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { travelChatLibrary, travelPromptOptions } from "@/components/travel-designer/destination-library-spec";
+import {
+   travelChatLibrary,
+   travelPromptOptions,
+} from "@/components/travel-designer/destination-library-spec";
 import { z } from "zod";
 
 export const maxDuration = 60;
 
 // Tool para enviar emails via Resend API
 const sendEmailTool = tool({
-   description: "Send an email using Resend. Use this when the user wants to send an email.",
+   description:
+      "Send an email using Resend. Use this when the user wants to send an email.",
    inputSchema: z.object({
       to: z.string().describe("Recipient email address"),
       subject: z.string().describe("Email subject line"),
       html: z.string().optional().describe("HTML email body"),
       text: z.string().optional().describe("Plain text email body"),
    }),
-   execute: async ({ to, subject, html, text }: { to: string; subject: string; html?: string; text?: string }) => {
+   execute: async ({
+      to,
+      subject,
+      html,
+      text,
+   }: {
+      to: string;
+      subject: string;
+      html?: string;
+      text?: string;
+   }) => {
       const resendApiKey = process.env.RESEND_API_KEY;
 
       if (!resendApiKey) {
          throw new Error("RESEND_API_KEY not configured");
       }
 
-      const senderEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+      const senderEmail =
+         process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
       const response = await fetch("https://api.resend.com/emails", {
          method: "POST",
@@ -43,8 +58,12 @@ const sendEmailTool = tool({
       });
 
       if (!response.ok) {
-         const error = await response.json().catch(() => ({ message: "Unknown error" }));
-         throw new Error(error.message || `Resend API error: ${response.status}`);
+         const error = await response
+            .json()
+            .catch(() => ({ message: "Unknown error" }));
+         throw new Error(
+            error.message || `Resend API error: ${response.status}`,
+         );
       }
 
       return await response.json();
@@ -99,11 +118,10 @@ export async function POST(req: NextRequest) {
       apiKey: process.env.OPENROUTER_API_KEY,
    });
 
-   try {
-      const { messages } = await req.json();
-      console.log("✅ 1. Request recibido, mensajes:", messages.length);
+    try {
+       const { messages } = await req.json();
 
-      mcpClient = await createMCPClient({
+       mcpClient = await createMCPClient({
          transport: {
             type: "http",
             url: `https://mcp.supabase.com/mcp?project_ref=${process.env.SUPABASE_PROJECT_REF}&read_only=true`,
@@ -111,23 +129,23 @@ export async function POST(req: NextRequest) {
                Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
             },
          },
-      });
-      console.log("✅ 2. MCP client creado");
+       });
 
-      const mcpTools = await mcpClient.tools();
-      console.log("✅ 3. MCP tools obtenidos:", Object.keys(mcpTools));
+       const mcpTools = await mcpClient.tools();
 
       // Combinar tools de MCP con tools custom (Resend)
       const tools = {
          ...mcpTools,
          send_email: sendEmailTool,
-      };
-      console.log("✅ 3.1. Tools combined:", Object.keys(tools));
+       };
 
-      const id = `chatcmpl-${Date.now()}`;
+       const id = `chatcmpl-${Date.now()}`;
+
+      const aiModel =
+         process.env.OPENROUTER_MODEL || "google/gemini-3.1-flash-lite-preview";
 
       const result = streamText({
-         model: openrouter("google/gemini-3.1-flash-lite-preview"),
+         model: openrouter(aiModel),
          system: systemPrompt,
          providerOptions: {
             openrouter: {
@@ -140,24 +158,20 @@ export async function POST(req: NextRequest) {
          messages,
          tools,
          stopWhen: stepCountIs(10),
-         onFinish: async ({ finishReason, usage }) => {
-            console.log("✅ 5. onFinish:", finishReason, usage);
-            await mcpClient?.close();
-         },
+          onFinish: async () => {
+             await mcpClient?.close();
+          },
       });
 
       const stream = new ReadableStream({
          async start(controller) {
-            try {
-               for await (const chunk of result.fullStream) {
-                  console.log("📦 chunk:", chunk.type); // ← clave para ver qué llega
-                  const encoded = chunkToOpenAISSE(chunk, id);
-                  if (encoded) controller.enqueue(encoded);
-               }
-               console.log("✅ 4. Stream terminó");
-            } catch (err) {
-               console.error("❌ Stream error:", err);
-            } finally {
+             try {
+                for await (const chunk of result.fullStream) {
+                   const encoded = chunkToOpenAISSE(chunk, id);
+                   if (encoded) controller.enqueue(encoded);
+                }
+              } catch {
+             } finally {
                controller.close();
             }
          },
@@ -170,9 +184,8 @@ export async function POST(req: NextRequest) {
             Connection: "keep-alive",
          },
       });
-   } catch (err) {
-      console.error("❌ Error en POST:", err);
-      await mcpClient?.close();
+    } catch (err) {
+       await mcpClient?.close();
       const message = err instanceof Error ? err.message : "Unknown error";
       return new Response(JSON.stringify({ error: message }), {
          status: 500,
