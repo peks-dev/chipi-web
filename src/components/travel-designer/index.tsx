@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
    ChatProvider,
    openAIMessageFormat,
    openAIAdapter,
 } from "@openuidev/react-headless";
+import gsap from "gsap";
 import { WelcomeSection } from "./WelcomeSection";
 import { MessageList } from "./MessageList";
 import { Composer } from "./Composer";
@@ -13,6 +15,54 @@ import { useLocale } from "@/i18n/LocaleProvider";
 
 export default function TravelDesigner() {
    const { dictionary } = useLocale();
+   const layoutRef = useRef<HTMLDivElement>(null);
+
+   useEffect(() => {
+      if (!layoutRef.current) return;
+
+      const items = layoutRef.current.querySelectorAll<HTMLElement>(
+         "[data-travel-designer-intro]",
+      );
+
+      if (items.length === 0) return;
+
+      const reduceMotion = window.matchMedia(
+         "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (reduceMotion) {
+         gsap.set(items, {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            clearProps: "all",
+         });
+         return;
+      }
+
+      const ctx = gsap.context(() => {
+         gsap.fromTo(
+            items,
+            {
+               opacity: 0,
+               y: 18,
+               filter: "blur(12px)",
+            },
+            {
+               opacity: 1,
+               y: 0,
+               filter: "blur(0px)",
+               duration: 0.9,
+               delay: 0.28,
+               ease: "power3.out",
+               stagger: 0.16,
+               clearProps: "filter",
+            },
+         );
+      }, layoutRef);
+
+      return () => ctx.revert();
+   }, []);
 
    return (
       <>
@@ -25,7 +75,7 @@ export default function TravelDesigner() {
             messageFormat={openAIMessageFormat}
             data-style="openui-wrapper"
          >
-            <div className="flex h-full flex-col">
+            <div ref={layoutRef} className="flex h-full flex-col">
                {/* Área de mensajes con scroll */}
                <div className="flex-1 overflow-y-auto">
                   <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">

@@ -33,7 +33,10 @@ export function Composer() {
    };
 
    return (
-      <div className="rounded-2xl shadow-none">
+      <div
+         data-travel-designer-intro="composer-shell"
+         className="rounded-2xl opacity-0 translate-y-[18px] shadow-none motion-reduce:translate-y-0 motion-reduce:opacity-100"
+      >
          <form
             onSubmit={(e) => {
                e.preventDefault();

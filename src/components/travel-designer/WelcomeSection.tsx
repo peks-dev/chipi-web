@@ -25,7 +25,10 @@ export function WelcomeSection() {
 
    return (
       <div className="flex h-full flex-col items-center justify-center gap-10 text-center">
-         <div className="flex max-w-2xl flex-col gap-4">
+         <div
+            data-travel-designer-intro="welcome-copy"
+            className="flex max-w-2xl translate-y-[18px] flex-col gap-4 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
+         >
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-foreground/60">
                {AGENT_NAME}
             </p>
@@ -36,7 +39,10 @@ export function WelcomeSection() {
                {dictionary.travelDesigner.welcome.description}
             </p>
          </div>
-         <div className="flex flex-wrap justify-center gap-3">
+         <div
+            data-travel-designer-intro="welcome-actions"
+            className="flex translate-y-[18px] flex-wrap justify-center gap-3 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
+         >
             {dictionary.travelDesigner.welcome.starters.map(
                (displayText, index) => (
                   <Button

@@ -224,8 +224,7 @@ export const messages = {
             previousImage: "View previous image",
             nextImage: "View next image",
             sharedOption: "Shared option",
-            sharedOptionDescription:
-               "Can be booked as a private or shared tour.",
+            sharedOptionDescription: "Can be shared tour.",
          },
          quickFilters: {
             sharedOption: "Shared option",
@@ -538,8 +537,7 @@ export const messages = {
             previousImage: "Ver imagen anterior",
             nextImage: "Ver imagen siguiente",
             sharedOption: "Opción compartida",
-            sharedOptionDescription:
-               "Se puede reservar en modalidad privada o compartida.",
+            sharedOptionDescription: "Puede ser tour compartido.",
          },
          quickFilters: {
             sharedOption: "Opción compartida",
