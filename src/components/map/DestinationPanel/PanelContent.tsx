@@ -334,9 +334,7 @@ export function PanelContent({ destination }: { destination: Destination }) {
             <div className="space-y-4">
                {destination.cur_narrativa && (
                   <>
-                     <p className="text-base leading-relaxed italic opacity-80 font-serif">
-                        {destination.cur_narrativa}
-                     </p>
+                     <p className="text-base ">{destination.cur_narrativa}</p>
                      <Divider />
                   </>
                )}
@@ -424,7 +422,9 @@ export function PanelContent({ destination }: { destination: Destination }) {
                            key={label}
                            className="flex items-center justify-between"
                         >
-                           <span className="text-sm opacity-60">{translated}</span>
+                           <span className="text-sm opacity-60">
+                              {translated}
+                           </span>
                            <LevelDots level={value} />
                         </div>
                      ))}
