@@ -295,12 +295,6 @@ export function TourDetailModal({
                      >
                         {accent.typeLabel}
                      </span>
-                     {tour.canBeShared ? (
-                        <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-foreground/68 backdrop-blur-sm">
-                           <Users className="h-3.5 w-3.5" />
-                           {dictionary.toursPage.detail.sharedOption}
-                        </span>
-                     ) : null}
                   </div>
 
                   <div>
