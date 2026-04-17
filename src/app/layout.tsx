@@ -25,6 +25,9 @@ const cormorant = Cormorant_Garamond({
 export const metadata: Metadata = {
    title: "chipi-chipi",
    description: "Tours minimalistas en la península mexicana.",
+   icons: {
+      icon: "/favicon.svg",
+   },
 };
 
 export default async function RootLayout({
