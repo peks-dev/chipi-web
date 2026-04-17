@@ -27,7 +27,9 @@ import { useLocale } from "@/i18n/LocaleProvider";
 
 const TourDestinationsMap = dynamic(
    () =>
-      import("./TourDestinationsMap").then((module) => module.TourDestinationsMap),
+      import("./TourDestinationsMap").then(
+         (module) => module.TourDestinationsMap,
+      ),
    {
       ssr: false,
       loading: () => (
@@ -226,13 +228,11 @@ export function TourDetailModal({
       }
 
       return tour.destinations.flatMap((destination) =>
-         (destination.imageUrl ?? [])
-            .filter(Boolean)
-            .map((src, index) => ({
-               src,
-               alt: `${destination.name} ${index + 1}`,
-               destinationName: destination.name,
-            })),
+         (destination.imageUrl ?? []).filter(Boolean).map((src, index) => ({
+            src,
+            alt: `${destination.name} ${index + 1}`,
+            destinationName: destination.name,
+         })),
       );
    }, [tour]);
 
@@ -380,9 +380,9 @@ export function TourDetailModal({
                   <h5
                      className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.24em] text-foreground/45"
                      style={{ fontFamily: "var(--font-sans)" }}
-                     >
-                        {dictionary.toursPage.detail.destinationsToVisit}
-                     </h5>
+                  >
+                     {dictionary.toursPage.detail.destinationsToVisit}
+                  </h5>
                   <div className="flex items-start gap-3">
                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-foreground/45" />
                      <div>
@@ -391,18 +391,7 @@ export function TourDetailModal({
                         </p>
                      </div>
                   </div>
-                  <ul className="mt-4 flex flex-wrap gap-3">
-                     {tour.destinations.map((destination) => (
-                        <li
-                           key={`${tour.id}-${destination.id}`}
-                           className="rounded-2xl bg-surface px-4 py-3"
-                        >
-                           <p className="text-sm font-semibold">
-                              {destination.name}
-                           </p>
-                        </li>
-                     ))}
-                  </ul>
+
                   <div className="mt-4">
                      <TourDestinationsMap
                         destinations={tour.destinations}
@@ -463,7 +452,9 @@ export function TourDetailModal({
                ) : null}
                <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     <span className="sm:hidden">{dictionary.toursPage.detail.price}</span>
+                     <span className="sm:hidden">
+                        {dictionary.toursPage.detail.price}
+                     </span>
                      <span className="hidden sm:inline">
                         {dictionary.toursPage.detail.basePrice}
                      </span>

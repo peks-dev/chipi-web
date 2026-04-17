@@ -6,6 +6,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useTheme } from "@/components/layout/theme/ThemeProvider";
 import type { TourDestination } from "./types";
+import { Plus, Minus } from "lucide-react";
 
 const TILE_URL_LIGHT =
    "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
@@ -136,10 +137,43 @@ function TourMapMarker({ destination }: { destination: TourDestination }) {
 }
 
 function ThemeAwareTileLayer() {
-   const { theme } = useTheme();
-   const tileUrl = theme === "dark" ? TILE_URL_DARK : TILE_URL_LIGHT;
+    const { theme } = useTheme();
+    const tileUrl = theme === "dark" ? TILE_URL_DARK : TILE_URL_LIGHT;
 
-   return <TileLayer url={tileUrl} attribution={TILE_ATTRIBUTION} />;
+    return <TileLayer url={tileUrl} attribution={TILE_ATTRIBUTION} />;
+}
+
+function ZoomControls() {
+    const map = useMap();
+
+    const handleZoomIn = () => {
+        map.zoomIn();
+    };
+
+    const handleZoomOut = () => {
+        map.zoomOut();
+    };
+
+    return (
+        <div className="absolute right-3 top-3 z-[1000] hidden flex-col gap-1 md:flex">
+            <button
+                type="button"
+                onClick={handleZoomIn}
+                className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background/90 text-foreground/72 backdrop-blur transition-colors hover:bg-surface hover:text-foreground"
+                aria-label="Zoom in"
+            >
+                <Plus className="h-4 w-4" />
+            </button>
+            <button
+                type="button"
+                onClick={handleZoomOut}
+                className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background/90 text-foreground/72 backdrop-blur transition-colors hover:bg-surface hover:text-foreground"
+                aria-label="Zoom out"
+            >
+                <Minus className="h-4 w-4" />
+            </button>
+        </div>
+    );
 }
 
 export function TourDestinationsMap({
@@ -203,6 +237,7 @@ export function TourDestinationsMap({
                scrollWheelZoom={false}
             >
                <ThemeAwareTileLayer />
+               <ZoomControls />
                <FitTourMapToBounds
                   destinations={mappableDestinations}
                   isVisible={isVisible}
