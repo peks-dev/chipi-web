@@ -47,13 +47,64 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
    const intensity = getIntensityMeta(tour.intensity, locale);
    const tags = getTourCategoryTags(tour, locale);
 
+   // Obtener la imagen del destino principal
+   const primaryDestination = tour.destinations.find((d) => d.isPrimary);
+   const backgroundImage =
+      primaryDestination?.imageUrl && primaryDestination.imageUrl.length > 0
+         ? primaryDestination.imageUrl[0]
+         : null;
+
    return (
       <button
          type="button"
          onClick={onOpen}
-         className="z-10 group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-background-top px-3 py-3 text-left transition-transform duration-200 hover:-translate-y-1 hover:border-button hover:shadow-[0_24px_50px_rgba(58,30,12,0.12)] sm:rounded-[1.75rem]"
+         className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-background-top px-3 py-3 text-left transition-all duration-200 hover:-translate-y-1 sm:rounded-[1.75rem]"
+         style={
+            {
+               "--accent": accent.color,
+               boxShadow: "0 24px 50px rgba(58,30,12,0.12)",
+            } as React.CSSProperties
+         }
+         onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = `0 24px 50px color-mix(in srgb, ${accent.color} 12%, transparent)`;
+         }}
+         onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = "0 24px 50px rgba(58,30,12,0.12)";
+         }}
       >
-         <div className="flex flex-col">
+         {backgroundImage && (
+            <div
+               className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl sm:rounded-[1.75rem]"
+               style={{ zIndex: 0 }}
+            >
+               <div
+                  className="absolute left-0 right-0 top-0 h-[55%]"
+                  style={{
+                     backgroundImage: `url('${backgroundImage}')`,
+                     backgroundSize: "cover",
+                     backgroundPosition: "center 40%",
+                     maskImage: `linear-gradient(
+                   to bottom,
+                   black 0%,
+                   black 30%,
+                   rgba(0,0,0,0.6) 55%,
+                   rgba(0,0,0,0.15) 80%,
+                   transparent 100%
+                 )`,
+                     WebkitMaskImage: `linear-gradient(
+                   to bottom,
+                   black 0%,
+                   black 30%,
+                   rgba(0,0,0,0.6) 55%,
+                   rgba(0,0,0,0.15) 80%,
+                   transparent 100%
+                 )`,
+                     opacity: 0.65,
+                  }}
+               />
+            </div>
+         )}
+         <div className="relative z-10 flex flex-col">
             <div className="flex flex-col items-start">
                <span
                   className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
@@ -126,7 +177,11 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
             </div>
          </div>
 
-         <div className="flex items-center justify-between gap-3 border-t border-border px-2 pt-2 text-sm text-foreground/62 transition-colors group-hover:text-button">
+         {/* Footer card */}
+         <div
+            className="flex items-center justify-between gap-3 border-t border-border px-2 pt-2 text-sm text-foreground/62 transition-colors group-hover:text-(--accent)"
+            style={{ "--accent": accent.color } as React.CSSProperties}
+         >
             <span className="min-w-0 truncate">{tour.dominantExperience}</span>
             <span className="inline-flex items-center gap-2 font-medium">
                {dictionary.toursPage.card.viewTour}{" "}
