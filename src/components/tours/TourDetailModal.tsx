@@ -140,7 +140,7 @@ function TourImageGallery({
    return (
       <section className="space-y-3">
          <div className="overflow-hidden rounded-[1.6rem] bg-surface">
-            <div className="relative aspect-[16/10] w-full">
+            <div className="relative aspect-16/10 w-full">
                {!isActiveImageLoaded ? (
                   <div className="absolute inset-0 animate-pulse bg-[linear-gradient(135deg,color-mix(in_srgb,var(--surface)_92%,white),color-mix(in_srgb,var(--surface)_70%,var(--background-top)))]" />
                ) : null}
@@ -261,7 +261,7 @@ export function TourDetailModal({
             aria-label={tour.name}
             onClick={(event) => event.stopPropagation()}
             className={[
-               "flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.75rem] bg-background shadow-[0_30px_80px_rgba(58,30,12,0.24)] transition-transform md:max-h-[92dvh] md:rounded-[2rem]",
+               "flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.75rem] bg-background shadow-[0_30px_80px_rgba(58,30,12,0.24)] transition-transform md:max-h-[92dvh] md:rounded-4xl",
                isOpen
                   ? "translate-y-0 md:scale-100"
                   : "translate-y-full md:translate-y-0 md:scale-[0.98]",
