@@ -18,6 +18,7 @@ import type {
 interface TourRow {
    id: string;
    nombre: string;
+   puede_ser_compartido: boolean;
    experiencia_dominante: string;
    intensidad_promedio: number;
    duracion_horas: number | string;
@@ -93,7 +94,7 @@ export const getToursDiscoveryData = cache(
          const toursResponse = await supabase
             .from("tours")
             .select(
-               "id,nombre,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_mxn",
+               "id,nombre,puede_ser_compartido,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_mxn",
             )
             .eq("activo", true)
             .order("nombre", { ascending: true });
@@ -228,6 +229,7 @@ export const getToursDiscoveryData = cache(
                return {
                   id: tour.id,
                   name: tour.nombre,
+                  canBeShared: tour.puede_ser_compartido,
                   dominantExperience: translateExperience(
                      tour.experiencia_dominante,
                      locale,

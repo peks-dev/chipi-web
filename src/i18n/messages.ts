@@ -201,6 +201,7 @@ export const messages = {
             duration: "duration",
             from: "from",
             viewTour: "View tour",
+            sharedOption: "Shared option",
          },
          detail: {
             close: "Close tour detail",
@@ -222,6 +223,12 @@ export const messages = {
             shareTextFallback: "Take a look at this chipi-chipi tour",
             previousImage: "View previous image",
             nextImage: "View next image",
+            sharedOption: "Shared option",
+            sharedOptionDescription:
+               "Can be booked as a private or shared tour.",
+         },
+         quickFilters: {
+            sharedOption: "Shared option",
          },
       },
       mapPage: {
@@ -508,6 +515,7 @@ export const messages = {
             duration: "duración",
             from: "desde",
             viewTour: "Ver tour",
+            sharedOption: "Opción compartida",
          },
          detail: {
             close: "Cerrar detalle del tour",
@@ -529,6 +537,12 @@ export const messages = {
             shareTextFallback: "Mira este tour de chipi-chipi",
             previousImage: "Ver imagen anterior",
             nextImage: "Ver imagen siguiente",
+            sharedOption: "Opción compartida",
+            sharedOptionDescription:
+               "Se puede reservar en modalidad privada o compartida.",
+         },
+         quickFilters: {
+            sharedOption: "Opción compartida",
          },
       },
       mapPage: {

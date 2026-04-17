@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Clock3, MapPinned, Wallet } from "lucide-react";
+import { ArrowRight, Clock3, MapPinned, Users, Wallet } from "lucide-react";
 import {
    formatCurrency,
    formatDuration,
@@ -106,17 +106,25 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
          )}
          <div className="relative z-10 flex flex-col">
             <div className="flex flex-col items-start">
-               <span
-                  className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
-                  style={{
-                     borderColor: accent.color,
-                     color: accent.color,
-                     backgroundColor:
-                        "color-mix(in srgb, var(--background) 70%, transparent)",
-                  }}
-               >
-                  {accent.typeLabel}
-               </span>
+               <div className="flex flex-wrap items-center gap-2">
+                  <span
+                     className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
+                     style={{
+                        borderColor: accent.color,
+                        color: accent.color,
+                        backgroundColor:
+                           "color-mix(in srgb, var(--background) 70%, transparent)",
+                     }}
+                  >
+                     {accent.typeLabel}
+                  </span>
+                  {tour.canBeShared ? (
+                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/68 backdrop-blur-sm">
+                        <Users className="h-3.5 w-3.5" />
+                        {dictionary.toursPage.card.sharedOption}
+                     </span>
+                  ) : null}
+               </div>
                <h2 className="my-3 text-[1.6rem] leading-none sm:text-[1.75rem]">
                   {tour.name}
                </h2>

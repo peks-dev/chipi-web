@@ -14,6 +14,7 @@ import {
    Share2,
    Trees,
    Footprints,
+   Users,
    X,
 } from "lucide-react";
 import {
@@ -294,6 +295,12 @@ export function TourDetailModal({
                      >
                         {accent.typeLabel}
                      </span>
+                     {tour.canBeShared ? (
+                        <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-foreground/68 backdrop-blur-sm">
+                           <Users className="h-3.5 w-3.5" />
+                           {dictionary.toursPage.detail.sharedOption}
+                        </span>
+                     ) : null}
                   </div>
 
                   <div>
@@ -333,6 +340,13 @@ export function TourDetailModal({
                   <p className="max-w-2xl text-base leading-7 text-foreground/72">
                      {tour.shortDescription}
                   </p>
+
+                  {tour.canBeShared ? (
+                     <p className="inline-flex max-w-fit items-center gap-2 rounded-full border border-border/70 bg-surface/80 px-3 py-1.5 text-sm text-foreground/64">
+                        <Users className="h-4 w-4 shrink-0 text-foreground/54" />
+                        {dictionary.toursPage.detail.sharedOptionDescription}
+                     </p>
+                  ) : null}
                </section>
 
                {galleryImages.length > 0 ? (

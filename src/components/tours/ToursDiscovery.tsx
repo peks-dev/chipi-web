@@ -69,6 +69,7 @@ export function ToursDiscovery({
    const [maxBudget, setMaxBudget] = useState(data.bounds.maxBudget);
    const [sortMode, setSortMode] = useState<SortMode>("recommended");
    const [searchQuery, setSearchQuery] = useState("");
+   const [sharedOnly, setSharedOnly] = useState(false);
    const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
    const [selectedTourId, setSelectedTourId] = useState<string | null>(
       initialSelectedTourId,
@@ -221,6 +222,7 @@ export function ToursDiscovery({
       setMaxDuration(data.bounds.maxDuration);
       setMaxBudget(data.bounds.maxBudget);
       setSearchQuery("");
+      setSharedOnly(false);
       setSortMode("recommended");
    }
 
@@ -228,7 +230,8 @@ export function ToursDiscovery({
       selectedExperiences.length +
       selectedIntensities.length +
       (maxDuration < data.bounds.maxDuration ? 1 : 0) +
-      (maxBudget < data.bounds.maxBudget ? 1 : 0);
+      (maxBudget < data.bounds.maxBudget ? 1 : 0) +
+      (sharedOnly ? 1 : 0);
 
    const normalizedSearch = deferredSearchQuery.trim().toLowerCase();
 
@@ -253,6 +256,10 @@ export function ToursDiscovery({
          }
 
          if (tour.basePriceMxn > maxBudget) {
+            return false;
+         }
+
+         if (sharedOnly && !tour.canBeShared) {
             return false;
          }
 
@@ -443,9 +450,13 @@ export function ToursDiscovery({
                      searchQuery={searchQuery}
                      resultCount={visibleTours.length}
                      activeFilterCount={activeFilterCount}
+                     sharedOnly={sharedOnly}
                      onSortChange={setSortMode}
                      onSearchChange={setSearchQuery}
                      onOpenFilters={() => setIsMobileFiltersOpen(true)}
+                     onToggleSharedOnly={() =>
+                        setSharedOnly((current) => !current)
+                     }
                   />
                </div>
 

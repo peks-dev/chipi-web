@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 type SortMode =
@@ -14,9 +14,11 @@ interface ToursSortBarProps {
    searchQuery: string;
    resultCount: number;
    activeFilterCount: number;
+   sharedOnly: boolean;
    onSortChange: (value: SortMode) => void;
    onSearchChange: (value: string) => void;
    onOpenFilters: () => void;
+   onToggleSharedOnly: () => void;
 }
 
 export function ToursSortBar({
@@ -24,9 +26,11 @@ export function ToursSortBar({
    searchQuery,
    resultCount,
    activeFilterCount,
+   sharedOnly,
    onSortChange,
    onSearchChange,
    onOpenFilters,
+   onToggleSharedOnly,
 }: ToursSortBarProps) {
    const { dictionary } = useLocale();
    const sortOptions: Array<{ value: SortMode; label: string }> = [
@@ -81,6 +85,19 @@ export function ToursSortBar({
             </div>
 
             <div className="flex flex-1 flex-wrap gap-2">
+               <button
+                  type="button"
+                  onClick={onToggleSharedOnly}
+                  className={[
+                     "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors sm:text-sm",
+                     sharedOnly
+                        ? "border-button bg-button text-background"
+                        : "border-border bg-background text-foreground/72 hover:border-button hover:text-button",
+                  ].join(" ")}
+               >
+                  <Users className="h-3.5 w-3.5" />
+                  {dictionary.toursPage.quickFilters.sharedOption}
+               </button>
                {sortOptions.map((option) => (
                   <button
                      key={option.value}

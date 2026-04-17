@@ -27,6 +27,7 @@ export interface TourDestination {
 export interface TourDiscoveryItem {
    id: string;
    name: string;
+   canBeShared: boolean;
    dominantExperience: string;
    intensity: number;
    durationHours: number;
