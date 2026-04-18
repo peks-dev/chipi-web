@@ -76,7 +76,7 @@ export default function PrivateTourSection() {
                trigger: container,
                pin: true,
                start: "top top",
-               end: "+=400%",
+               end: "+=200%",
                scrub: true,
                invalidateOnRefresh: true,
             },
