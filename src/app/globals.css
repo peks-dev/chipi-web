@@ -114,10 +114,11 @@
    --font-serif: "Cormorant Garamond", Georgia, serif;
    --font-mono: var(--font-geist-mono);
 }
+
 /* ================================================
    Overwrite openui internal container
    ================================================ */
-main > div {
+main > #travel-designer {
    height: auto !important;
    flex-grow: 1 !important;
 }
@@ -157,4 +158,3 @@ body {
 .scrollbar-hidden::-webkit-scrollbar {
    display: none; /* Chrome/Safari/Edge */
 }
-

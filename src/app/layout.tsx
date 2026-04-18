@@ -46,11 +46,11 @@ export default async function RootLayout({
       themeCookie === "dark" ? "dark" : themeCookie === "light" ? "light" : "";
 
    return (
-      <html
-         lang={locale}
-         suppressHydrationWarning
-         className={`${cormorant.variable} ${outfit.variable} h-full antialiased ${htmlClass}`}
-      >
+       <html
+          lang={locale}
+          suppressHydrationWarning
+          className={`${cormorant.variable} ${outfit.variable} h-full antialiased scrollbar-hidden ${htmlClass}`}
+       >
          <body className="min-h-screen bg-background text-foreground antialiased">
             <LocaleProvider initialLocale={locale}>
                <ThemeProvider>
