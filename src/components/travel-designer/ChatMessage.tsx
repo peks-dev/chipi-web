@@ -9,6 +9,7 @@ import { getTextFromContent } from "./utils";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { useTheme } from "@/components/layout/theme/ThemeProvider";
 import "./openui-variables.css";
+import BotIcon from "../layout/svgs/BotIcon";
 
 // Aplana el formState de OpenUI en pares clave: valor simples.
 // Cada campo puede ser:
@@ -97,16 +98,10 @@ export function ChatMessage({
 
    if (message.role === "assistant") {
       return (
-         <div className="flex flex-col gap-1">
-            <div className="mt-1 flex h-9 w-9 items-center justify-center rounded-full bg-background">
-               <Image
-                  src={LOGO_URL}
-                  alt={AGENT_NAME}
-                  width={20}
-                  height={20}
-                  className="h-5 w-5"
-               />
-            </div>
+         <div className="flex flex-col gap-5">
+            <figure className="mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-background">
+               <BotIcon />
+            </figure>
             <div
                id="openui-wrapper"
                className={`flex-1 rounded-xl text-sm bg-background ${theme}`}
@@ -123,7 +118,7 @@ export function ChatMessage({
                      initialState={initialState}
                   />
                ) : (
-                  <span className="text-foreground/60">
+                  <span className="text-foreground/60 animate-pulse">
                      {dictionary.travelDesigner.thinking}
                   </span>
                )}

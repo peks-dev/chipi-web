@@ -57,7 +57,7 @@ export function MessageList() {
             />
          ))}
          {isRunning && (
-            <div className="self-start rounded-lg border border-border/30 bg-background/50 px-3 py-1.5 text-sm text-foreground/50">
+            <div className="self-start rounded-lg border border-border/30 bg-background/50 px-3 py-1.5 text-sm text-foreground/50 animate-pulse">
                {dictionary.travelDesigner.thinking}
             </div>
          )}

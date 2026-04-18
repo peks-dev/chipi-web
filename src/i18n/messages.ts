@@ -284,11 +284,10 @@ export const messages = {
             "I want to plan something away from the typical tourist scene and discover the most authentic side of Yucatán",
          ],
          composer: {
-            placeholder:
-               "What do you want to experience during your visit to the Peninsula?",
+            placeholder: "What do you want to experience?",
             stop: "Stop",
             send: "Send",
-            hint: "Enter to send · Shift + Enter for a new line",
+            cleanChat: "Clean chat",
          },
          thinking: "Thinking...",
       },
@@ -600,7 +599,7 @@ export const messages = {
             placeholder: "¿Qué quieres vivir en tu visita a la Península?",
             stop: "Detener",
             send: "Enviar",
-            hint: "Enter para enviar · Shift + Enter para salto de línea",
+            cleanChat: "Limpiar chat",
          },
          thinking: "Pensando...",
       },

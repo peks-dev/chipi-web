@@ -79,7 +79,7 @@ export default function TravelDesigner() {
                {/* Área de mensajes con scroll */}
                <div className="flex-1 overflow-y-auto">
                   <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-                     <div className="rounded-2xl shadow-none pt-[12vh]">
+                     <div className="rounded-2xl shadow-none pt-[12vh] pb-5">
                         <WelcomeSection />
                         <MessageList />
                      </div>
@@ -87,7 +87,7 @@ export default function TravelDesigner() {
                </div>
 
                {/* Composer sticky en el fondo */}
-               <div className="sticky bottom-0 z-10 bg-background/95">
+               <div className="sticky bottom-3 z-10 bg-background/95">
                   <div className="mx-auto max-w-4xl">
                      <Composer />
                   </div>

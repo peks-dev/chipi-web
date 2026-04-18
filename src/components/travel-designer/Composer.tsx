@@ -1,17 +1,29 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, type KeyboardEvent } from "react";
 import { useThread } from "@openuidev/react-headless";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { Button } from "@/components/layout/Button";
+import { Send, Square } from "lucide-react";
 
 export function Composer() {
    const { dictionary } = useLocale();
    const [value, setValue] = useState("");
+   const [hasInteracted, setHasInteracted] = useState(false);
    const { processMessage, cancelMessage, isRunning, isLoadingMessages } =
       useThread();
+   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
    const busy = isRunning || isLoadingMessages;
+
+   useEffect(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+
+      textarea.style.height = "auto";
+      const newHeight = Math.min(Math.max(textarea.scrollHeight, 48), 200);
+      textarea.style.height = `${newHeight}px`;
+   }, [value]);
 
    const handleSubmit = async () => {
       const trimmed = value.trim();
@@ -20,6 +32,7 @@ export function Composer() {
       setValue("");
       try {
          await processMessage({ role: "user", content: trimmed });
+         setHasInteracted(true);
       } catch {
          setValue(trimmed);
       }
@@ -35,33 +48,48 @@ export function Composer() {
    return (
       <div
          data-travel-designer-intro="composer-shell"
-         className="rounded-2xl opacity-0 translate-y-[18px] shadow-none motion-reduce:translate-y-0 motion-reduce:opacity-100"
+         className="rounded-2xl border border-border/30 focus-within:border-button transition-colors bg-background opacity-0 translate-y-4.5 shadow-none motion-reduce:translate-y-0 motion-reduce:opacity-100 p-3"
       >
          <form
             onSubmit={(e) => {
                e.preventDefault();
                void handleSubmit();
             }}
-            className="flex flex-col gap-2 "
+            className="flex flex-col gap-2"
          >
-            <div className="flex gap-2 justify-center">
-               <textarea
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  onKeyDown={onKeyDown}
-                  disabled={busy}
-                  rows={1}
-                  placeholder={dictionary.travelDesigner.composer.placeholder}
-                  className="min-h-12 flex-1 resize-none rounded-xl border border-border/30 bg-background px-3 py-2 text-base outline-none transition-colors focus:border-button placeholder:text-foreground/40 disabled:bg-surface/50 disabled:text-foreground/40"
-               />
+            <textarea
+               ref={textareaRef}
+               value={value}
+               onChange={(e) => setValue(e.target.value)}
+               onKeyDown={onKeyDown}
+               disabled={busy}
+               rows={1}
+               placeholder={dictionary.travelDesigner.composer.placeholder}
+               className="min-h-12 max-h-52 flex-1 resize-none bg-transparent px-3 py-2 text-base outline-none transition-colors focus:border-button placeholder:text-foreground/40 disabled:text-foreground/40"
+            />
+            <div className="flex justify-between items-center">
+               <Button
+                  type="button"
+                  onClick={() => {
+                     console.log("reset placeholder");
+                  }}
+                  variant="ghost"
+                  size="sm"
+                  disabled={!hasInteracted}
+                  aria-label={dictionary.travelDesigner.composer.cleanChat}
+               >
+                  {dictionary.travelDesigner.composer.cleanChat}
+               </Button>
                {isRunning ? (
                   <Button
                      type="button"
                      onClick={cancelMessage}
-                     variant="ghost"
+                     variant="primary"
                      size="sm"
+                     className="animate-pulse"
+                     aria-label={dictionary.travelDesigner.composer.stop}
                   >
-                     {dictionary.travelDesigner.composer.stop}
+                     <Square className="h-4 w-4 fill-current" strokeWidth={0} />
                   </Button>
                ) : (
                   <Button
@@ -69,8 +97,9 @@ export function Composer() {
                      disabled={!value.trim() || busy}
                      variant="primary"
                      size="sm"
+                     aria-label={dictionary.travelDesigner.composer.send}
                   >
-                     {dictionary.travelDesigner.composer.send}
+                     <Send className="h-4 w-4" />
                   </Button>
                )}
             </div>
