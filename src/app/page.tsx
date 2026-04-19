@@ -6,6 +6,23 @@ import SharedSection from "@/components/landing/shared/Index";
 import TransportSection from "@/components/landing/transport/Index";
 import AboutSection from "@/components/landing/about/Index";
 import ScrollProgress from "@/components/ScrollProgress";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+   title: "chipi-chipi",
+   description: "Tours minimalistas en la península mexicana. Explora destinos únicos en la península de Yucatán.",
+   openGraph: {
+      title: "chipi-chipi",
+      description: "Tours minimalistas en la península mexicana. Explora destinos únicos en la península de Yucatán.",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "chipi-chipi - Tours minimalistas en la península mexicana" }],
+   },
+   twitter: {
+      card: "summary_large_image",
+      title: "chipi-chipi",
+      description: "Tours minimalistas en la península mexicana. Explora destinos únicos en la península de Yucatán.",
+      images: ["/opengraph-image"],
+   },
+};
 
 export default function Home() {
    return (

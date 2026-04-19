@@ -23,8 +23,32 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-   title: "chipi-chipi",
+   metadataBase: "https://chipi-chipi.com",
+   title: {
+      default: "chipi-chipi",
+      template: "%s | chipi-chipi",
+   },
    description: "Tours minimalistas en la península mexicana.",
+   openGraph: {
+      type: "website",
+      siteName: "chipi-chipi",
+      title: "chipi-chipi",
+      description: "Tours minimalistas en la península mexicana.",
+      images: [
+         {
+            url: "/destinys-gallery/playa/playa-desktop.webp",
+            width: 1200,
+            height: 630,
+            alt: "chipi-chipi - Tours minimalistas en la península mexicana",
+         },
+      ],
+   },
+   twitter: {
+      card: "summary_large_image",
+      title: "chipi-chipi",
+      description: "Tours minimalistas en la península mexicana.",
+      images: ["/destinys-gallery/playa/playa-desktop.webp"],
+   },
    icons: {
       icon: "/favicon.svg",
    },

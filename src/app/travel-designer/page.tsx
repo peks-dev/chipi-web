@@ -9,7 +9,19 @@ export async function generateMetadata(): Promise<Metadata> {
    const dictionary = getDictionary(locale);
 
    return {
-      title: dictionary.travelDesigner.title,
+      title: dictionary.travelDesigner.title.replace(" - chipi-chipi", ""),
+      description: dictionary.travelDesigner.welcome.description,
+      openGraph: {
+         title: `${dictionary.travelDesigner.title} | chipi-chipi`,
+         description: dictionary.travelDesigner.welcome.description,
+         images: [{ url: "/travel-designer/opengraph-image", width: 1200, height: 630, alt: `chipi-chipi - ${dictionary.travelDesigner.title}` }],
+      },
+      twitter: {
+         card: "summary_large_image",
+         title: `${dictionary.travelDesigner.title} | chipi-chipi`,
+         description: dictionary.travelDesigner.welcome.description,
+         images: ["/travel-designer/opengraph-image"],
+      },
    };
 }
 

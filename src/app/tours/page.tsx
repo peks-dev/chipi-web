@@ -6,7 +6,7 @@ import { getRequestLocale } from "@/i18n/server";
 export const revalidate = 300;
 
 const DEFAULT_METADATA = {
-   title: "Tours | chipi-chipi",
+   title: "Tours",
    description:
       "Catálogo dinámico de tours de chipi-chipi con filtros por experiencia, intensidad, duración y presupuesto.",
 };
@@ -50,7 +50,7 @@ export async function generateMetadata({
       tour.destinations.find((destination) => destination.imageUrl?.length)?.imageUrl?.[0] ??
       undefined;
 
-   const title = `${tour.name} | chipi-chipi`;
+   const title = tour.name;
    const description =
       tour.shortDescription ||
       `Descubre ${tour.name} en el catálogo de tours de chipi-chipi.`;

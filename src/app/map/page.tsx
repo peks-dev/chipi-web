@@ -8,9 +8,22 @@ import { getRequestLocale } from "@/i18n/server";
 export const revalidate = 3600; // revalidar cada hora
 
 export const metadata: Metadata = {
-   title: "Mapa | chipi chipi",
+   title: "Mapa",
    description:
       "Explora visualmente los destinos de la Península de Yucatán — cenotes, playas, zonas arqueológicas y más.",
+   openGraph: {
+      title: "Mapa | chipi-chipi",
+      description:
+         "Explora visualmente los destinos de la Península de Yucatán — cenotes, playas, zonas arqueológicas y más.",
+      images: [{ url: "/map/opengraph-image", width: 1200, height: 630, alt: "chipi-chipi - Mapa de destinos en Yucatán" }],
+   },
+   twitter: {
+      card: "summary_large_image",
+      title: "Mapa | chipi-chipi",
+      description:
+         "Explora visualmente los destinos de la Península de Yucatán — cenotes, playas, zonas arqueológicas y más.",
+      images: ["/map/opengraph-image"],
+   },
 };
 
 export default async function MapaPage() {

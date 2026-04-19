@@ -3,8 +3,19 @@ import { getDictionary } from "@/i18n/messages";
 import { getRequestLocale } from "@/i18n/server";
 
 export const metadata: Metadata = {
-   title: "Terminos y Condiciones | chipi-chipi",
+   title: "Terminos y Condiciones",
    description: "Pagina de terminos y condiciones de chipi-chipi.",
+   openGraph: {
+      title: "Terminos y Condiciones | chipi-chipi",
+      description: "Pagina de terminos y condiciones de chipi-chipi.",
+      images: [{ url: "/terminos-y-condiciones/opengraph-image", width: 1200, height: 630, alt: "chipi-chipi - Términos y Condiciones" }],
+   },
+   twitter: {
+      card: "summary_large_image",
+      title: "Terminos y Condiciones | chipi-chipi",
+      description: "Pagina de terminos y condiciones de chipi-chipi.",
+      images: ["/terminos-y-condiciones/opengraph-image"],
+   },
 };
 
 export default async function TermsAndConditionsPage() {
