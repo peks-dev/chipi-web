@@ -9,12 +9,18 @@ import { Send, Square } from "lucide-react";
 export function Composer() {
    const { dictionary } = useLocale();
    const [value, setValue] = useState("");
-   const [hasInteracted, setHasInteracted] = useState(false);
-   const { processMessage, cancelMessage, isRunning, isLoadingMessages } =
-      useThread();
+   const {
+      messages,
+      processMessage,
+      cancelMessage,
+      isRunning,
+      isLoadingMessages,
+      setMessages,
+   } = useThread();
    const textareaRef = useRef<HTMLTextAreaElement>(null);
 
    const busy = isRunning || isLoadingMessages;
+   const canClearChat = messages.length > 0;
 
    useEffect(() => {
       const textarea = textareaRef.current;
@@ -32,7 +38,6 @@ export function Composer() {
       setValue("");
       try {
          await processMessage({ role: "user", content: trimmed });
-         setHasInteracted(true);
       } catch {
          setValue(trimmed);
       }
@@ -43,6 +48,14 @@ export function Composer() {
          e.preventDefault();
          void handleSubmit();
       }
+   };
+
+   const handleCleanChat = () => {
+      if (isRunning) {
+         cancelMessage();
+      }
+      setMessages([]);
+      setValue("");
    };
 
    return (
@@ -69,15 +82,14 @@ export function Composer() {
             />
             <div className="flex justify-between items-center">
                <Button
-                  type="button"
-                  onClick={() => {
-                     console.log("reset placeholder");
-                  }}
-                  variant="ghost"
-                  size="sm"
-                  disabled={!hasInteracted}
-                  aria-label={dictionary.travelDesigner.composer.cleanChat}
-               >
+                    type="button"
+                    id="clean-chat-btn"
+                    onClick={handleCleanChat}
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canClearChat}
+                    aria-label={dictionary.travelDesigner.composer.cleanChat}
+                >
                   {dictionary.travelDesigner.composer.cleanChat}
                </Button>
                {isRunning ? (
