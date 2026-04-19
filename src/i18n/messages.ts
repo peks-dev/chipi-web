@@ -549,7 +549,6 @@ export const messages = {
          visibleDestinations: "{count} destinos",
          previousImage: "Ver imagen anterior",
          nextImage: "Ver imagen siguiente",
-         imageIndicator: "Ver imagen {current} de {total}",
          noImage: "sin imagen",
          reservationRequired: "Requiere reserva",
          logistics: "Logística",

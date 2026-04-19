@@ -30,13 +30,11 @@ function DestinationImageGallery({
    destinationName,
    previousLabel,
    nextLabel,
-   imageIndicatorLabel,
 }: {
    images: string[];
    destinationName: string;
    previousLabel: string;
    nextLabel: string;
-   imageIndicatorLabel: string;
 }) {
    const [activeImageIndex, setActiveImageIndex] = useState(0);
    const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
@@ -149,9 +147,7 @@ function DestinationImageGallery({
                         "color-mix(in srgb, var(--background-top) 60%, transparent)",
                   }}
                >
-                  {imageIndicatorLabel
-                     .replace("{current}", String(activeImageIndex + 1))
-                     .replace("{total}", String(images.length))}
+                  {activeImageIndex + 1}/{images.length}
                </div>
                <div
                   className="absolute bottom-3 left-1/2 z-1 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 backdrop-blur-md"
@@ -211,7 +207,6 @@ export function PanelContent({ destination }: { destination: Destination }) {
                   destinationName={destination.nombre}
                   previousLabel={dictionary.mapPage.previousImage}
                   nextLabel={dictionary.mapPage.nextImage}
-                  imageIndicatorLabel={dictionary.mapPage.imageIndicator}
                />
             ) : (
                <div
