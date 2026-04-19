@@ -118,10 +118,10 @@ export async function POST(req: NextRequest) {
       apiKey: process.env.OPENROUTER_API_KEY,
    });
 
-    try {
-       const { messages } = await req.json();
+   try {
+      const { messages } = await req.json();
 
-       mcpClient = await createMCPClient({
+      mcpClient = await createMCPClient({
          transport: {
             type: "http",
             url: `https://mcp.supabase.com/mcp?project_ref=${process.env.SUPABASE_PROJECT_REF}&read_only=true`,
@@ -129,17 +129,17 @@ export async function POST(req: NextRequest) {
                Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
             },
          },
-       });
+      });
 
-       const mcpTools = await mcpClient.tools();
+      const mcpTools = await mcpClient.tools();
 
       // Combinar tools de MCP con tools custom (Resend)
       const tools = {
          ...mcpTools,
          send_email: sendEmailTool,
-       };
+      };
 
-       const id = `chatcmpl-${Date.now()}`;
+      const id = `chatcmpl-${Date.now()}`;
 
       const aiModel =
          process.env.OPENROUTER_MODEL || "google/gemini-3.1-flash-lite-preview";
@@ -158,20 +158,20 @@ export async function POST(req: NextRequest) {
          messages,
          tools,
          stopWhen: stepCountIs(10),
-          onFinish: async () => {
-             await mcpClient?.close();
-          },
+         onFinish: async () => {
+            await mcpClient?.close();
+         },
       });
 
       const stream = new ReadableStream({
          async start(controller) {
-             try {
-                for await (const chunk of result.fullStream) {
-                   const encoded = chunkToOpenAISSE(chunk, id);
-                   if (encoded) controller.enqueue(encoded);
-                }
-              } catch {
-             } finally {
+            try {
+               for await (const chunk of result.fullStream) {
+                  const encoded = chunkToOpenAISSE(chunk, id);
+                  if (encoded) controller.enqueue(encoded);
+               }
+            } catch {
+            } finally {
                controller.close();
             }
          },
@@ -184,8 +184,8 @@ export async function POST(req: NextRequest) {
             Connection: "keep-alive",
          },
       });
-    } catch (err) {
-       await mcpClient?.close();
+   } catch (err) {
+      await mcpClient?.close();
       const message = err instanceof Error ? err.message : "Unknown error";
       return new Response(JSON.stringify({ error: message }), {
          status: 500,
