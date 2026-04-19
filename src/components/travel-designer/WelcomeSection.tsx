@@ -29,13 +29,13 @@ export function WelcomeSection() {
             data-travel-designer-intro="welcome-copy"
             className="flex max-w-2xl translate-y-[18px] flex-col gap-4 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
          >
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-foreground/60">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-foreground/60">
                {AGENT_NAME}
             </p>
-            <h1 className="text-3xl font-serif font-bold text-foreground">
+            <h1 className="text-balance text-4xl font-bold font-serif text-foreground sm:text-5xl md:text-7xl">
                {dictionary.travelDesigner.welcome.title}
             </h1>
-            <p className="text-base text-foreground/80">
+            <p className="max-w-2xl text-md leading-7 text-foreground/80 md:text-lg">
                {dictionary.travelDesigner.welcome.description}
             </p>
          </div>

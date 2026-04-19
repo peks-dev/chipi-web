@@ -271,7 +271,7 @@ export const messages = {
             agentName: "Chipi Designer",
             title: "Yucatán Peninsula Relaxed Tour Designer",
             description:
-               "Share the experience you're looking for and we'll design your perfect tour across the Mexican peninsula together.",
+               "Share the experience you're looking for and we'll design together.",
             starters: [
                "Family tour for all ages",
                "Dive into Mayan culture",
@@ -583,7 +583,7 @@ export const messages = {
             agentName: "Chipi Designer",
             title: "Diseñador de tours tranquilos peninsular",
             description:
-               "Comparte la experiencia que andas buscando para diseñar juntos un tour dentro de la península mexicana.",
+               "Comparte la experiencia que andas buscando para diseñar el tour juntos ",
             starters: [
                "Tour familiar para todas las edades",
                "Conocer mejor la cultura maya",
