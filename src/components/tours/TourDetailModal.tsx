@@ -91,7 +91,10 @@ function TourImageGallery({
 }) {
    const [activeImageIndex, setActiveImageIndex] = useState(0);
    const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
+   const [displayedImageIndex, setDisplayedImageIndex] = useState(0);
+   
    const activeImage = images[activeImageIndex] ?? images[0] ?? null;
+   const displayedImage = images[displayedImageIndex] ?? images[0] ?? null;
    const isActiveImageLoaded = activeImage
       ? Boolean(loadedImages[activeImage.src])
       : false;
@@ -121,7 +124,19 @@ function TourImageGallery({
       };
    }, [images, loadedImages]);
 
-   if (!activeImage) {
+   // Show skeleton immediately when user changes image, then display the actual image when ready
+   useEffect(() => {
+      if (activeImageIndex !== displayedImageIndex) {
+         // User clicked next/prev, show skeleton immediately
+         // Will show the image as soon as it loads (from cache or network)
+         const timer = requestAnimationFrame(() => {
+            setDisplayedImageIndex(activeImageIndex);
+         });
+         return () => cancelAnimationFrame(timer);
+      }
+   }, [activeImageIndex, displayedImageIndex]);
+
+   if (!displayedImage) {
       return null;
    }
 
@@ -137,28 +152,32 @@ function TourImageGallery({
       );
    };
 
+   const isDisplayedImageLoaded = displayedImage
+      ? Boolean(loadedImages[displayedImage.src])
+      : false;
+
    return (
       <section className="space-y-3">
          <div className="overflow-hidden rounded-[1.6rem] bg-surface">
             <div className="relative aspect-16/10 w-full">
-               {!isActiveImageLoaded ? (
+               {!isDisplayedImageLoaded ? (
                   <div className="absolute inset-0 animate-pulse bg-[linear-gradient(135deg,color-mix(in_srgb,var(--surface)_92%,white),color-mix(in_srgb,var(--surface)_70%,var(--background-top)))]" />
                ) : null}
                <Image
-                  src={activeImage.src}
-                  alt={activeImage.alt}
+                  src={displayedImage.src}
+                  alt={displayedImage.alt}
                   fill
                   sizes="(max-width: 768px) 100vw, 720px"
                   className={[
                      "object-cover transition-opacity duration-200",
-                     isActiveImageLoaded ? "opacity-100" : "opacity-0",
+                     isDisplayedImageLoaded ? "opacity-100" : "opacity-0",
                   ].join(" ")}
-                  priority={activeImageIndex === 0}
+                  priority={displayedImageIndex === 0}
                   onLoad={() =>
                      setLoadedImages((current) =>
-                        current[activeImage.src]
+                        current[displayedImage.src]
                            ? current
-                           : { ...current, [activeImage.src]: true },
+                           : { ...current, [displayedImage.src]: true },
                      )
                   }
                />
@@ -206,7 +225,7 @@ function TourImageGallery({
                            "color-mix(in srgb, var(--background-top) 60%, transparent)",
                      }}
                   >
-                     {activeImageIndex + 1}/{images.length}
+                     {displayedImageIndex + 1}/{images.length}
                   </p>
                </div>
             </div>
