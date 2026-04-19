@@ -92,6 +92,17 @@ export default function Navbar() {
       };
    }, [isMenuVisible]);
 
+   useEffect(() => {
+      const handleEscape = (event: KeyboardEvent) => {
+         if (event.key === "Escape" && isMenuVisible) {
+            closeMenu();
+         }
+      };
+
+      document.addEventListener("keydown", handleEscape);
+      return () => document.removeEventListener("keydown", handleEscape);
+   }, [isMenuVisible, closeMenu]);
+
    const toggleMenu = () => {
       if (isMenuVisible) {
          closeMenu();
