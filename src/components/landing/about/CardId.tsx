@@ -30,9 +30,9 @@ const DEFAULT_PROPS: BadgeProps = {
    idNumber: "CH-2026-001",
    about: "I live in Río Lagartos, Yucatán, exploring and falling in love with this region for years. My passion is showing you the best of these places in a calm and authentic way. I'm not an agency — I'm a person like you, wanting you to experience something unique.",
    languages: ["Esp", "Eng"],
-   email: "hola@chipichipi.mx",
-   phone: "tel:+529991234567",
-   facebook: "https://facebook.com/chipichipi",
+   email: "cotizaciones@chipi-chipi.com",
+   phone: "https://api.whatsapp.com/send?phone=5219994176764&token=eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjEyNSJ9.eyJleHAiOjE3NzY4MTE3NDgsInBob25lIjoiNTIxOTk5NDE3Njc2NCIsInRleHQiOiIiLCJjb250ZXh0IjoiQWZnYUVVSXp4YlM2YnNtX2Jkel9XcEthRVVmOHlXRU1hZTJ3OExuOVB6VnZYYWNCQnV3SjlTU29naGNhYjBsSl9EMHRId0JweHR2VG9TU09hcU96cHVlLUpkTXNvZkNSSDM1cUtSNGVwSk0xeE1TNUZvb0xLSjBBVmdTTzVFV1BLYzFUZzJ4UlZTY1F4c2wyOWciLCJzb3VyY2UiOiIiLCJhcHAiOiJmYWNlYm9vayJ9.q4GVXskFL50xJ6lmMCQvmDv7vnOg5s1cV0aRGKzvIPzauRlZzDawftFdcGfjnQl63HQ5tGNBgYh31JweHxGQ8Q",
+   facebook: "https://www.facebook.com/people/Chipi-chipi-tours/61578098416395/",
 };
 
 // -- Component --------------------------------------------------------------

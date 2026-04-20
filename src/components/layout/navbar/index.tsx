@@ -11,6 +11,7 @@ import { PrimaryMenuLink } from "@/components/layout/navbar/PrimaryMenuLink";
 import { useNavbarMenuAnimation } from "@/components/layout/navbar/useNavbarMenuAnimation";
 import { LocaleToggle } from "@/components/layout/locale/LocaleToggle";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { PRIMARY_LINKS, FOOTER_SECTIONS } from "@/components/layout/navbar/navbar.data";
 
 const ThemeToggle = dynamic(
    () =>
@@ -25,41 +26,22 @@ export default function Navbar() {
    const router = useRouter();
    const [isMenuVisible, setIsMenuVisible] = useState(false);
    const { dictionary } = useLocale();
-   const primaryLinks = [
-      { href: "/", label: dictionary.navbar.home },
-      { href: "/tours", label: dictionary.navbar.tours },
-      { href: "/map", label: dictionary.navbar.map },
-      { href: "/travel-designer", label: dictionary.navbar.designer },
-   ];
-   const footerSections = [
-      {
-         title: dictionary.navbar.contact,
-         links: [
-            {
-               href: "mailto:tu-correo@ejemplo.com",
-               label: "tu-correo@ejemplo.com",
-            },
-            {
-               href: "https://wa.me/TU_NUMERO_DE_WHATSAPP",
-               label: "WhatsApp: +00 000 000 0000",
-               external: true,
-            },
-         ],
-      },
-      {
-         title: dictionary.navbar.legal,
-         links: [
-            {
-               href: "/terminos-y-condiciones",
-               label: dictionary.navbar.terms,
-            },
-            {
-               href: "/politica-de-cookies",
-               label: dictionary.navbar.cookies,
-            },
-         ],
-      },
-   ];
+
+   const primaryLinks = PRIMARY_LINKS.map((link) => ({
+      ...link,
+      label: dictionary.navbar[link.label as keyof typeof dictionary.navbar],
+   }));
+
+   const footerSections = FOOTER_SECTIONS.map((section) => ({
+      title: dictionary.navbar[section.title as keyof typeof dictionary.navbar],
+      links: section.links.map((link) => ({
+         ...link,
+         label:
+            link.label in dictionary.navbar
+               ? dictionary.navbar[link.label as keyof typeof dictionary.navbar]
+               : link.label,
+      })),
+   }));
 
    const {
       closeMenu,

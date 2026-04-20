@@ -1,32 +1,31 @@
 import type { FooterSection, NavLink } from "./navbar.types";
 
 export const PRIMARY_LINKS: NavLink[] = [
-   { href: "/", label: "Home" },
-   { href: "/tours", label: "Tours" },
-   { href: "/map", label: "Map" },
-   { href: "/travel-designer", label: "Designer" },
+   { href: "/", label: "home" },
+   { href: "/tours", label: "tours" },
+   { href: "/map", label: "map" },
+   { href: "/travel-designer", label: "designer" },
 ];
 
 export const FOOTER_SECTIONS: FooterSection[] = [
    {
-      title: "Contacto",
+      title: "contact",
       links: [
          {
-            href: "mailto:tu-correo@ejemplo.com",
-            label: "tu-correo@ejemplo.com",
+            href: "mailto:cotizaciones@chipi-chipi.com",
+            label: "cotizaciones@chipi-chipi.com",
          },
          {
-            href: "https://wa.me/TU_NUMERO_DE_WHATSAPP",
-            label: "WhatsApp: +00 000 000 0000",
-            external: true,
+            href: "tel:+529994473364",
+            label: "+52 999 447 3364",
          },
       ],
    },
    {
-      title: "Legal",
+      title: "legal",
       links: [
-         { href: "/terminos-y-condiciones", label: "Terminos y Condiciones" },
-         { href: "/politica-de-cookies", label: "Politica de Cookies" },
+         { href: "/terminos-y-condiciones", label: "terms" },
+         { href: "/politica-de-cookies", label: "cookies" },
       ],
    },
 ];
