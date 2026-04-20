@@ -1,39 +1,39 @@
 # AGENTS.md — Map Domain
 
-## Propósito
-Mapa interactivo de la península de Yucatán con marcadores de destinos. Leaflet con clustering para performance.
+## Purpose
+Interactive map of the Yucatan peninsula with destination markers. Leaflet with clustering for performance.
 
-## Tech Stack Específico
-- **React-Leaflet v5** — Integración React para Leaflet
-- **leaflet.markercluster** — Agrupación de marcadores para performance
+## Specific Tech Stack
+- **React-Leaflet v5** — React integration for Leaflet
+- **leaflet.markercluster** — Marker clustering for performance
 
-## Componentes Clave
-| Componente | Responsabilidad |
-|------------|-----------------|
-| `Mapleaflet.tsx` | Componente principal del mapa |
-| `MapWrapper.tsx` | Wrapper con Provider y control de tema |
-| `MapFilters.tsx` | Filtros por tipo de destino |
-| `MapLoader.tsx` | Estado de carga |
-| `DestinationPanel/` | Panel lateral con narrativa de destino |
+## Key Components
+| Component | Responsibility |
+|-----------|----------------|
+| `Mapleaflet.tsx` | Main map component |
+| `MapWrapper.tsx` | Wrapper with Provider and theme control |
+| `MapFilters.tsx` | Filters by destination type |
+| `MapLoader.tsx` | Loading state |
+| `DestinationPanel/` | Side panel with destination narrative |
 
 ## Data
-| Archivo | Contenido |
-|---------|-----------|
-| `destinations.ts` | Array de destinos (`Destination[]`) |
-| `map.types.ts` | Tipo `Destination` y `DestinationType` |
-| `map.constants.ts` | Colores HEX, CSS vars, labels, iconos SVG, config del mapa |
-| `map.css` | Estilos específicos del mapa |
+| File | Content |
+|------|---------|
+| `destinations.ts` | Destinations array (`Destination[]`) |
+| `map.types.ts` | `Destination` and `DestinationType` types |
+| `map.constants.ts` | HEX colors, CSS vars, labels, SVG icons, map config |
+| `map.css` | Map-specific styles |
 
-## Configuración del Mapa
+## Map Configuration
 ```typescript
-MAP_CENTER: [20.4, -89.5]        // Centro de Yucatán
+MAP_CENTER: [20.4, -89.5]        // Center of Yucatan
 MAP_ZOOM_DESKTOP: 8
 MAP_ZOOM_MOBILE: 7
 TILE_URL_LIGHT: CartoDB Voyager
 TILE_URL_DARK: CartoDB Dark
 ```
 
-## Convenciones
-- **Iconos:** Se generan como SVG string via `getTipoIconSvg()` (Lucide icons)
-- **Markers:** Usar `leaflet.markercluster` para agrupar cuando hay muchos puntos cercanos
-- **Tiles:** CartoDB (libres, sin API key requerida)
+## Conventions
+- **Icons:** Generated as SVG string via `getTipoIconSvg()` (Lucide icons)
+- **Markers:** Use `leaflet.markercluster` to group nearby markers
+- **Tiles:** CartoDB (free, no API key required)

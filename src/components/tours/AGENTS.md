@@ -1,33 +1,33 @@
 # AGENTS.md — Tours Domain
 
-## Propósito
-Catálogo de tours minimalistas en la península de Yucatán. Discovery, filtros, búsqueda y detalle de tours.
+## Purpose
+Catalog of minimalist tours in the Yucatan peninsula. Discovery, filters, search, and tour details.
 
-## Tech Stack Específico
-- Leaflet + React-Leaflet (mapa de ubicaciones dentro del catálogo)
-- Modal para detalle de tour
+## Specific Tech Stack
+- Leaflet + React-Leaflet (location map within catalog)
+- Modal for tour details
 
-## Componentes Clave
-| Componente | Responsabilidad |
-|------------|-----------------|
-| `ToursDiscovery.tsx` | Página principal de discovery |
-| `TourCard.tsx` | Card individual de tour |
-| `TourDetailModal.tsx` | Modal con detalle completo |
-| `ToursFilters.tsx` | Panel de filtros |
-| `ToursSortBar.tsx` | Barra de ordenamiento |
-| `ToursHero.tsx` | Hero section de la página |
-| `TourDestinationsMap.tsx` | Mapa con ubicaciones de tours |
+## Key Components
+| Component | Responsibility |
+|-----------|----------------|
+| `ToursDiscovery.tsx` | Main discovery page |
+| `TourCard.tsx` | Individual tour card |
+| `TourDetailModal.tsx` | Full tour details modal |
+| `ToursFilters.tsx` | Filters panel |
+| `ToursSortBar.tsx` | Sort bar |
+| `ToursHero.tsx` | Page hero section |
+| `TourDestinationsMap.tsx` | Map with tour locations |
 | `ToursPageSkeleton.tsx` | Skeleton loading state |
 
 ## Data
-| Archivo | Contenido |
-|---------|-----------|
-| `data.ts` | Array de tours hardcodeados (`TourDiscoveryItem[]`) |
+| File | Content |
+|------|---------|
+| `data.ts` | Hardcoded tours array (`TourDiscoveryItem[]`) |
 | `types.ts` | Interfaces: `TourDiscoveryItem`, `TourDestination`, `TourClusterSummary`, `TourFilterOption` |
-| `constants.ts` | `TOUR_DESTINATION_COLORS`, `TOUR_DESTINATION_LABELS` por `DestinationType` |
-| `utils.ts` | Utilidades para formateo y cálculos |
+| `constants.ts` | `TOUR_DESTINATION_COLORS`, `TOUR_DESTINATION_LABELS` by `DestinationType` |
+| `utils.ts` | Formatting and calculation utilities |
 
-## Convenciones
-- **Tipos de destino:** Usar `DestinationType` de `@/components/map/map.types`
-- **Colores destino:** Usar `TOUR_DESTINATION_COLORS` o `TOUR_DESTINATION_LABELS` de `constants.ts`
-- **Precio:** Siempre en MXN (basePriceMxn)
+## Conventions
+- **Destination types:** Use `DestinationType` from `@/components/map/map.types`
+- **Destination colors:** Use `TOUR_DESTINATION_COLORS` or `TOUR_DESTINATION_LABELS` from `constants.ts`
+- **Price:** Always in MXN (basePriceMxn)
