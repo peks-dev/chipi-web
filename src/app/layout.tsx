@@ -36,7 +36,7 @@ export const metadata: Metadata = {
       description: "Tours minimalistas en la península mexicana.",
       images: [
          {
-            url: "/destinys-gallery/playa/playa-desktop.webp",
+            url: "/seo/home.webp",
             width: 1200,
             height: 630,
             alt: "chipi-chipi - Tours minimalistas en la península mexicana",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
       card: "summary_large_image",
       title: "chipi-chipi",
       description: "Tours minimalistas en la península mexicana.",
-      images: ["/destinys-gallery/playa/playa-desktop.webp"],
+      images: ["/seo/home.webp"],
    },
    icons: {
       icon: "/favicon.svg",

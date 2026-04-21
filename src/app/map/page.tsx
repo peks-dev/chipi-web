@@ -15,14 +15,14 @@ export const metadata: Metadata = {
       title: "Mapa | chipi-chipi",
       description:
          "Explora visualmente los destinos de la Península de Yucatán — cenotes, playas, zonas arqueológicas y más.",
-      images: [{ url: "/map/opengraph-image", width: 1200, height: 630, alt: "chipi-chipi - Mapa de destinos en Yucatán" }],
+      images: [{ url: "/seo/map.png", width: 1200, height: 630, alt: "chipi-chipi - Mapa de destinos en Yucatán" }],
    },
    twitter: {
       card: "summary_large_image",
       title: "Mapa | chipi-chipi",
       description:
          "Explora visualmente los destinos de la Península de Yucatán — cenotes, playas, zonas arqueológicas y más.",
-      images: ["/map/opengraph-image"],
+      images: ["/seo/map.png"],
    },
 };
 

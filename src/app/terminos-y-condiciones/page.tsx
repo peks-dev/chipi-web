@@ -8,13 +8,13 @@ export const metadata: Metadata = {
    openGraph: {
       title: "Terms and Conditions | chipi-chipi",
       description: "Terms and conditions of chipi-chipi tours.",
-      images: [{ url: "/terminos-y-condiciones/opengraph-image", width: 1200, height: 630, alt: "chipi-chipi - Terms and Conditions" }],
+      images: [{ url: "/seo/home.webp", width: 1200, height: 630, alt: "chipi-chipi - Terms and Conditions" }],
    },
    twitter: {
       card: "summary_large_image",
       title: "Terms and Conditions | chipi-chipi",
       description: "Terms and conditions of chipi-chipi tours.",
-      images: ["/terminos-y-condiciones/opengraph-image"],
+      images: ["/seo/home.webp"],
    },
 };
 

@@ -62,13 +62,13 @@ export async function generateMetadata({
          title,
          description,
          type: "website",
-         images: imageUrl ? [{ url: imageUrl, alt: tour.name }] : undefined,
+         images: [{ url: "/seo/tours.png", width: 1200, height: 630, alt: title }],
       },
       twitter: {
          card: imageUrl ? "summary_large_image" : "summary",
          title,
          description,
-         images: imageUrl ? [imageUrl] : undefined,
+         images: ["/seo/tours.png"],
       },
    };
 }

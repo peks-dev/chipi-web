@@ -14,13 +14,13 @@ export const metadata: Metadata = {
    openGraph: {
       title: "chipi-chipi",
       description: "Tours minimalistas en la península mexicana. Explora destinos únicos en la península de Yucatán.",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "chipi-chipi - Tours minimalistas en la península mexicana" }],
+      images: [{ url: "/seo/home.webp", width: 1200, height: 630, alt: "chipi-chipi - Tours minimalistas en la península mexicana" }],
    },
    twitter: {
       card: "summary_large_image",
       title: "chipi-chipi",
       description: "Tours minimalistas en la península mexicana. Explora destinos únicos en la península de Yucatán.",
-      images: ["/opengraph-image"],
+      images: ["/seo/home.webp"],
    },
 };
 
