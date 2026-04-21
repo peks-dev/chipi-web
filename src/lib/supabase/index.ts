@@ -27,7 +27,8 @@ export { createBrowserClient } from './client';
 export { createServerClient } from './server';
 
 // Middleware de autenticación
-export { supabaseMiddleware, authMiddleware } from './middleware';
+// NOTE: supabaseMiddleware and authMiddleware were removed - they were never used
+// and middleware.ts was deleted in f3d72de
 
 // Server Actions para autenticación
 export {
