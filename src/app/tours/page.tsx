@@ -9,6 +9,20 @@ const DEFAULT_METADATA = {
    title: "Tours",
    description:
       "Catálogo dinámico de tours de chipi-chipi con filtros por experiencia, intensidad, duración y presupuesto.",
+   openGraph: {
+      title: "Tours | chipi-chipi",
+      description:
+         "Catálogo dinámico de tours de chipi-chipi con filtros por experiencia, intensidad, duración y presupuesto.",
+      type: "website",
+      images: [{ url: "/seo/tours.png", width: 1200, height: 630, alt: "chipi-chipi - Tours" }],
+   },
+   twitter: {
+      card: "summary_large_image",
+      title: "Tours | chipi-chipi",
+      description:
+         "Catálogo dinámico de tours de chipi-chipi con filtros por experiencia, intensidad, duración y presupuesto.",
+      images: ["/seo/tours.png"],
+   },
 };
 
 function getSearchParamValue(
