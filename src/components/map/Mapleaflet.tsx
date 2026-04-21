@@ -109,28 +109,30 @@ function MarkersLayer({
    onSelect,
 }: MarkersLayerProps) {
    const map = useMap();
-   // Ref al cluster group activo — se reemplaza en cada render
+   // Refs compartidas entre los dos efectos
    const clusterRef = useRef<L.MarkerClusterGroup | null>(null);
+   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+   const prevSelectedIdRef = useRef<string | null>(null);
 
+   // Efecto A: reconstruir cluster SOLO cuando cambian los destinos
    useEffect(() => {
-      // Limpiar cluster anterior
+      // Limpiar cluster y markers anteriores
+      markersRef.current.clear();
       if (clusterRef.current) {
          clusterRef.current.remove();
          clusterRef.current = null;
       }
 
-      // Crear nuevo cluster group
       const clusterGroup = L.markerClusterGroup({
          iconCreateFunction: createClusterIcon,
-         showCoverageOnHover: false, // sin polígono de cobertura
-         zoomToBoundsOnClick: true, // click en cluster → zoom in
-         spiderfyOnMaxZoom: true, // en zoom máximo abre en araña
-         maxClusterRadius: 60, // px de radio para agrupar
+         showCoverageOnHover: false,
+         zoomToBoundsOnClick: true,
+         spiderfyOnMaxZoom: true,
+         maxClusterRadius: 60,
          animate: true,
-         animateAddingMarkers: false, // evita lag al filtrar
+         animateAddingMarkers: false,
       });
 
-      // Añadir marcadores al cluster
       destinations.forEach((dest) => {
          const isSelected = dest.id === selectedId;
          const icon = createMarkerIcon(dest.tipo, isSelected);
@@ -144,19 +146,53 @@ function MarkersLayer({
          );
 
          clusterGroup.addLayer(marker);
+         markersRef.current.set(dest.id, marker);
       });
 
       clusterGroup.addTo(map);
       clusterRef.current = clusterGroup;
+      prevSelectedIdRef.current = selectedId;
 
       return () => {
          if (clusterRef.current) {
             clusterRef.current.remove();
             clusterRef.current = null;
          }
+         markersRef.current.clear();
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [destinations, selectedId]);
+   }, [destinations, onSelect, map, selectedId]);
+
+   // Efecto B: actualizar iconos SOLO cuando cambia selectedId
+   useEffect(() => {
+      if (prevSelectedIdRef.current === selectedId) {
+         return;
+      }
+
+      // Deseleccionar marker anterior
+      if (prevSelectedIdRef.current) {
+         const prevMarker = markersRef.current.get(prevSelectedIdRef.current);
+         if (prevMarker) {
+            // Buscar el destino para saber el tipo
+            const prevDest = destinations.find((d) => d.id === prevSelectedIdRef.current);
+            if (prevDest) {
+               prevMarker.setIcon(createMarkerIcon(prevDest.tipo, false));
+            }
+         }
+      }
+
+      // Seleccionar nuevo marker
+      if (selectedId) {
+         const newMarker = markersRef.current.get(selectedId);
+         if (newMarker) {
+            const newDest = destinations.find((d) => d.id === selectedId);
+            if (newDest) {
+               newMarker.setIcon(createMarkerIcon(newDest.tipo, true));
+            }
+         }
+      }
+
+      prevSelectedIdRef.current = selectedId;
+   }, [selectedId, destinations]);
 
    return null;
 }
