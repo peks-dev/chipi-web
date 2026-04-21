@@ -99,11 +99,20 @@ function TourImageGallery({
       ? Boolean(loadedImages[activeImage.src])
       : false;
 
+   // Preload only current, previous, and next images — not all at once
    useEffect(() => {
       const pendingImages: HTMLImageElement[] = [];
 
-      images.forEach((image) => {
-         if (loadedImages[image.src]) {
+      // Indices to preload: prev, current, next
+      const toPreload = [
+         (activeImageIndex - 1 + images.length) % images.length,
+         activeImageIndex,
+         (activeImageIndex + 1) % images.length,
+      ];
+
+      toPreload.forEach((idx) => {
+         const image = images[idx];
+         if (!image || loadedImages[image.src]) {
             return;
          }
 
@@ -122,7 +131,7 @@ function TourImageGallery({
             preloadImage.onload = null;
          });
       };
-   }, [images, loadedImages]);
+   }, [activeImageIndex, images, loadedImages]);
 
    // Show skeleton immediately when user changes image, then display the actual image when ready
    useEffect(() => {
