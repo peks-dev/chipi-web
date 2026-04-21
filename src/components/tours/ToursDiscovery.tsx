@@ -6,6 +6,7 @@ import {
    useEffect,
    useEffectEvent,
    useLayoutEffect,
+   useMemo,
    useRef,
    useState,
 } from "react";
@@ -235,86 +236,113 @@ export function ToursDiscovery({
 
    const normalizedSearch = deferredSearchQuery.trim().toLowerCase();
 
-   const visibleTours = data.tours
-      .filter((tour) => {
-         if (
-            selectedExperiences.length > 0 &&
-            !selectedExperiences.includes(tour.dominantExperience)
-         ) {
-            return false;
-         }
+   // Pre-compute searchText for all tours — expensive operation done once
+   const toursWithSearchIndex = useMemo(
+      () =>
+         data.tours.map((tour) => ({
+            tour,
+            searchText: getTourSearchText(tour, locale),
+         })),
+      [data.tours, locale],
+   );
 
-         if (
-            selectedIntensities.length > 0 &&
-            !selectedIntensities.includes(tour.intensity)
-         ) {
-            return false;
-         }
+   const visibleTours = useMemo(() => {
+      return toursWithSearchIndex
+         .filter(({ tour, searchText }) => {
+            if (
+               selectedExperiences.length > 0 &&
+               !selectedExperiences.includes(tour.dominantExperience)
+            ) {
+               return false;
+            }
 
-         if (tour.durationHours > maxDuration) {
-            return false;
-         }
+            if (
+               selectedIntensities.length > 0 &&
+               !selectedIntensities.includes(tour.intensity)
+            ) {
+               return false;
+            }
 
-         if (tour.basePriceMxn > maxBudget) {
-            return false;
-         }
+            if (tour.durationHours > maxDuration) {
+               return false;
+            }
 
-         if (sharedOnly && !tour.canBeShared) {
-            return false;
-         }
+            if (tour.basePriceMxn > maxBudget) {
+               return false;
+            }
 
-         if (normalizedSearch.length > 0) {
-            return getTourSearchText(tour, locale).includes(normalizedSearch);
-         }
+            if (sharedOnly && !tour.canBeShared) {
+               return false;
+            }
 
-         return true;
-      })
-      .sort((left, right) => {
-         if (sortMode === "price-asc") {
-            return left.basePriceMxn - right.basePriceMxn;
-         }
+            if (normalizedSearch.length > 0) {
+               return searchText.includes(normalizedSearch);
+            }
 
-         if (sortMode === "price-desc") {
-            return right.basePriceMxn - left.basePriceMxn;
-         }
+            return true;
+         })
+         .sort((left, right) => {
+            const leftTour = left.tour;
+            const rightTour = right.tour;
 
-         if (sortMode === "duration-asc") {
-            return left.durationHours - right.durationHours;
-         }
+            if (sortMode === "price-asc") {
+               return leftTour.basePriceMxn - rightTour.basePriceMxn;
+            }
 
-         const rightScore = getFilterMatchScore(
-            right,
-            selectedExperiences,
-            selectedIntensities,
-            maxDuration,
-            maxBudget,
-            data.bounds.maxDuration,
-            data.bounds.maxBudget,
-         );
-         const leftScore = getFilterMatchScore(
-            left,
-            selectedExperiences,
-            selectedIntensities,
-            maxDuration,
-            maxBudget,
-            data.bounds.maxDuration,
-            data.bounds.maxBudget,
-         );
+            if (sortMode === "price-desc") {
+               return rightTour.basePriceMxn - leftTour.basePriceMxn;
+            }
 
-         if (rightScore !== leftScore) {
-            return rightScore - leftScore;
-         }
+            if (sortMode === "duration-asc") {
+               return leftTour.durationHours - rightTour.durationHours;
+            }
 
-         if (left.intensity !== right.intensity) {
-            return left.intensity - right.intensity;
-         }
+            const rightScore = getFilterMatchScore(
+               rightTour,
+               selectedExperiences,
+               selectedIntensities,
+               maxDuration,
+               maxBudget,
+               data.bounds.maxDuration,
+               data.bounds.maxBudget,
+            );
+            const leftScore = getFilterMatchScore(
+               leftTour,
+               selectedExperiences,
+               selectedIntensities,
+               maxDuration,
+               maxBudget,
+               data.bounds.maxDuration,
+               data.bounds.maxBudget,
+            );
 
-         if (left.basePriceMxn !== right.basePriceMxn) {
-            return left.basePriceMxn - right.basePriceMxn;
-         }
+            if (rightScore !== leftScore) {
+               return rightScore - leftScore;
+            }
 
-         return left.name.localeCompare(right.name, locale === "es" ? "es-MX" : "en-US");
-      });
+            if (leftTour.intensity !== rightTour.intensity) {
+               return leftTour.intensity - rightTour.intensity;
+            }
+
+            if (leftTour.basePriceMxn !== rightTour.basePriceMxn) {
+               return leftTour.basePriceMxn - rightTour.basePriceMxn;
+            }
+
+            return leftTour.name.localeCompare(rightTour.name, locale === "es" ? "es-MX" : "en-US");
+         })
+         .map(({ tour }) => tour);
+   }, [
+      toursWithSearchIndex,
+      selectedExperiences,
+      selectedIntensities,
+      maxDuration,
+      maxBudget,
+      sharedOnly,
+      normalizedSearch,
+      sortMode,
+      data.bounds,
+      locale,
+   ]);
 
    const selectedTour =
       visibleTours.find((tour) => tour.id === selectedTourId) ??
