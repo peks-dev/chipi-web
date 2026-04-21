@@ -22,10 +22,10 @@ export const FOOTER_SECTIONS: FooterSection[] = [
       ],
    },
    {
-      title: "legal",
-      links: [
-         { href: "/terminos-y-condiciones", label: "terms" },
-         { href: "/politica-de-cookies", label: "cookies" },
-      ],
+title: "legal",
+       links: [
+          { href: "/terminos-y-condiciones", label: "terms" },
+          { href: "/aviso-de-privacidad", label: "privacy" },
+       ],
    },
 ];
