@@ -91,63 +91,67 @@ export const getToursDiscoveryData = cache(
       try {
          const supabase = await createServerClient();
 
-         const toursResponse = await supabase
+      const [
+         toursResponse,
+         tourDestinationsResponse,
+         clustersResponse,
+         destinationsMapResponse,
+      ] = await Promise.all([
+         supabase
             .from("tours")
             .select(
                "id,nombre,puede_ser_compartido,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_mxn",
             )
             .eq("activo", true)
-            .order("nombre", { ascending: true });
-
-         const tourDestinationsResponse = await supabase
+            .order("nombre", { ascending: true }),
+         supabase
             .from("tour_destinations")
             .select(
                "tour_id,orden_visita,es_principal,destinations(id,nombre,tipo,cluster_geografico,rol_en_tour,image_url,exp_categorias)",
             )
-            .order("orden_visita", { ascending: true });
-
-         const clustersResponse = await supabase
+            .order("orden_visita", { ascending: true }),
+         supabase
             .from("clusters")
             .select(
                "id,nombre,direccion_desde_merida,ritmo_caracteristico,nivel_intensidad_promedio,tematicas_principales",
             )
-            .eq("activo", true);
-
-         const destinationsMapResponse = await supabase
+            .eq("activo", true),
+         supabase
             .from("destinations_map")
-            .select("id,lat,lng");
+            .select("id,lat,lng"),
+      ]);
 
-         if (toursResponse.error) {
-            console.error(
-               "[tours] Error fetching tours:",
-               toursResponse.error.message,
-            );
-            return emptyToursDiscoveryData();
-         }
+      if (toursResponse.error) {
+         console.error(
+            "[tours] Error fetching tours:",
+            toursResponse.error.message,
+         );
+         return emptyToursDiscoveryData();
+      }
 
-         if (tourDestinationsResponse.error) {
-            console.error(
-               "[tours] Error fetching tour destinations:",
-               tourDestinationsResponse.error.message,
-            );
-            return emptyToursDiscoveryData();
-         }
+      if (tourDestinationsResponse.error) {
+         console.error(
+            "[tours] Error fetching tour destinations:",
+            tourDestinationsResponse.error.message,
+         );
+         return emptyToursDiscoveryData();
+      }
 
-         if (clustersResponse.error) {
-            console.error(
-               "[tours] Error fetching clusters:",
-               clustersResponse.error.message,
-            );
-            return emptyToursDiscoveryData();
-         }
+      if (clustersResponse.error) {
+         console.error(
+            "[tours] Error fetching clusters:",
+            clustersResponse.error.message,
+         );
+         return emptyToursDiscoveryData();
+      }
 
-         if (destinationsMapResponse.error) {
-            console.error(
-               "[tours] Error fetching destination map coordinates:",
-               destinationsMapResponse.error.message,
-            );
-            return emptyToursDiscoveryData();
-         }
+      if (destinationsMapResponse.error) {
+         console.error(
+            "[tours] Error fetching destination map coordinates:",
+            destinationsMapResponse.error.message,
+         );
+         return emptyToursDiscoveryData();
+      }
 
          const clusterMap = new Map<string, TourClusterSummary>(
             ((clustersResponse.data ?? []) as ClusterRow[]).map((cluster) => [
