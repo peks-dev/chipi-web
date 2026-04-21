@@ -8,6 +8,8 @@ import AboutSection from "@/components/landing/about/Index";
 import ScrollProgress from "@/components/ScrollProgress";
 import type { Metadata } from "next";
 
+export const revalidate = 3600; // ISR: revalidate home page every hour
+
 export const metadata: Metadata = {
    title: "chipi-chipi",
    description: "Tours minimalistas en la península mexicana. Explora destinos únicos en la península de Yucatán.",

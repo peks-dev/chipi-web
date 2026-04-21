@@ -57,8 +57,11 @@ export default function CarruselDestinationsClient({
    const lastScrollY = useRef(0);
    const speed = 0.7;
 
-   const items = destinations.length > 0 ? destinations : fallbackDestinations;
-   const duplicatedDestinations = [...items, ...items];
+    const items = destinations.length > 0 ? destinations : fallbackDestinations;
+
+    // Server already shuffled with date-based seed (seededShuffle).
+    // Client just uses the array as received — no extra shuffle needed.
+    const duplicatedDestinations = [...items, ...items];
 
    useEffect(() => {
       if (!trackRef.current || !containerRef.current) return;
