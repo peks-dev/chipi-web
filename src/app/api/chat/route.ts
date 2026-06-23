@@ -12,23 +12,23 @@ import { z } from "zod";
 
 export const maxDuration = 60;
 
+const DEFAULT_TRAVEL_DESIGNER_FROM_EMAIL = "travel-designer@chipi-chipi.com";
+const DEFAULT_TRAVEL_DESIGNER_LEAD_EMAIL = "0peks0@proton.me";
+
 // Tool para enviar emails via Resend API
 const sendEmailTool = tool({
    description:
-      "Send an email using Resend. Use this when the user wants to send an email.",
+      "Send the Travel Designer handoff email to the configured business recipient via Resend.",
    inputSchema: z.object({
-      to: z.string().describe("Recipient email address"),
       subject: z.string().describe("Email subject line"),
       html: z.string().optional().describe("HTML email body"),
       text: z.string().optional().describe("Plain text email body"),
    }),
    execute: async ({
-      to,
       subject,
       html,
       text,
    }: {
-      to: string;
       subject: string;
       html?: string;
       text?: string;
@@ -40,7 +40,10 @@ const sendEmailTool = tool({
       }
 
       const senderEmail =
-         process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+         process.env.RESEND_FROM_EMAIL || DEFAULT_TRAVEL_DESIGNER_FROM_EMAIL;
+      const recipientEmail =
+         process.env.TRAVEL_DESIGNER_LEAD_EMAIL ||
+         DEFAULT_TRAVEL_DESIGNER_LEAD_EMAIL;
 
       const response = await fetch("https://api.resend.com/emails", {
          method: "POST",
@@ -50,7 +53,7 @@ const sendEmailTool = tool({
          },
          body: JSON.stringify({
             from: senderEmail,
-            to,
+            to: recipientEmail,
             subject,
             html,
             text,

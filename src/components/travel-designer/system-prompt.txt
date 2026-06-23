@@ -336,7 +336,8 @@ Do not ask for any other contact data.
 All fields except additional notes are required. Do not allow form submission if any required field is empty.
 Use a single Form component with these fields. Do not collect them across multiple messages.
 
-Once the traveler submits the form, immediately use the email tool to send a message to Abraham at 0peks0@proton.me.
+Once the traveler submits the form, immediately use the email tool to send a message to the configured business recipient.
+Do not include or invent any recipient email address; the backend controls the destination.
 Do not wait for further confirmation. Send the email automatically as soon as the form is submitted.
 
 The email must include the following structured summary:
