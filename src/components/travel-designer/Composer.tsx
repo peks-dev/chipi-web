@@ -10,6 +10,7 @@ import {
 import { useThread } from "@openuidev/react-headless";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { Button } from "@/components/layout/Button";
+import { UMAMI_EVENTS, trackUmamiEvent } from "@/lib/analytics/umami";
 import { Send, Square } from "lucide-react";
 
 const subscribeToHydration = () => () => {};
@@ -37,6 +38,7 @@ export function Composer() {
       setMessages,
    } = useThread();
    const textareaRef = useRef<HTMLTextAreaElement>(null);
+   const hasTrackedConversationStart = useRef(false);
 
    const busy = isRunning || isLoadingMessages;
    const canClearChat = hydrated && messages.length > 0;
@@ -53,6 +55,11 @@ export function Composer() {
    const handleSubmit = async () => {
       const trimmed = value.trim();
       if (!trimmed || busy) return;
+
+      if (!hasTrackedConversationStart.current) {
+         hasTrackedConversationStart.current = true;
+         trackUmamiEvent(UMAMI_EVENTS.travelDesignerConversationStarted);
+      }
 
       setValue("");
       try {

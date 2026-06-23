@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useThread } from "@openuidev/react-headless";
 import { ChatMessage } from "./ChatMessage";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { UMAMI_EVENTS, trackUmamiEvent } from "@/lib/analytics/umami";
 
 const VISIBLE_ROLES = new Set(["user", "assistant", "tool"]);
 
@@ -93,6 +94,9 @@ export function MessageList() {
                // Cuando el usuario hace clic en un botón o submit del formulario,
                // enviamos el texto al agente como nuevo mensaje del usuario
                onSubmitAction={(text) => {
+                  trackUmamiEvent(
+                     UMAMI_EVENTS.travelDesignerHandoffSubmitted,
+                  );
                   processMessage({ role: "user", content: text });
                }}
             />
