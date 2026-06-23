@@ -93,12 +93,7 @@ function TourImageGallery({
    const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
    const [displayedImageIndex, setDisplayedImageIndex] = useState(0);
    
-   const activeImage = images[activeImageIndex] ?? images[0] ?? null;
    const displayedImage = images[displayedImageIndex] ?? images[0] ?? null;
-   const isActiveImageLoaded = activeImage
-      ? Boolean(loadedImages[activeImage.src])
-      : false;
-
    // Preload only current, previous, and next images — not all at once
    useEffect(() => {
       const pendingImages: HTMLImageElement[] = [];
