@@ -117,7 +117,8 @@ function MarkersLayer({
    // Efecto A: reconstruir cluster SOLO cuando cambian los destinos
    useEffect(() => {
       // Limpiar cluster y markers anteriores
-      markersRef.current.clear();
+      const markers = markersRef.current;
+      markers.clear();
       if (clusterRef.current) {
          clusterRef.current.remove();
          clusterRef.current = null;
@@ -146,7 +147,7 @@ function MarkersLayer({
          );
 
          clusterGroup.addLayer(marker);
-         markersRef.current.set(dest.id, marker);
+         markers.set(dest.id, marker);
       });
 
       clusterGroup.addTo(map);
@@ -154,11 +155,11 @@ function MarkersLayer({
       prevSelectedIdRef.current = selectedId;
 
       return () => {
-         if (clusterRef.current) {
-            clusterRef.current.remove();
+         clusterGroup.remove();
+         if (clusterRef.current === clusterGroup) {
             clusterRef.current = null;
          }
-         markersRef.current.clear();
+         markers.clear();
       };
    }, [destinations, onSelect, map, selectedId]);
 
