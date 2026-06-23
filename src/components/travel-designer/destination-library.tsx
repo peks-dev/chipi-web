@@ -21,7 +21,23 @@ import {
 // Usa useTriggerAction (hook de react-lang) para disparar ContinueConversation
 // cuando el usuario hace clic en "Elegir este".
 
-const DestinationCardComponent = ({ props }: { props: any }) => {
+type DestinationCardProps = {
+   nombre: string;
+   tipo: string;
+   region: string;
+   narrativa: string;
+   diferencial: string;
+   ritmo: string;
+   duracion: string;
+   imagen?: string;
+   accion?: string;
+};
+
+const DestinationCardComponent = ({
+   props,
+}: {
+   props: DestinationCardProps;
+}) => {
    const triggerAction = useTriggerAction();
 
    return (
@@ -96,12 +112,18 @@ const DestinationCard = defineComponent({
 // Grid contenedor. El agente siempre usa este componente como raíz cuando
 // presenta múltiples opciones de destino. renderNode renderiza cada tarjeta.
 
+type DestinationPickerProps = {
+   titulo: string;
+   descripcion?: string;
+   destinos?: unknown[];
+};
+
 const DestinationPickerComponent = ({
    props,
    renderNode,
 }: {
-   props: any;
-   renderNode: any;
+   props: DestinationPickerProps;
+   renderNode: (value: unknown) => ReactNode;
 }) => {
    return (
       <section className="flex flex-col gap-6">
@@ -112,7 +134,7 @@ const DestinationPickerComponent = ({
          </header>
          {/* Grid de tarjetas — 1 col mobile, 2 col sm+ */}
          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {(props.destinos ?? []).map((card: any, i: number) => (
+            {(props.destinos ?? []).map((card, i) => (
                <ul key={i} className="h-full">
                   {renderNode(card)}
                </ul>
