@@ -9,6 +9,7 @@ import {
    travelPromptOptions,
 } from "@/components/travel-designer/destination-library-spec";
 import { z } from "zod";
+import { Resend } from "resend";
 
 export const maxDuration = 60;
 
@@ -20,18 +21,49 @@ const sendEmailTool = tool({
    description:
       "Send the Travel Designer handoff email to the configured business recipient via Resend.",
    inputSchema: z.object({
-      subject: z.string().describe("Email subject line"),
-      html: z.string().optional().describe("HTML email body"),
-      text: z.string().optional().describe("Plain text email body"),
+      subject: z.string().describe("Business email subject line"),
+      html: z.string().optional().describe("Business email HTML body"),
+      text: z.string().optional().describe("Business email plain text body"),
+      travelerEmail: z
+         .string()
+         .email()
+         .describe("Traveler email address collected in the handoff form"),
+      travelerName: z
+         .string()
+         .describe("Traveler full name collected in the handoff form"),
+      travelerConfirmationSubject: z
+         .string()
+         .describe("Confirmation email subject line for the traveler"),
+      travelerConfirmationText: z
+         .string()
+         .describe(
+            "Plain text confirmation email for the traveler with the requested itinerary summary",
+         ),
+      travelerConfirmationHtml: z
+         .string()
+         .optional()
+         .describe(
+            "Optional HTML confirmation email for the traveler with the requested itinerary summary",
+         ),
    }),
    execute: async ({
       subject,
       html,
       text,
+      travelerEmail,
+      travelerName,
+      travelerConfirmationSubject,
+      travelerConfirmationText,
+      travelerConfirmationHtml,
    }: {
       subject: string;
       html?: string;
       text?: string;
+      travelerEmail: string;
+      travelerName: string;
+      travelerConfirmationSubject: string;
+      travelerConfirmationText: string;
+      travelerConfirmationHtml?: string;
    }) => {
       const resendApiKey = process.env.RESEND_API_KEY;
 
@@ -45,31 +77,77 @@ const sendEmailTool = tool({
          process.env.TRAVEL_DESIGNER_LEAD_EMAIL ||
          DEFAULT_TRAVEL_DESIGNER_LEAD_EMAIL;
 
-      const response = await fetch("https://api.resend.com/emails", {
-         method: "POST",
-         headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            "Content-Type": "application/json",
-         },
-         body: JSON.stringify({
+      const resend = new Resend(resendApiKey);
+      const emailBody = text || html;
+
+      if (!emailBody) {
+         throw new Error("Email body is required");
+      }
+
+      const { data: businessEmail, error: businessEmailError } =
+         await resend.emails.send({
             from: senderEmail,
             to: recipientEmail,
             subject,
-            html,
-            text,
-         }),
-      });
+            ...(html ? { html } : { text: emailBody }),
+         });
 
-      if (!response.ok) {
-         const error = await response
-            .json()
-            .catch(() => ({ message: "Unknown error" }));
+      if (businessEmailError) {
+         console.error("[travel-designer] Business email failed", {
+            name: businessEmailError.name,
+            message: businessEmailError.message,
+            statusCode: businessEmailError.statusCode,
+         });
          throw new Error(
-            error.message || `Resend API error: ${response.status}`,
+            `Business email failed: ${businessEmailError.message}`,
          );
       }
 
-      return await response.json();
+      console.info("[travel-designer] Business email sent", {
+         id: businessEmail?.id,
+         from: senderEmail,
+         to: recipientEmail,
+      });
+
+      const confirmationBody = travelerConfirmationHtml || travelerConfirmationText;
+
+      if (!confirmationBody) {
+         throw new Error("Traveler confirmation email body is required");
+      }
+
+      const { data: travelerEmailResult, error: travelerEmailError } =
+         await resend.emails.send({
+            from: senderEmail,
+            to: travelerEmail,
+            subject: travelerConfirmationSubject,
+            ...(travelerConfirmationHtml
+               ? { html: travelerConfirmationHtml }
+               : { text: travelerConfirmationText }),
+         });
+
+      if (travelerEmailError) {
+         console.error("[travel-designer] Traveler confirmation email failed", {
+            name: travelerEmailError.name,
+            message: travelerEmailError.message,
+            statusCode: travelerEmailError.statusCode,
+            travelerEmail,
+         });
+         throw new Error(
+            `Traveler confirmation email failed: ${travelerEmailError.message}`,
+         );
+      }
+
+      console.info("[travel-designer] Traveler confirmation email sent", {
+         id: travelerEmailResult?.id,
+         from: senderEmail,
+         to: travelerEmail,
+         travelerName,
+      });
+
+      return {
+         businessEmailId: businessEmail?.id,
+         travelerEmailId: travelerEmailResult?.id,
+      };
    },
 });
 
@@ -168,14 +246,21 @@ export async function POST(req: NextRequest) {
 
       const stream = new ReadableStream({
          async start(controller) {
+            let failed = false;
+
             try {
                for await (const chunk of result.fullStream) {
                   const encoded = chunkToOpenAISSE(chunk, id);
                   if (encoded) controller.enqueue(encoded);
                }
-            } catch {
+            } catch (error) {
+               failed = true;
+               console.error("[travel-designer] Chat stream failed", error);
+               controller.error(error);
             } finally {
-               controller.close();
+               if (!failed) {
+                  controller.close();
+               }
             }
          },
       });
