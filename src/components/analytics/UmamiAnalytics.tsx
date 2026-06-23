@@ -1,8 +1,15 @@
 "use client";
 
+import { useMemo, useSyncExternalStore } from "react";
 import Script from "next/script";
 import { UmamiRouteTracker } from "@/components/analytics/UmamiRouteTracker";
 import { notifyUmamiReady } from "@/lib/analytics/umami";
+import {
+   getPrivacyConsentServerSnapshot,
+   getPrivacyConsentSnapshot,
+   parsePrivacyConsentSnapshot,
+   subscribePrivacyConsent,
+} from "@/lib/privacy/consent";
 
 const DEFAULT_UMAMI_SCRIPT_URL = "https://cloud.umami.is/script.js";
 
@@ -22,8 +29,17 @@ function isUmamiEnabled() {
 
 export function UmamiAnalytics() {
    const websiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+   const consentSnapshot = useSyncExternalStore(
+      subscribePrivacyConsent,
+      getPrivacyConsentSnapshot,
+      getPrivacyConsentServerSnapshot,
+   );
+   const consent = useMemo(
+      () => parsePrivacyConsentSnapshot(consentSnapshot),
+      [consentSnapshot],
+   );
 
-   if (!websiteId || !isUmamiEnabled()) {
+   if (!websiteId || !isUmamiEnabled() || consent?.analytics !== true) {
       return null;
    }
 
