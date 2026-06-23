@@ -11,6 +11,7 @@ import { WelcomeSection } from "./WelcomeSection";
 import { MessageList } from "./MessageList";
 import { Composer } from "./Composer";
 import { TravelDesignerBetaWarning } from "./TravelDesignerBetaWarning";
+import { TravelDesignerExitWarning } from "./TravelDesignerExitWarning";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 export default function TravelDesigner() {
@@ -75,6 +76,9 @@ export default function TravelDesigner() {
             messageFormat={openAIMessageFormat}
             data-style="openui-wrapper"
          >
+            <TravelDesignerExitWarning
+               dictionary={dictionary.travelDesigner.exitWarning}
+            />
             <div ref={layoutRef} className="flex h-full flex-col">
                {/* Área de mensajes con scroll */}
                <div className="flex-1 overflow-y-auto">

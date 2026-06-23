@@ -267,6 +267,15 @@ navbar: {
                "Chipi Designer is an experimental chatbot powered by AI. It may occasionally produce inaccurate, incomplete, or unexpected responses. Please verify all recommendations before making decisions.",
             understand: "I understand",
          },
+         exitWarning: {
+            title: "Leave this conversation?",
+            subtitle: "Your current chat will be lost",
+            message:
+               "If you leave Travel Designer now, the conversation and recommendations generated in this session will not be saved.",
+            stay: "Stay here",
+            leave: "Leave anyway",
+            close: "Close warning",
+         },
          welcome: {
             agentName: "Chipi Designer",
             title: "Yucatán Peninsula Relaxed Tour Designer",
@@ -747,6 +756,15 @@ navbar: {
             message:
                "Chipi Designer es un chatbot experimental impulsado por IA. Ocasionalmente puede generar respuestas inexactas, incompletas o inesperadas. Por favor, verifica todas las recomendaciones antes de tomar decisiones.",
             understand: "Entendido",
+         },
+         exitWarning: {
+            title: "¿Salir de esta conversación?",
+            subtitle: "Tu chat actual se perderá",
+            message:
+               "Si sales de Travel Designer ahora, la conversación y las recomendaciones generadas en esta sesión no se guardarán.",
+            stay: "Quedarme aquí",
+            leave: "Salir de todos modos",
+            close: "Cerrar advertencia",
          },
          welcome: {
             agentName: "Chipi Designer",
