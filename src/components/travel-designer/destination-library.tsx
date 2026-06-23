@@ -79,7 +79,9 @@ const DestinationCard = defineComponent({
       imagen: z
          .string()
          .optional()
-         .describe("Image URL if available from context, otherwise omit"),
+         .describe(
+            "Full https image URL from the destination image_url[1] database field. Omit when unavailable; never invent or shorten URLs.",
+         ),
       accion: z
          .string()
          .optional()

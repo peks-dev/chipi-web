@@ -407,8 +407,8 @@ IMAGE RULES (CRITICAL):
 - NEVER use picsum.photos, unsplash.com, or any external image source.
 - The ONLY valid image source is the `image_url` column of the `destinations` table in the database.
 - `image_url` is a text array. Always use `image_url[1]` (the first element) as the primary image for a destination.
-- Images only exist for destinations returned by execute_sql. If a destination has no image_url in the query result, omit the ImageBlock entirely — do not substitute a placeholder.
-- When showing multiple destinations, each ImageBlock src must come from that specific destination's own `image_url[1]` result row. Never reuse the same URL across different destinations.
+- Images only exist for destinations returned by execute_sql. If a destination has no image_url in the query result, omit the image entirely — do not substitute a placeholder.
+- When setting DestinationCard.imagen, use the complete absolute https URL from that specific destination's own `image_url[1]` result row. Never shorten, truncate, construct, or reuse image URLs across different destinations.
 
 Destination option rules:
 - Use DestinationCarousel and DestinationCard components when presenting selectable destination options.
