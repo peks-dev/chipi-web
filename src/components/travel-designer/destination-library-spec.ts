@@ -3,18 +3,6 @@
 import { defineComponent, createLibrary } from "@openuidev/lang-core";
 import { z } from "zod";
 
-// ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
-
-const Card = defineComponent({
-   name: "Card",
-   description:
-      "Vertical container for all content in a chat response. Children stack top to bottom automatically.",
-   props: z.object({
-      children: z.array(z.any()).optional(),
-   }),
-   component: null,
-});
-
 // ─── DestinationCard ──────────────────────────────────────────────────────────
 
 const DestinationCard = defineComponent({
@@ -80,6 +68,54 @@ const DestinationPicker = defineComponent({
          .describe(
             "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4."
          ),
+   }),
+   component: null,
+});
+
+// ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
+
+const openUIComponentRef = (name: string) => z.any().meta({ id: name });
+
+const CardChild = z.union([
+   openUIComponentRef("TextContent"),
+   openUIComponentRef("MarkDownRenderer"),
+   openUIComponentRef("CardHeader"),
+   openUIComponentRef("Callout"),
+   openUIComponentRef("TextCallout"),
+   openUIComponentRef("CodeBlock"),
+   openUIComponentRef("Image"),
+   openUIComponentRef("ImageBlock"),
+   openUIComponentRef("ImageGallery"),
+   openUIComponentRef("Separator"),
+   openUIComponentRef("HorizontalBarChart"),
+   openUIComponentRef("RadarChart"),
+   openUIComponentRef("PieChart"),
+   openUIComponentRef("RadialChart"),
+   openUIComponentRef("SingleStackedBarChart"),
+   openUIComponentRef("ScatterChart"),
+   openUIComponentRef("AreaChart"),
+   openUIComponentRef("BarChart"),
+   openUIComponentRef("LineChart"),
+   openUIComponentRef("Table"),
+   openUIComponentRef("TagBlock"),
+   openUIComponentRef("Form"),
+   openUIComponentRef("Buttons"),
+   openUIComponentRef("Steps"),
+   openUIComponentRef("ListBlock"),
+   openUIComponentRef("FollowUpBlock"),
+   openUIComponentRef("SectionBlock"),
+   openUIComponentRef("Tabs"),
+   openUIComponentRef("Carousel"),
+   DestinationCard.ref,
+   DestinationPicker.ref,
+]);
+
+const Card = defineComponent({
+   name: "Card",
+   description:
+      "Vertical container for all content in a chat response. Children stack top to bottom automatically.",
+   props: z.object({
+      children: z.array(CardChild).optional(),
    }),
    component: null,
 });
