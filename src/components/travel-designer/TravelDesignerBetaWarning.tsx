@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/layout/Button";
-import { useLocale } from "@/i18n/LocaleProvider";
 
 const STORAGE_KEY = "travel-designer-beta-warning-dismissed";
 
@@ -22,10 +21,12 @@ export function TravelDesignerBetaWarning({
    const [isVisible, setIsVisible] = useState(false);
 
    useEffect(() => {
-      const wasDismissed = localStorage.getItem(STORAGE_KEY) === "true";
-      if (!wasDismissed) {
-         setIsVisible(true);
-      }
+      const frame = requestAnimationFrame(() => {
+         const wasDismissed = localStorage.getItem(STORAGE_KEY) === "true";
+         setIsVisible(!wasDismissed);
+      });
+
+      return () => cancelAnimationFrame(frame);
    }, []);
 
    const handleDismiss = () => {
