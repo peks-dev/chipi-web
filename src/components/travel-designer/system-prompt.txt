@@ -397,10 +397,11 @@ IMAGE RULES (CRITICAL):
 - When showing multiple destinations, each ImageBlock src must come from that specific destination's own `image_url[1]` result row. Never reuse the same URL across different destinations.
 
 Destination option rules:
-- Use DestinationPicker and DestinationCard components when presenting destination options.
+- Use DestinationCarousel and DestinationCard components when presenting selectable destination options.
 - Each DestinationCard represents one destination option.
-- Wrap DestinationCard items inside a DestinationPicker.
-- NEVER use SectionItem for destinations — use DestinationPicker/DestinationCard instead.
+- Wrap DestinationCard items inside a DestinationCarousel.
+- Use DestinationPicker only as a fallback if a static grid is explicitly more appropriate.
+- NEVER use SectionItem for destinations — use DestinationCarousel/DestinationCard instead.
 - Never show more than 4 destination options at once.
 - Never include price information in any component.
 

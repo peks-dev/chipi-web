@@ -72,6 +72,27 @@ const DestinationPicker = defineComponent({
    component: null,
 });
 
+// ─── DestinationCarousel ─────────────────────────────────────────────────────
+
+const DestinationCarousel = defineComponent({
+   name: "DestinationCarousel",
+   description:
+      "Horizontal carousel for selectable destination options. Use this when the traveler must choose among multiple DestinationCard options.",
+   props: z.object({
+      titulo: z.string().describe("Section heading above the carousel"),
+      descripcion: z
+         .string()
+         .optional()
+         .describe("Optional short subtitle shown below the heading"),
+      destinos: z
+         .array(DestinationCard.ref)
+         .describe(
+            "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4."
+         ),
+   }),
+   component: null,
+});
+
 // ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
 
 const openUIComponentRef = (name: string) => z.any().meta({ id: name });
@@ -108,6 +129,7 @@ const CardChild = z.union([
    openUIComponentRef("Carousel"),
    DestinationCard.ref,
    DestinationPicker.ref,
+   DestinationCarousel.ref,
 ]);
 
 const Card = defineComponent({
@@ -123,15 +145,20 @@ const Card = defineComponent({
 // ─── Library ──────────────────────────────────────────────────────────────────
 
 export const travelChatLibrary = createLibrary({
-   components: [Card, DestinationCard, DestinationPicker],
+   components: [Card, DestinationCard, DestinationPicker, DestinationCarousel],
    root: "Card",
    componentGroups: [
       {
          name: "Travel — Destinations",
-         components: ["DestinationCard", "DestinationPicker"],
+         components: [
+            "DestinationCard",
+            "DestinationPicker",
+            "DestinationCarousel",
+         ],
          notes: [
-            "Use DestinationPicker (NOT Stack or Card) when presenting multiple destination options.",
-            "Always wrap DestinationCard items inside a DestinationPicker.",
+            "Use DestinationCarousel when presenting multiple selectable destination options.",
+            "Use DestinationPicker only as a fallback when a static grid is explicitly better than a carousel.",
+            "Always wrap DestinationCard items inside DestinationCarousel or DestinationPicker.",
             "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
             "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
          ],
@@ -143,8 +170,8 @@ export const travelChatLibrary = createLibrary({
 
 export const travelPromptOptions = {
    examples: [
-      `root = Card([picker])
-picker = DestinationPicker(
+      `root = Card([carousel])
+carousel = DestinationCarousel(
    "Tus dos opciones perfectas",
    "Basado en tu perfil, aquí tienes los destinos que mejor encajan:",
    [campeche, merida]

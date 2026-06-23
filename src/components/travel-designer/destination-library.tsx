@@ -5,8 +5,9 @@ import {
    useTriggerAction,
 } from "@openuidev/react-lang";
 import { z } from "zod";
+import type { ReactNode } from "react";
 import { openuiChatLibrary } from "@openuidev/react-ui";
-import { DestinationCardUI } from "./openUiCustom";
+import { DestinationCardUI, DestinationCarouselUI } from "./openUiCustom";
 
 // Reusamos los schemas del spec file para evitar duplicación
 // Solo definimos los renderers JSX aquí
@@ -134,6 +135,52 @@ const DestinationPicker = defineComponent({
    component: DestinationPickerComponent,
 });
 
+// ─── DestinationCarousel ─────────────────────────────────────────────────────
+// Carrusel custom para opciones seleccionables. Recibe DestinationCard refs y
+// delega navegación/scroll al renderer React.
+
+type DestinationCarouselProps = {
+   titulo: string;
+   descripcion?: string;
+   destinos?: unknown[];
+};
+
+const DestinationCarouselComponent = ({
+   props,
+   renderNode,
+}: {
+   props: DestinationCarouselProps;
+   renderNode: (value: unknown) => ReactNode;
+}) => {
+   return (
+      <DestinationCarouselUI
+         titulo={props.titulo}
+         descripcion={props.descripcion}
+         destinos={props.destinos ?? []}
+         renderNode={renderNode}
+      />
+   );
+};
+
+const DestinationCarousel = defineComponent({
+   name: "DestinationCarousel",
+   description:
+      "Horizontal carousel for selectable destination options. Use this when the traveler must choose among multiple DestinationCard options.",
+   props: z.object({
+      titulo: z.string().describe("Section heading above the carousel"),
+      descripcion: z
+         .string()
+         .optional()
+         .describe("Optional short subtitle shown below the heading"),
+      destinos: z
+         .array(DestinationCard.ref)
+         .describe(
+            "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4.",
+         ),
+   }),
+   component: DestinationCarouselComponent,
+});
+
 // ─── Library combinada ────────────────────────────────────────────────────────
 // Fusiona la librería estándar del chat con los componentes del travel designer.
 // ChatMessage.tsx debe usar esta library en el <Renderer />.
@@ -143,15 +190,21 @@ export const travelChatLibrary = createLibrary({
       ...Object.values(openuiChatLibrary.components),
       DestinationCard,
       DestinationPicker,
+      DestinationCarousel,
    ],
    root: openuiChatLibrary.root,
    componentGroups: [
       {
          name: "Travel — Destinations",
-         components: ["DestinationCard", "DestinationPicker"],
+         components: [
+            "DestinationCard",
+            "DestinationPicker",
+            "DestinationCarousel",
+         ],
          notes: [
-            "Use DestinationPicker (NOT Stack or Card) when presenting multiple destination options.",
-            "Always wrap DestinationCard items inside a DestinationPicker.",
+            "Use DestinationCarousel when presenting multiple selectable destination options.",
+            "Use DestinationPicker only as a fallback when a static grid is explicitly better than a carousel.",
+            "Always wrap DestinationCard items inside DestinationCarousel or DestinationPicker.",
             "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
             "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
          ],
@@ -163,8 +216,8 @@ export const travelChatLibrary = createLibrary({
 
 export const travelPromptOptions = {
    examples: [
-      `root = Card([picker])
-picker = DestinationPicker(
+      `root = Card([carousel])
+carousel = DestinationCarousel(
    "Tus dos opciones perfectas",
    "Basado en tu perfil, aquí tienes los destinos que mejor encajan:",
    [campeche, merida]
