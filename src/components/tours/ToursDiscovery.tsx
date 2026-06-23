@@ -75,13 +75,16 @@ export function ToursDiscovery({
    const [selectedTourId, setSelectedTourId] = useState<string | null>(
       initialSelectedTourId,
    );
+   const [previousInitialSelectedTourId, setPreviousInitialSelectedTourId] =
+      useState(initialSelectedTourId);
    const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
    const deferredSearchQuery = useDeferredValue(searchQuery);
 
-   useEffect(() => {
+   if (initialSelectedTourId !== previousInitialSelectedTourId) {
+      setPreviousInitialSelectedTourId(initialSelectedTourId);
       setSelectedTourId(initialSelectedTourId);
-   }, [initialSelectedTourId]);
+   }
 
    useEffect(() => {
       const root = document.getElementById("app-scroll-container");
