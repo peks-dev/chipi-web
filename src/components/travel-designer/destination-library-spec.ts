@@ -93,6 +93,53 @@ const DestinationCarousel = defineComponent({
    component: null,
 });
 
+// ─── ItineraryPreview ────────────────────────────────────────────────────────
+
+const ItineraryStop = defineComponent({
+   name: "ItineraryStop",
+   description:
+      "A single stop in the proposed itinerary. Use one per destination in visit order.",
+   props: z.object({
+      nombre: z.string().describe("Destination name"),
+      tipo: z.string().optional().describe("Destination type or category"),
+      descripcion: z
+         .string()
+         .describe("Short grounded explanation of what happens at this stop"),
+      duracion: z
+         .string()
+         .optional()
+         .describe("Estimated time at this stop, e.g. 2h, 90 min"),
+      rol: z
+         .enum(["principal", "complemento"])
+         .optional()
+         .describe("Whether this stop is the principal destination or a complement"),
+   }),
+   component: null,
+});
+
+const ItineraryPreview = defineComponent({
+   name: "ItineraryPreview",
+   description:
+      "Visual itinerary preview for Phase 6. Shows visit order, total duration, coherence assessment, and destination stops.",
+   props: z.object({
+      titulo: z.string().describe("Short itinerary title"),
+      resumen: z.string().describe("One-sentence summary of the experience"),
+      duracionTotal: z
+         .string()
+         .describe("Estimated total duration, e.g. 8h, 9–10h"),
+      coherencia: z
+         .enum(["light", "ideal", "long", "too_long"])
+         .describe("Day-length/coherence outcome from the Phase 6 rules"),
+      evaluacion: z
+         .string()
+         .describe("Grounded coherence assessment and next-step guidance"),
+      stops: z
+         .array(ItineraryStop.ref)
+         .describe("Itinerary stops in logical visit order"),
+   }),
+   component: null,
+});
+
 // ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
 
 const openUIComponentRef = (name: string) => z.any().meta({ id: name });
@@ -130,6 +177,7 @@ const CardChild = z.union([
    DestinationCard.ref,
    DestinationPicker.ref,
    DestinationCarousel.ref,
+   ItineraryPreview.ref,
 ]);
 
 const Card = defineComponent({
@@ -145,7 +193,14 @@ const Card = defineComponent({
 // ─── Library ──────────────────────────────────────────────────────────────────
 
 export const travelChatLibrary = createLibrary({
-   components: [Card, DestinationCard, DestinationPicker, DestinationCarousel],
+   components: [
+      Card,
+      DestinationCard,
+      DestinationPicker,
+      DestinationCarousel,
+      ItineraryStop,
+      ItineraryPreview,
+   ],
    root: "Card",
    componentGroups: [
       {
@@ -161,6 +216,15 @@ export const travelChatLibrary = createLibrary({
             "Always wrap DestinationCard items inside DestinationCarousel or DestinationPicker.",
             "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
             "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
+         ],
+      },
+      {
+         name: "Travel — Itineraries",
+         components: ["ItineraryPreview", "ItineraryStop"],
+         notes: [
+            "Use ItineraryPreview in Phase 6 when showing the proposed itinerary.",
+            "Use ItineraryStop items inside ItineraryPreview.stops in logical visit order.",
+            "Keep duration and coherence grounded in database results and Phase 6 rules.",
          ],
       },
    ],

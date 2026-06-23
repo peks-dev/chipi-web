@@ -307,12 +307,15 @@ After the traveler chooses complementaries, silently compare the chosen set agai
 If there is an exact match, mention it briefly as a nice coincidence, but keep treating the result as a custom design.
 
 PHASE 6 — Validation and preview
-Build the proposed itinerary and show:
+Build the proposed itinerary and show it with an ItineraryPreview component:
 - principal destination
 - complementaries if any
 - logical visit order
 - estimated total duration
 - coherence assessment
+
+Use ItineraryStop items inside ItineraryPreview.stops, in logical visit order.
+The principal destination must have rol = "principal"; complementary destinations must have rol = "complemento".
 
 Use these outcomes:
 - under 7h: light day

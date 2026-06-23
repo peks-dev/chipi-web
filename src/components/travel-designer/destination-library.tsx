@@ -7,7 +7,11 @@ import {
 import { z } from "zod";
 import type { ReactNode } from "react";
 import { openuiChatLibrary } from "@openuidev/react-ui";
-import { DestinationCardUI, DestinationCarouselUI } from "./openUiCustom";
+import {
+   DestinationCardUI,
+   DestinationCarouselUI,
+   ItineraryPreviewUI,
+} from "./openUiCustom";
 
 // Reusamos los schemas del spec file para evitar duplicación
 // Solo definimos los renderers JSX aquí
@@ -181,6 +185,94 @@ const DestinationCarousel = defineComponent({
    component: DestinationCarouselComponent,
 });
 
+// ─── ItineraryPreview ────────────────────────────────────────────────────────
+
+type ItineraryStopProps = {
+   nombre: string;
+   tipo?: string;
+   descripcion: string;
+   duracion?: string;
+   rol?: "principal" | "complemento";
+};
+
+type ItineraryStopSubComponent = {
+   type: "element";
+   typeName: string;
+   props: ItineraryStopProps;
+   partial: boolean;
+};
+
+const ItineraryStop = defineComponent({
+   name: "ItineraryStop",
+   description:
+      "A single stop in the proposed itinerary. Use one per destination in visit order.",
+   props: z.object({
+      nombre: z.string().describe("Destination name"),
+      tipo: z.string().optional().describe("Destination type or category"),
+      descripcion: z
+         .string()
+         .describe("Short grounded explanation of what happens at this stop"),
+      duracion: z
+         .string()
+         .optional()
+         .describe("Estimated time at this stop, e.g. 2h, 90 min"),
+      rol: z
+         .enum(["principal", "complemento"])
+         .optional()
+         .describe("Whether this stop is the principal destination or a complement"),
+   }),
+   component: () => null,
+});
+
+type ItineraryPreviewProps = {
+   titulo: string;
+   resumen: string;
+   duracionTotal: string;
+   coherencia: "light" | "ideal" | "long" | "too_long";
+   evaluacion: string;
+   stops: ItineraryStopSubComponent[];
+};
+
+const ItineraryPreviewComponent = ({
+   props,
+}: {
+   props: ItineraryPreviewProps;
+}) => {
+   return (
+      <ItineraryPreviewUI
+         titulo={props.titulo}
+         resumen={props.resumen}
+         duracionTotal={props.duracionTotal}
+         coherencia={props.coherencia}
+         evaluacion={props.evaluacion}
+         stops={props.stops.map((stop) => stop.props)}
+      />
+   );
+};
+
+const ItineraryPreview = defineComponent({
+   name: "ItineraryPreview",
+   description:
+      "Visual itinerary preview for Phase 6. Shows visit order, total duration, coherence assessment, and destination stops.",
+   props: z.object({
+      titulo: z.string().describe("Short itinerary title"),
+      resumen: z.string().describe("One-sentence summary of the experience"),
+      duracionTotal: z
+         .string()
+         .describe("Estimated total duration, e.g. 8h, 9–10h"),
+      coherencia: z
+         .enum(["light", "ideal", "long", "too_long"])
+         .describe("Day-length/coherence outcome from the Phase 6 rules"),
+      evaluacion: z
+         .string()
+         .describe("Grounded coherence assessment and next-step guidance"),
+      stops: z
+         .array(ItineraryStop.ref)
+         .describe("Itinerary stops in logical visit order"),
+   }),
+   component: ItineraryPreviewComponent,
+});
+
 // ─── Library combinada ────────────────────────────────────────────────────────
 // Fusiona la librería estándar del chat con los componentes del travel designer.
 // ChatMessage.tsx debe usar esta library en el <Renderer />.
@@ -191,6 +283,8 @@ export const travelChatLibrary = createLibrary({
       DestinationCard,
       DestinationPicker,
       DestinationCarousel,
+      ItineraryStop,
+      ItineraryPreview,
    ],
    root: openuiChatLibrary.root,
    componentGroups: [
@@ -207,6 +301,15 @@ export const travelChatLibrary = createLibrary({
             "Always wrap DestinationCard items inside DestinationCarousel or DestinationPicker.",
             "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
             "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
+         ],
+      },
+      {
+         name: "Travel — Itineraries",
+         components: ["ItineraryPreview", "ItineraryStop"],
+         notes: [
+            "Use ItineraryPreview in Phase 6 when showing the proposed itinerary.",
+            "Use ItineraryStop items inside ItineraryPreview.stops in logical visit order.",
+            "Keep duration and coherence grounded in database results and Phase 6 rules.",
          ],
       },
    ],
