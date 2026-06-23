@@ -2,6 +2,25 @@
 
 import Image from "next/image";
 
+const ALLOWED_IMAGE_HOSTS = new Set(["ysblymllrnrritjkfrvd.supabase.co"]);
+const SAFE_IMAGE_PATH_PATTERN = /\.(avif|gif|jpe?g|png|webp)$/i;
+
+function getSafeImageUrl(src?: string) {
+   if (!src) return null;
+
+   try {
+      const url = new URL(src);
+
+      if (url.protocol !== "https:") return null;
+      if (!ALLOWED_IMAGE_HOSTS.has(url.hostname)) return null;
+      if (!SAFE_IMAGE_PATH_PATTERN.test(url.pathname)) return null;
+
+      return url.toString();
+   } catch {
+      return null;
+   }
+}
+
 export interface DestinationCardProps {
    nombre: string;
    tipo: string;
@@ -31,6 +50,7 @@ export function DestinationCardUI({
    const handleSelect = () => {
       onSelect?.(accion ?? `Quiero ir a ${nombre}`);
    };
+   const safeImageUrl = getSafeImageUrl(imagen);
 
    return (
       <button
@@ -40,9 +60,9 @@ export function DestinationCardUI({
       >
          {/* Imagen */}
          <div className="relative aspect-[16/10] overflow-hidden bg-surface">
-            {imagen ? (
+            {safeImageUrl ? (
                <Image
-                  src={imagen}
+                  src={safeImageUrl}
                   alt={nombre}
                   fill
                   sizes="(max-width: 640px) 100vw, 50vw"

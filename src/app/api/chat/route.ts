@@ -9,29 +9,67 @@ import {
    travelPromptOptions,
 } from "@/components/travel-designer/destination-library-spec";
 import { z } from "zod";
+import { Resend } from "resend";
+import {
+   flushLaminar,
+   getTravelDesignerTelemetry,
+   observeTravelDesignerChat,
+} from "@/lib/observability/laminar";
 
+export const runtime = "nodejs";
 export const maxDuration = 60;
+
+const DEFAULT_TRAVEL_DESIGNER_FROM_EMAIL = "travel-designer@chipi-chipi.com";
+const DEFAULT_TRAVEL_DESIGNER_LEAD_EMAIL = "0peks0@proton.me";
 
 // Tool para enviar emails via Resend API
 const sendEmailTool = tool({
    description:
-      "Send an email using Resend. Use this when the user wants to send an email.",
+      "Send the Travel Designer handoff email to the configured business recipient via Resend.",
    inputSchema: z.object({
-      to: z.string().describe("Recipient email address"),
-      subject: z.string().describe("Email subject line"),
-      html: z.string().optional().describe("HTML email body"),
-      text: z.string().optional().describe("Plain text email body"),
+      subject: z.string().describe("Business email subject line"),
+      html: z.string().optional().describe("Business email HTML body"),
+      text: z.string().optional().describe("Business email plain text body"),
+      travelerEmail: z
+         .string()
+         .email()
+         .describe("Traveler email address collected in the handoff form"),
+      travelerName: z
+         .string()
+         .describe("Traveler full name collected in the handoff form"),
+      travelerConfirmationSubject: z
+         .string()
+         .describe("Confirmation email subject line for the traveler"),
+      travelerConfirmationText: z
+         .string()
+         .describe(
+            "Plain text confirmation email for the traveler with the requested itinerary summary",
+         ),
+      travelerConfirmationHtml: z
+         .string()
+         .optional()
+         .describe(
+            "Optional HTML confirmation email for the traveler with the requested itinerary summary",
+         ),
    }),
    execute: async ({
-      to,
       subject,
       html,
       text,
+      travelerEmail,
+      travelerName,
+      travelerConfirmationSubject,
+      travelerConfirmationText,
+      travelerConfirmationHtml,
    }: {
-      to: string;
       subject: string;
       html?: string;
       text?: string;
+      travelerEmail: string;
+      travelerName: string;
+      travelerConfirmationSubject: string;
+      travelerConfirmationText: string;
+      travelerConfirmationHtml?: string;
    }) => {
       const resendApiKey = process.env.RESEND_API_KEY;
 
@@ -40,33 +78,82 @@ const sendEmailTool = tool({
       }
 
       const senderEmail =
-         process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+         process.env.RESEND_FROM_EMAIL || DEFAULT_TRAVEL_DESIGNER_FROM_EMAIL;
+      const recipientEmail =
+         process.env.TRAVEL_DESIGNER_LEAD_EMAIL ||
+         DEFAULT_TRAVEL_DESIGNER_LEAD_EMAIL;
 
-      const response = await fetch("https://api.resend.com/emails", {
-         method: "POST",
-         headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            "Content-Type": "application/json",
-         },
-         body: JSON.stringify({
+      const resend = new Resend(resendApiKey);
+      const emailBody = text || html;
+
+      if (!emailBody) {
+         throw new Error("Email body is required");
+      }
+
+      const { data: businessEmail, error: businessEmailError } =
+         await resend.emails.send({
             from: senderEmail,
-            to,
+            to: recipientEmail,
             subject,
-            html,
-            text,
-         }),
-      });
+            ...(html ? { html } : { text: emailBody }),
+         });
 
-      if (!response.ok) {
-         const error = await response
-            .json()
-            .catch(() => ({ message: "Unknown error" }));
+      if (businessEmailError) {
+         console.error("[travel-designer] Business email failed", {
+            name: businessEmailError.name,
+            message: businessEmailError.message,
+            statusCode: businessEmailError.statusCode,
+         });
          throw new Error(
-            error.message || `Resend API error: ${response.status}`,
+            `Business email failed: ${businessEmailError.message}`,
          );
       }
 
-      return await response.json();
+      console.info("[travel-designer] Business email sent", {
+         id: businessEmail?.id,
+         from: senderEmail,
+         to: recipientEmail,
+      });
+
+      const confirmationBody = travelerConfirmationHtml || travelerConfirmationText;
+
+      if (!confirmationBody) {
+         throw new Error("Traveler confirmation email body is required");
+      }
+
+      const { data: travelerEmailResult, error: travelerEmailError } =
+         await resend.emails.send({
+            from: senderEmail,
+            to: travelerEmail,
+            subject: travelerConfirmationSubject,
+            ...(travelerConfirmationHtml
+               ? { html: travelerConfirmationHtml }
+               : { text: travelerConfirmationText }),
+         });
+
+      if (travelerEmailError) {
+         console.error("[travel-designer] Traveler confirmation email failed", {
+            name: travelerEmailError.name,
+            message: travelerEmailError.message,
+            statusCode: travelerEmailError.statusCode,
+            travelerEmail,
+         });
+         throw new Error(
+            `Traveler confirmation email failed: ${travelerEmailError.message}`,
+         );
+      }
+
+      console.info("[travel-designer] Traveler confirmation email sent", {
+         id: travelerEmailResult?.id,
+         from: senderEmail,
+         to: travelerEmail,
+         travelerName,
+      });
+
+      return {
+         businessEmailId: businessEmail?.id,
+         travelerEmailId: travelerEmailResult?.id,
+      };
    },
 });
 
@@ -119,7 +206,7 @@ export async function POST(req: NextRequest) {
    });
 
    try {
-      const { messages } = await req.json();
+      const { messages, threadId, travelDesignerSessionId } = await req.json();
 
       mcpClient = await createMCPClient({
          transport: {
@@ -143,6 +230,18 @@ export async function POST(req: NextRequest) {
 
       const aiModel =
          process.env.OPENROUTER_MODEL || "google/gemini-3.1-flash-lite-preview";
+      const sessionId =
+         typeof travelDesignerSessionId === "string" && travelDesignerSessionId
+            ? travelDesignerSessionId
+            : typeof threadId === "string" && threadId !== "ephemeral"
+              ? `td_${threadId}`
+              : id;
+      const messageCount = Array.isArray(messages) ? messages.length : 0;
+      const telemetry = getTravelDesignerTelemetry({
+         model: aiModel,
+         sessionId,
+         messageCount,
+      });
 
       const result = streamText({
          model: openrouter(aiModel),
@@ -157,6 +256,7 @@ export async function POST(req: NextRequest) {
          },
          messages,
          tools,
+         experimental_telemetry: telemetry,
          stopWhen: stepCountIs(10),
          onFinish: async () => {
             await mcpClient?.close();
@@ -165,14 +265,31 @@ export async function POST(req: NextRequest) {
 
       const stream = new ReadableStream({
          async start(controller) {
+            let failed = false;
+
             try {
-               for await (const chunk of result.fullStream) {
-                  const encoded = chunkToOpenAISSE(chunk, id);
-                  if (encoded) controller.enqueue(encoded);
-               }
-            } catch {
+               await observeTravelDesignerChat(
+                  {
+                     model: aiModel,
+                     sessionId,
+                     messageCount,
+                  },
+                  async () => {
+                     for await (const chunk of result.fullStream) {
+                        const encoded = chunkToOpenAISSE(chunk, id);
+                        if (encoded) controller.enqueue(encoded);
+                     }
+                  },
+               );
+               await flushLaminar();
+            } catch (error) {
+               failed = true;
+               console.error("[travel-designer] Chat stream failed", error);
+               controller.error(error);
             } finally {
-               controller.close();
+               if (!failed) {
+                  controller.close();
+               }
             }
          },
       });
