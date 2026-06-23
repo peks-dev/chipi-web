@@ -10,7 +10,13 @@ import {
 } from "@/components/travel-designer/destination-library-spec";
 import { z } from "zod";
 import { Resend } from "resend";
+import {
+   flushLaminar,
+   getTravelDesignerTelemetry,
+   observeTravelDesignerChat,
+} from "@/lib/observability/laminar";
 
+export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const DEFAULT_TRAVEL_DESIGNER_FROM_EMAIL = "travel-designer@chipi-chipi.com";
@@ -200,7 +206,7 @@ export async function POST(req: NextRequest) {
    });
 
    try {
-      const { messages } = await req.json();
+      const { messages, threadId, travelDesignerSessionId } = await req.json();
 
       mcpClient = await createMCPClient({
          transport: {
@@ -224,6 +230,18 @@ export async function POST(req: NextRequest) {
 
       const aiModel =
          process.env.OPENROUTER_MODEL || "google/gemini-3.1-flash-lite-preview";
+      const sessionId =
+         typeof travelDesignerSessionId === "string" && travelDesignerSessionId
+            ? travelDesignerSessionId
+            : typeof threadId === "string" && threadId !== "ephemeral"
+              ? `td_${threadId}`
+              : id;
+      const messageCount = Array.isArray(messages) ? messages.length : 0;
+      const telemetry = getTravelDesignerTelemetry({
+         model: aiModel,
+         sessionId,
+         messageCount,
+      });
 
       const result = streamText({
          model: openrouter(aiModel),
@@ -238,6 +256,7 @@ export async function POST(req: NextRequest) {
          },
          messages,
          tools,
+         experimental_telemetry: telemetry,
          stopWhen: stepCountIs(10),
          onFinish: async () => {
             await mcpClient?.close();
@@ -249,10 +268,20 @@ export async function POST(req: NextRequest) {
             let failed = false;
 
             try {
-               for await (const chunk of result.fullStream) {
-                  const encoded = chunkToOpenAISSE(chunk, id);
-                  if (encoded) controller.enqueue(encoded);
-               }
+               await observeTravelDesignerChat(
+                  {
+                     model: aiModel,
+                     sessionId,
+                     messageCount,
+                  },
+                  async () => {
+                     for await (const chunk of result.fullStream) {
+                        const encoded = chunkToOpenAISSE(chunk, id);
+                        if (encoded) controller.enqueue(encoded);
+                     }
+                  },
+               );
+               await flushLaminar();
             } catch (error) {
                failed = true;
                console.error("[travel-designer] Chat stream failed", error);
