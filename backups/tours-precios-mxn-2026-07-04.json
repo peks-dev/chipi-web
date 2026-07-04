@@ -1,0 +1,188 @@
+[
+    {
+        "id": "7fca08e4-80bf-429d-9660-60c9717a93c8",
+        "nombre": "Becal & Campeche",
+        "tipo": null,
+        "costo_base_mxn": 2200,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "e3b7c481-b2a7-4a8d-b02c-4efee06e85b2",
+        "nombre": "Celest\u00fan",
+        "tipo": "ambos",
+        "costo_base_mxn": 1495,
+        "precios_grupo_usd": {
+            "1": 519,
+            "2": 304,
+            "3": 258,
+            "4": 225,
+            "5": 204,
+            "6": 214,
+            "7": 214,
+            "8": 164,
+            "9": 164,
+            "10+": 164
+        },
+        "precio_nino_usd": 70
+    },
+    {
+        "id": "37d483dc-9d3a-4a25-aa73-f62637c327f6",
+        "nombre": "Cenotes santa b\u00e1rbara",
+        "tipo": "compartido",
+        "costo_base_mxn": 1250,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "74e7ba85-67c5-4475-8462-fcc5f8df14ff",
+        "nombre": "Chichen Itz\u00e1 - cenote - Izamal",
+        "tipo": "compartido",
+        "costo_base_mxn": 1150,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "7611c442-6cae-43a6-b5e5-1dc7f5966b25",
+        "nombre": "Chichen Itz\u00e1 & Cenote",
+        "tipo": null,
+        "costo_base_mxn": 1600,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "40ba60fb-dd0b-4685-98ae-493c44ee5151",
+        "nombre": "Chichen Itz\u00e1 Drop Off Cancun",
+        "tipo": null,
+        "costo_base_mxn": 2800,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "3a606502-3eac-446e-9c58-6a04632ad9ca",
+        "nombre": "Chichen Itz\u00e1 Drop Off Riviera",
+        "tipo": null,
+        "costo_base_mxn": 2200,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "732930f9-428d-4ecf-a255-ea9d46130056",
+        "nombre": "Coloradas & Rio Lagartos",
+        "tipo": "ambos",
+        "costo_base_mxn": 1795,
+        "precios_grupo_usd": {
+            "1": 502,
+            "2": 277,
+            "3": 228,
+            "4": 194,
+            "5": 175,
+            "6": 170,
+            "7": 168,
+            "8": 155,
+            "9": 143,
+            "10+": 143
+        },
+        "precio_nino_usd": 80
+    },
+    {
+        "id": "9d8b67ec-4670-4ee0-b1fd-83b37dea641d",
+        "nombre": "Ek Balam - Cenote - Valladolid",
+        "tipo": "privado",
+        "costo_base_mxn": null,
+        "precios_grupo_usd": {
+            "1": 466,
+            "2": 261,
+            "3": 225,
+            "4": 209,
+            "5": 188,
+            "6": 175,
+            "7": 163,
+            "8": 156,
+            "9": 149,
+            "10+": 149
+        },
+        "precio_nino_usd": 70
+    },
+    {
+        "id": "1c9b3e6f-7a2d-4b3c-8e2a-9d5f6a7b8c02",
+        "nombre": "Hacienda Mucuych\u00e9",
+        "tipo": "compartido",
+        "costo_base_mxn": 1350,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "9b0e18d2-d2b3-4497-ab79-b6592a330890",
+        "nombre": "Isla Columpios - Corchito - Progreso",
+        "tipo": null,
+        "costo_base_mxn": 1800.0,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "93b54032-7fa6-4bd1-bd56-9505aa41d89a",
+        "nombre": "Izamal - Chichen Itz\u00e1 - Valladolid",
+        "tipo": "privado",
+        "costo_base_mxn": null,
+        "precios_grupo_usd": {
+            "1": 450,
+            "2": 261,
+            "3": 209,
+            "4": 183,
+            "5": 163,
+            "6": 149,
+            "7": 143,
+            "8": 135,
+            "9": 129,
+            "10+": 129
+        },
+        "precio_nino_usd": 70
+    },
+    {
+        "id": "f19d6dd0-dc4e-4936-9e9f-a20d5ca1b109",
+        "nombre": "Izamal & Cenotes Santa B\u00e1rbara",
+        "tipo": "privado",
+        "costo_base_mxn": null,
+        "precios_grupo_usd": {
+            "1": 388,
+            "2": 219,
+            "3": 161,
+            "4": 140,
+            "5": 122,
+            "6": 110,
+            "7": 102,
+            "8": 98,
+            "9": 93,
+            "10+": 93
+        },
+        "precio_nino_usd": 70
+    },
+    {
+        "id": "f4ecd23d-38ae-409a-873e-92b9af656df5",
+        "nombre": "Sisal (Bici Aventura & Kayak)",
+        "tipo": "compartido",
+        "costo_base_mxn": 1375,
+        "precios_grupo_usd": null,
+        "precio_nino_usd": null
+    },
+    {
+        "id": "267cace6-0316-400d-90c4-aef06cfce5c9",
+        "nombre": "Uxmal & Hacienda",
+        "tipo": "ambos",
+        "costo_base_mxn": 1175,
+        "precios_grupo_usd": {
+            "1": 427,
+            "2": 254,
+            "3": 208,
+            "4": 181,
+            "5": 162,
+            "6": 149,
+            "7": 143,
+            "8": 135,
+            "9": 129,
+            "10+": 129
+        },
+        "precio_nino_usd": 70
+    }
+]
