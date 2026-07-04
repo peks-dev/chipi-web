@@ -6,12 +6,13 @@ import {
    translateExperience,
    translateTourListItem,
 } from "@/i18n/db";
-import { getTourIntensityOptions } from "./utils";
+import { getMinPriceUsd, getTourIntensityOptions } from "./utils";
 import type {
    TourClusterSummary,
    TourDestination,
    TourDiscoveryItem,
    TourFilterOption,
+   TourPricingType,
    ToursDiscoveryData,
 } from "./types";
 
@@ -28,7 +29,14 @@ interface TourRow {
    incluye_en: string[] | null;
    no_incluye: string[] | null;
    no_incluye_en: string[] | null;
-   costo_base_mxn: number | string;
+   costo_base_usd: number | string | null;
+   tipo: TourPricingType | null;
+   precio_nino_usd: number | string | null;
+   precios_grupo_usd: Record<string, number | string> | null;
+   incluye_compartido: string[] | null;
+   incluye_compartido_en: string[] | null;
+   no_incluye_compartido: string[] | null;
+   no_incluye_compartido_en: string[] | null;
 }
 
 interface ClusterRow {
@@ -76,6 +84,46 @@ function toNumber(value: number | string | null | undefined) {
    return 0;
 }
 
+function toNullableNumber(value: number | string | null | undefined) {
+   if (typeof value === "number") {
+      return Number.isFinite(value) ? value : null;
+   }
+
+   if (typeof value === "string") {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : null;
+   }
+
+   return null;
+}
+
+function normalizeGroupPrices(
+   value: Record<string, number | string> | null,
+): Record<string, number> | null {
+   if (!value) {
+      return null;
+   }
+
+   const entries = Object.entries(value).flatMap(([size, price]) => {
+      const parsed = toNullableNumber(price);
+      return parsed === null ? [] : [[size, parsed] as const];
+   });
+
+   return entries.length > 0 ? Object.fromEntries(entries) : null;
+}
+
+function localizeTourList(
+   list: string[] | null,
+   listEn: string[] | null,
+   locale: Locale,
+) {
+   if (locale === "en" && listEn?.length) {
+      return listEn;
+   }
+
+   return (list ?? []).map((item) => translateTourListItem(item, locale));
+}
+
 function getSingleDestination(
    value: DestinationRow | DestinationRow[] | null,
 ): DestinationRow | null {
@@ -100,7 +148,7 @@ export const getToursDiscoveryData = cache(
          supabase
             .from("tours")
             .select(
-               "id,nombre,puede_ser_compartido,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_mxn",
+               "id,nombre,puede_ser_compartido,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_usd,tipo,precio_nino_usd,precios_grupo_usd,incluye_compartido,incluye_compartido_en,no_incluye_compartido,no_incluye_compartido_en",
             )
             .eq("activo", true)
             .order("nombre", { ascending: true }),
@@ -245,19 +293,30 @@ export const getToursDiscoveryData = cache(
                         ? tour.descripcion_corta_en
                         : tour.descripcion_corta,
                   shortDescriptionFallback: tour.descripcion_corta,
-                  basePriceMxn: toNumber(tour.costo_base_mxn),
-                  includes:
-                     locale === "en" && tour.incluye_en?.length
-                        ? tour.incluye_en
-                        : (tour.incluye ?? []).map((item) =>
-                             translateTourListItem(item, locale),
-                          ),
-                  excludes:
-                     locale === "en" && tour.no_incluye_en?.length
-                        ? tour.no_incluye_en
-                        : (tour.no_incluye ?? []).map((item) =>
-                             translateTourListItem(item, locale),
-                          ),
+                  pricingType: tour.tipo,
+                  basePriceUsd: toNullableNumber(tour.costo_base_usd),
+                  groupPricesUsd: normalizeGroupPrices(tour.precios_grupo_usd),
+                  childPriceUsd: toNullableNumber(tour.precio_nino_usd),
+                  includes: localizeTourList(
+                     tour.incluye,
+                     tour.incluye_en,
+                     locale,
+                  ),
+                  excludes: localizeTourList(
+                     tour.no_incluye,
+                     tour.no_incluye_en,
+                     locale,
+                  ),
+                  sharedIncludes: localizeTourList(
+                     tour.incluye_compartido,
+                     tour.incluye_compartido_en,
+                     locale,
+                  ),
+                  sharedExcludes: localizeTourList(
+                     tour.no_incluye_compartido,
+                     tour.no_incluye_compartido_en,
+                     locale,
+                  ),
                   destinations,
                   clusters,
                };
@@ -298,7 +357,7 @@ export const getToursDiscoveryData = cache(
          );
 
          const durationValues = tours.map((tour) => tour.durationHours);
-         const budgetValues = tours.map((tour) => tour.basePriceMxn);
+         const budgetValues = tours.map((tour) => getMinPriceUsd(tour) ?? 0);
 
          return {
             tours,

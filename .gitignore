@@ -42,3 +42,8 @@ next-env.d.ts
 
 # Ais
 .codex
+.mcp.json
+CLAUDE.md
+.claude
+.lmnr
+

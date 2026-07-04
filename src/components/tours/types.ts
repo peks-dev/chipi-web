@@ -24,6 +24,10 @@ export interface TourDestination {
    isPrimary: boolean;
 }
 
+export type TourPricingType = "compartido" | "privado" | "ambos";
+
+export type DisplayCurrency = "USD" | "MXN";
+
 export interface TourDiscoveryItem {
    id: string;
    name: string;
@@ -33,9 +37,14 @@ export interface TourDiscoveryItem {
    durationHours: number;
    shortDescription: string;
    shortDescriptionFallback: string;
-   basePriceMxn: number;
+   pricingType: TourPricingType | null;
+   basePriceUsd: number | null;
+   groupPricesUsd: Record<string, number> | null;
+   childPriceUsd: number | null;
    includes: string[];
    excludes: string[];
+   sharedIncludes: string[];
+   sharedExcludes: string[];
    destinations: TourDestination[];
    clusters: TourClusterSummary[];
 }

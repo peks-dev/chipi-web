@@ -2,8 +2,17 @@
 
 import { Button } from "@/components/layout/Button";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { formatCurrency, formatDuration } from "./utils";
-import type { TourFilterOption, TourIntensityOption } from "./types";
+import {
+   convertFromUsd,
+   convertToUsd,
+   formatCurrency,
+   formatDuration,
+} from "./utils";
+import type {
+   DisplayCurrency,
+   TourFilterOption,
+   TourIntensityOption,
+} from "./types";
 
 interface ToursFiltersProps {
    experiences: TourFilterOption[];
@@ -20,6 +29,7 @@ interface ToursFiltersProps {
       min: number;
       max: number;
    };
+   currency: DisplayCurrency;
    activeFilterCount: number;
    isMobileOpen: boolean;
    onToggleExperience: (value: string) => void;
@@ -64,6 +74,7 @@ function FiltersContent({
    maxBudget,
    durationBounds,
    budgetBounds,
+   currency,
    onToggleExperience,
    onToggleIntensity,
    onDurationChange,
@@ -182,18 +193,27 @@ function FiltersContent({
                      {dictionary.toursPage.filterPanel.price}
                   </span>
                   <p className="text-sm font-semibold text-button">
-                     {formatCurrency(maxBudget, locale)}
+                     {formatCurrency(
+                        convertFromUsd(maxBudget, currency),
+                        locale,
+                        currency,
+                     )}
                   </p>
                </div>
 
                <input
                   type="range"
-                  min={budgetBounds.min}
-                  max={budgetBounds.max}
-                  step={50}
-                  value={maxBudget}
+                  min={convertFromUsd(budgetBounds.min, currency)}
+                  max={convertFromUsd(budgetBounds.max, currency)}
+                  step={1}
+                  value={convertFromUsd(maxBudget, currency)}
                   onChange={(event) =>
-                     onBudgetChange(Number(event.currentTarget.value))
+                     onBudgetChange(
+                        convertToUsd(
+                           Number(event.currentTarget.value),
+                           currency,
+                        ),
+                     )
                   }
                   className="w-full accent-button"
                />

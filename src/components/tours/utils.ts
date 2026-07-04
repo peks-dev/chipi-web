@@ -1,5 +1,6 @@
-import { TOUR_DESTINATION_COLORS } from "./constants";
+import { EXCHANGE_RATES, TOUR_DESTINATION_COLORS } from "./constants";
 import type {
+   DisplayCurrency,
    TourClusterSummary,
    TourDiscoveryItem,
    TourDestination,
@@ -29,12 +30,94 @@ export function getTourIntensityOptions(locale: Locale): TourIntensityOption[] {
    }));
 }
 
-export function formatCurrency(value: number, locale: Locale) {
-   return new Intl.NumberFormat(locale === "es" ? "es-MX" : "en-US", {
+export function formatCurrency(
+   value: number,
+   locale: Locale,
+   currency: DisplayCurrency = "USD",
+) {
+   const formatted = new Intl.NumberFormat(locale === "es" ? "es-MX" : "en-US", {
       style: "currency",
-      currency: "MXN",
+      currency,
+      currencyDisplay: "narrowSymbol",
       maximumFractionDigits: 0,
    }).format(value);
+
+   return `${formatted} ${currency}`;
+}
+
+export function convertFromUsd(amountUsd: number, currency: DisplayCurrency) {
+   return Math.round(amountUsd * EXCHANGE_RATES[currency]);
+}
+
+export function convertToUsd(amount: number, currency: DisplayCurrency) {
+   return amount / EXCHANGE_RATES[currency];
+}
+
+export function formatPrice(
+   amountUsd: number,
+   currency: DisplayCurrency,
+   locale: Locale,
+) {
+   return formatCurrency(convertFromUsd(amountUsd, currency), locale, currency);
+}
+
+export function getMinGroupPriceUsd(
+   prices: Record<string, number> | null,
+): number | null {
+   if (!prices) {
+      return null;
+   }
+
+   const values = Object.values(prices).filter((price) => price > 0);
+   return values.length > 0 ? Math.min(...values) : null;
+}
+
+export function getUsdTierPrice(
+   prices: Record<string, number> | null,
+   groupSize: number,
+): number | null {
+   if (!prices) {
+      return null;
+   }
+
+   const key = groupSize >= 10 ? "10+" : String(Math.max(1, groupSize));
+   return prices[key] ?? null;
+}
+
+export function getMinPriceUsd(tour: TourDiscoveryItem): number | null {
+   const candidates = [
+      tour.basePriceUsd,
+      getMinGroupPriceUsd(tour.groupPricesUsd),
+   ].filter((price): price is number => price !== null && price > 0);
+
+   return candidates.length > 0 ? Math.min(...candidates) : null;
+}
+
+export function getPrivateTotalUsd(
+   prices: Record<string, number> | null,
+   childPriceUsd: number | null,
+   adults: number,
+   childCount: number,
+): number | null {
+   const perPerson = getUsdTierPrice(prices, adults + childCount);
+
+   if (perPerson === null) {
+      return null;
+   }
+
+   return adults * perPerson + childCount * (childPriceUsd ?? perPerson);
+}
+
+export function hasSharedPricing(tour: TourDiscoveryItem) {
+   return (
+      tour.pricingType === "compartido" ||
+      tour.pricingType === "ambos" ||
+      (tour.pricingType === null && tour.canBeShared)
+   );
+}
+
+export function hasPrivatePricing(tour: TourDiscoveryItem) {
+   return tour.pricingType === "privado" || tour.pricingType === "ambos";
 }
 
 export function formatDuration(hours: number) {
@@ -170,7 +253,9 @@ export function getFilterMatchScore(
    }
 
    if (maxBudget < maxBudgetBound) {
-      score += Math.max(0, maxBudgetBound - tour.basePriceMxn) / maxBudgetBound;
+      score +=
+         Math.max(0, maxBudgetBound - (getMinPriceUsd(tour) ?? 0)) /
+         maxBudgetBound;
    }
 
    return score;

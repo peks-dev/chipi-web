@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import "@openuidev/react-ui/components.css";
 import "./globals.css";
 import Navbar from "@/components/layout/navbar";
+import { UmamiAnalytics } from "@/components/analytics/UmamiAnalytics";
+import { PrivacyConsentBanner } from "@/components/privacy/PrivacyConsentBanner";
 import { ThemeProvider } from "@/components/layout/theme/ThemeProvider";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { LOCALE_COOKIE_NAME } from "@/i18n/config";
@@ -85,8 +87,10 @@ export default async function RootLayout({
                      <Navbar />
                      <main className="flex grow">{children}</main>
                   </div>
+                  <PrivacyConsentBanner />
                </ThemeProvider>
             </LocaleProvider>
+            <UmamiAnalytics />
          </body>
       </html>
    );

@@ -40,6 +40,17 @@ OPENROUTER_API_KEY=your_openrouter_api_key
 # Email (Resend)
 RESEND_API_KEY=your_resend_api_key
 RESEND_FROM_EMAIL=your_from_email
+
+# Umami Analytics
+NEXT_PUBLIC_UMAMI_WEBSITE_ID=your_umami_website_id
+# Optional: defaults to https://cloud.umami.is/script.js
+NEXT_PUBLIC_UMAMI_SCRIPT_URL=https://cloud.umami.is/script.js
+# Optional: defaults to enabled only in production when website id exists
+NEXT_PUBLIC_UMAMI_ENABLED=true
+# Optional: comma-separated domains where tracking may run
+NEXT_PUBLIC_UMAMI_ALLOWED_DOMAINS=chipi-chipi.com,www.chipi-chipi.com
+# Optional: set if your Umami endpoint differs from the script host
+NEXT_PUBLIC_UMAMI_HOST_URL=https://cloud.umami.is
 ```
 
 ## Tech Stack

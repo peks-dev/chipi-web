@@ -17,8 +17,13 @@ import { TourDetailModal } from "./TourDetailModal";
 import { ToursFilters } from "./ToursFilters";
 import { ToursHero } from "./ToursHero";
 import { ToursSortBar } from "./ToursSortBar";
-import { getFilterMatchScore, getTourSearchText } from "./utils";
-import type { ToursDiscoveryData } from "./types";
+import {
+   getFilterMatchScore,
+   getMinPriceUsd,
+   getTourSearchText,
+   hasSharedPricing,
+} from "./utils";
+import type { DisplayCurrency, ToursDiscoveryData } from "./types";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 type SortMode =
@@ -75,13 +80,29 @@ export function ToursDiscovery({
    const [selectedTourId, setSelectedTourId] = useState<string | null>(
       initialSelectedTourId,
    );
+   const [previousInitialSelectedTourId, setPreviousInitialSelectedTourId] =
+      useState(initialSelectedTourId);
    const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+   const localeDefaultCurrency: DisplayCurrency =
+      locale === "es" ? "MXN" : "USD";
+   const [currency, setCurrency] = useState<DisplayCurrency>(
+      localeDefaultCurrency,
+   );
+   const [lastLocale, setLastLocale] = useState(locale);
 
    const deferredSearchQuery = useDeferredValue(searchQuery);
 
-   useEffect(() => {
+   if (initialSelectedTourId !== previousInitialSelectedTourId) {
+      setPreviousInitialSelectedTourId(initialSelectedTourId);
       setSelectedTourId(initialSelectedTourId);
-   }, [initialSelectedTourId]);
+   }
+
+   // The displayed currency follows the active language; a manual toggle
+   // override lasts until the language changes again.
+   if (locale !== lastLocale) {
+      setLastLocale(locale);
+      setCurrency(localeDefaultCurrency);
+   }
 
    useEffect(() => {
       const root = document.getElementById("app-scroll-container");
@@ -267,11 +288,11 @@ export function ToursDiscovery({
                return false;
             }
 
-            if (tour.basePriceMxn > maxBudget) {
+            if ((getMinPriceUsd(tour) ?? 0) > maxBudget) {
                return false;
             }
 
-            if (sharedOnly && !tour.canBeShared) {
+            if (sharedOnly && !hasSharedPricing(tour)) {
                return false;
             }
 
@@ -286,11 +307,17 @@ export function ToursDiscovery({
             const rightTour = right.tour;
 
             if (sortMode === "price-asc") {
-               return leftTour.basePriceMxn - rightTour.basePriceMxn;
+               return (
+                  (getMinPriceUsd(leftTour) ?? 0) -
+                  (getMinPriceUsd(rightTour) ?? 0)
+               );
             }
 
             if (sortMode === "price-desc") {
-               return rightTour.basePriceMxn - leftTour.basePriceMxn;
+               return (
+                  (getMinPriceUsd(rightTour) ?? 0) -
+                  (getMinPriceUsd(leftTour) ?? 0)
+               );
             }
 
             if (sortMode === "duration-asc") {
@@ -324,8 +351,11 @@ export function ToursDiscovery({
                return leftTour.intensity - rightTour.intensity;
             }
 
-            if (leftTour.basePriceMxn !== rightTour.basePriceMxn) {
-               return leftTour.basePriceMxn - rightTour.basePriceMxn;
+            const leftPrice = getMinPriceUsd(leftTour) ?? 0;
+            const rightPrice = getMinPriceUsd(rightTour) ?? 0;
+
+            if (leftPrice !== rightPrice) {
+               return leftPrice - rightPrice;
             }
 
             return leftTour.name.localeCompare(rightTour.name, locale === "es" ? "es-MX" : "en-US");
@@ -432,6 +462,7 @@ export function ToursDiscovery({
             totalTours={data.tours.length}
             minBudget={data.bounds.minBudget}
             maxBudget={data.bounds.maxBudget}
+            currency={currency}
          />
 
          <div
@@ -453,6 +484,7 @@ export function ToursDiscovery({
                   min: data.bounds.minBudget,
                   max: data.bounds.maxBudget,
                }}
+               currency={currency}
                activeFilterCount={activeFilterCount}
                isMobileOpen={isMobileFiltersOpen}
                onToggleExperience={(value) =>
@@ -479,12 +511,14 @@ export function ToursDiscovery({
                      resultCount={visibleTours.length}
                      activeFilterCount={activeFilterCount}
                      sharedOnly={sharedOnly}
+                     currency={currency}
                      onSortChange={setSortMode}
                      onSearchChange={setSearchQuery}
                      onOpenFilters={() => setIsMobileFiltersOpen(true)}
                      onToggleSharedOnly={() =>
                         setSharedOnly((current) => !current)
                      }
+                     onCurrencyChange={setCurrency}
                   />
                </div>
 
@@ -498,6 +532,7 @@ export function ToursDiscovery({
                            <TourCard
                               key={tour.id}
                               tour={tour}
+                              currency={currency}
                               onOpen={() => openTour(tour.id)}
                            />
                         ))}
@@ -517,6 +552,7 @@ export function ToursDiscovery({
          <TourDetailModal
             tour={selectedTour}
             isOpen={Boolean(selectedTour)}
+            currency={currency}
             onClose={closeTour}
             onShare={shareCurrentTourLink}
             shareFeedback={shareFeedback}

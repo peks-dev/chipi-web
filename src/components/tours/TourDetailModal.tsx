@@ -10,6 +10,7 @@ import {
    ChevronRight,
    Check,
    Clock3,
+   Lock,
    MapPin,
    Share2,
    Trees,
@@ -18,12 +19,16 @@ import {
    X,
 } from "lucide-react";
 import {
-   formatCurrency,
    formatDuration,
+   formatPrice,
+   getPrivateTotalUsd,
    getTourAccent,
+   hasPrivatePricing,
+   hasSharedPricing,
    humanizeLabel,
 } from "./utils";
-import type { TourDiscoveryItem } from "./types";
+import type { DisplayCurrency, TourDiscoveryItem } from "./types";
+import { TourPriceCalculator } from "./TourPriceCalculator";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 const TourDestinationsMap = dynamic(
@@ -44,6 +49,7 @@ const TourDestinationsMap = dynamic(
 interface TourDetailModalProps {
    tour: TourDiscoveryItem | null;
    isOpen: boolean;
+   currency: DisplayCurrency;
    onClose: () => void;
    onShare: () => void;
    shareFeedback: string | null;
@@ -93,12 +99,7 @@ function TourImageGallery({
    const [loadedImages, setLoadedImages] = useState<Record<string, true>>({});
    const [displayedImageIndex, setDisplayedImageIndex] = useState(0);
    
-   const activeImage = images[activeImageIndex] ?? images[0] ?? null;
    const displayedImage = images[displayedImageIndex] ?? images[0] ?? null;
-   const isActiveImageLoaded = activeImage
-      ? Boolean(loadedImages[activeImage.src])
-      : false;
-
    // Preload only current, previous, and next images — not all at once
    useEffect(() => {
       const pendingImages: HTMLImageElement[] = [];
@@ -246,11 +247,31 @@ function TourImageGallery({
 export function TourDetailModal({
    tour,
    isOpen,
+   currency,
    onClose,
    onShare,
    shareFeedback,
 }: TourDetailModalProps) {
    const { locale, dictionary } = useLocale();
+   const tourHasShared = tour ? hasSharedPricing(tour) : false;
+   const tourHasPrivate = tour
+      ? hasPrivatePricing(tour) && tour.groupPricesUsd !== null
+      : false;
+   const [modality, setModality] = useState<"shared" | "private">(
+      tourHasShared || !tourHasPrivate ? "shared" : "private",
+   );
+   const [adults, setAdults] = useState(2);
+   const [childCount, setChildCount] = useState(0);
+   const [lastTourId, setLastTourId] = useState(tour?.id ?? null);
+
+   // Reset the selection during render when a different tour opens.
+   if (tour && tour.id !== lastTourId) {
+      setLastTourId(tour.id);
+      setModality(tourHasShared || !tourHasPrivate ? "shared" : "private");
+      setAdults(2);
+      setChildCount(0);
+   }
+
    const galleryImages = useMemo<TourGalleryImage[]>(() => {
       if (!tour) {
          return [];
@@ -271,6 +292,34 @@ export function TourDetailModal({
 
    const accent = getTourAccent(tour, locale);
    const primaryCluster = tour.clusters[0];
+   const detailLabels = dictionary.toursPage.detail;
+   const showModalityTabs = tourHasShared && tourHasPrivate;
+   const activeModality: "shared" | "private" = showModalityTabs
+      ? modality
+      : tourHasPrivate
+        ? "private"
+        : "shared";
+   const sharedIncludes =
+      tour.pricingType === "ambos" && tour.sharedIncludes.length > 0
+         ? tour.sharedIncludes
+         : tour.includes;
+   const sharedExcludes =
+      tour.pricingType === "ambos" && tour.sharedIncludes.length > 0
+         ? tour.sharedExcludes
+         : tour.excludes;
+   const visibleIncludes =
+      activeModality === "private" ? tour.includes : sharedIncludes;
+   const visibleExcludes =
+      activeModality === "private" ? tour.excludes : sharedExcludes;
+   const privateTotal = getPrivateTotalUsd(
+      tour.groupPricesUsd,
+      tour.childPriceUsd,
+      adults,
+      childCount,
+   );
+   const travelerCount = adults + childCount;
+   const showPrivateTotal =
+      activeModality === "private" && privateTotal !== null;
 
    return (
       <div
@@ -363,12 +412,6 @@ export function TourDetailModal({
                      {tour.shortDescription}
                   </p>
 
-                  {tour.canBeShared ? (
-                     <p className="inline-flex max-w-fit items-center gap-2 rounded-full border border-border/70 bg-surface/80 px-3 py-1.5 text-sm text-foreground/64">
-                        <Users className="h-4 w-4 shrink-0 text-foreground/54" />
-                        {dictionary.toursPage.detail.sharedOptionDescription}
-                     </p>
-                  ) : null}
                </section>
 
                {galleryImages.length > 0 ? (
@@ -435,49 +478,124 @@ export function TourDetailModal({
                      />
                   </div>
                </section>
-               <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-                  <section className="min-w-0">
-                     <h5
-                        className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45"
-                        style={{ fontFamily: "var(--font-sans)" }}
-                     >
-                        {dictionary.toursPage.detail.includes}
-                     </h5>
-                     <div className="grid gap-2">
-                        {tour.includes.map((item) => (
-                           <div
-                              key={item}
-                              className="flex items-start gap-2 text-sm"
-                           >
-                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-button" />
-                              <span>{item}</span>
-                           </div>
-                        ))}
+               <section className="rounded-[1.4rem] border border-border p-4 sm:p-5">
+                  {showModalityTabs ? (
+                     <div className="flex w-fit rounded-full border border-border bg-surface p-1">
+                        <button
+                           type="button"
+                           onClick={() => setModality("shared")}
+                           className={[
+                              "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors",
+                              activeModality === "shared"
+                                 ? "bg-background text-foreground shadow-sm"
+                                 : "text-foreground/52 hover:text-foreground/75",
+                           ].join(" ")}
+                        >
+                           <Users className="h-3.5 w-3.5" />
+                           {detailLabels.modalityShared}
+                        </button>
+                        <button
+                           type="button"
+                           onClick={() => setModality("private")}
+                           className={[
+                              "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors",
+                              activeModality === "private"
+                                 ? "bg-background text-foreground shadow-sm"
+                                 : "text-foreground/52 hover:text-foreground/75",
+                           ].join(" ")}
+                        >
+                           <Lock className="h-3.5 w-3.5" />
+                           {detailLabels.modalityPrivate}
+                        </button>
                      </div>
-                  </section>
+                  ) : tour.pricingType ? (
+                     <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-foreground/64">
+                        {activeModality === "private" ? (
+                           <Lock className="h-3.5 w-3.5" />
+                        ) : (
+                           <Users className="h-3.5 w-3.5" />
+                        )}
+                        {activeModality === "private"
+                           ? detailLabels.modalityPrivate
+                           : detailLabels.modalityShared}
+                     </span>
+                  ) : null}
 
-                  {tour.excludes.length > 0 ? (
+                  {tour.pricingType ? (
+                     <p className="mt-3 text-sm leading-6 text-foreground/62">
+                        {activeModality === "private"
+                           ? detailLabels.modalityPrivateDescription
+                           : detailLabels.modalitySharedDescription}
+                     </p>
+                  ) : null}
+
+                  {activeModality === "private" && tour.groupPricesUsd ? (
+                     <div className="mt-4">
+                        <TourPriceCalculator
+                           prices={tour.groupPricesUsd}
+                           childPriceUsd={tour.childPriceUsd}
+                           currency={currency}
+                           adults={adults}
+                           childCount={childCount}
+                           onAdultsChange={setAdults}
+                           onChildCountChange={setChildCount}
+                        />
+                     </div>
+                  ) : tour.basePriceUsd !== null ? (
+                     <div className="mt-4 flex items-baseline gap-2">
+                        <p className="text-3xl font-semibold">
+                           {formatPrice(tour.basePriceUsd, currency, locale)}
+                        </p>
+                        <span className="text-sm text-foreground/55">
+                           {detailLabels.perPerson}
+                        </span>
+                     </div>
+                  ) : null}
+
+                  <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-10">
                      <section className="min-w-0">
                         <h5
                            className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45"
                            style={{ fontFamily: "var(--font-sans)" }}
                         >
-                           {dictionary.toursPage.detail.excludes}
+                           {detailLabels.includes}
                         </h5>
                         <div className="grid gap-2">
-                           {tour.excludes.map((item) => (
+                           {visibleIncludes.map((item) => (
                               <div
                                  key={item}
-                                 className="flex items-start gap-2 text-sm text-foreground/50"
+                                 className="flex items-start gap-2 text-sm"
                               >
-                                 <X className="mt-0.5 h-4 w-4 shrink-0 text-foreground/45" />
+                                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-button" />
                                  <span>{item}</span>
                               </div>
                            ))}
                         </div>
                      </section>
-                  ) : null}
-               </div>
+
+                     {visibleExcludes.length > 0 ? (
+                        <section className="min-w-0">
+                           <h5
+                              className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45"
+                              style={{ fontFamily: "var(--font-sans)" }}
+                           >
+                              {detailLabels.excludes}
+                           </h5>
+                           <div className="grid gap-2">
+                              {visibleExcludes.map((item) => (
+                                 <div
+                                    key={item}
+                                    className="flex items-start gap-2 text-sm text-foreground/50"
+                                 >
+                                    <X className="mt-0.5 h-4 w-4 shrink-0 text-foreground/45" />
+                                    <span>{item}</span>
+                                 </div>
+                              ))}
+                           </div>
+                        </section>
+                     ) : null}
+                  </div>
+               </section>
             </div>
 
             <div className="relative flex items-center justify-between gap-3 border-t border-border bg-background-top px-5 py-4 sm:px-6 md:px-8">
@@ -488,15 +606,20 @@ export function TourDetailModal({
                ) : null}
                <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.24em] text-foreground/45">
-                     <span className="sm:hidden">
-                        {dictionary.toursPage.detail.price}
-                     </span>
-                     <span className="hidden sm:inline">
-                        {dictionary.toursPage.detail.basePrice}
-                     </span>
+                     {showPrivateTotal
+                        ? `${detailLabels.total} · ${travelerCount} ${
+                             travelerCount === 1
+                                ? detailLabels.traveler
+                                : detailLabels.travelers
+                          }`
+                        : `${detailLabels.price} · ${detailLabels.perPerson}`}
                   </p>
                   <p className="mt-1 text-3xl font-semibold">
-                     {formatCurrency(tour.basePriceMxn, locale)}
+                     {showPrivateTotal
+                        ? formatPrice(privateTotal, currency, locale)
+                        : tour.basePriceUsd !== null
+                          ? formatPrice(tour.basePriceUsd, currency, locale)
+                          : "—"}
                   </p>
                </div>
 

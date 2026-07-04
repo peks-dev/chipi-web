@@ -1,38 +1,80 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useThread } from "@openuidev/react-headless";
 import { ChatMessage } from "./ChatMessage";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { UMAMI_EVENTS, trackUmamiEvent } from "@/lib/analytics/umami";
 
 const VISIBLE_ROLES = new Set(["user", "assistant", "tool"]);
+
+type FormState = Record<string, unknown>;
 
 export function MessageList() {
    const { dictionary } = useLocale();
    const { messages, isRunning, processMessage } = useThread();
-   const scrollRef = useRef<HTMLDivElement>(null);
+   const listRef = useRef<HTMLDivElement>(null);
+   const bottomRef = useRef<HTMLDivElement>(null);
 
    // Persiste el estado de los formularios por messageId para evitar
    // que se reinicien si el componente re-renderiza
-   const [formStates, setFormStates] = useState<
-      Record<string, Record<string, any>>
-   >({});
-
-   useEffect(() => {
-      if (scrollRef.current) {
-         scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-   }, [messages, isRunning]);
+   const [formStates, setFormStates] = useState<Record<string, FormState>>({});
 
    const visible = messages.filter((m) => VISIBLE_ROLES.has(m.role));
+   const lastVisibleMessage = visible.at(-1);
+
+   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
+      const bottom = bottomRef.current;
+      if (!bottom) return;
+
+      const reduceMotion = window.matchMedia(
+         "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const resolvedBehavior = reduceMotion ? "auto" : behavior;
+
+      requestAnimationFrame(() => {
+         bottom.scrollIntoView({
+            block: "start",
+            behavior: resolvedBehavior,
+         });
+
+         requestAnimationFrame(() => {
+            bottom.scrollIntoView({
+               block: "start",
+               behavior: "auto",
+            });
+         });
+      });
+   }, []);
+
+   useEffect(() => {
+      scrollToBottom(isRunning ? "auto" : "smooth");
+   }, [
+      visible.length,
+      lastVisibleMessage?.id,
+      lastVisibleMessage?.content,
+      isRunning,
+      scrollToBottom,
+   ]);
+
+   useEffect(() => {
+      const list = listRef.current;
+
+      if (!list || typeof ResizeObserver === "undefined") return;
+
+      const observer = new ResizeObserver(() => {
+         scrollToBottom("auto");
+      });
+
+      observer.observe(list);
+
+      return () => observer.disconnect();
+   }, [scrollToBottom]);
 
    if (visible.length === 0) return null;
 
    return (
-      <div
-         ref={scrollRef}
-         className="flex h-full flex-col gap-4 overflow-y-auto"
-      >
+      <div ref={listRef} className="flex flex-col gap-4">
          {visible.map((message, i) => (
             <ChatMessage
                key={message.id}
@@ -52,6 +94,9 @@ export function MessageList() {
                // Cuando el usuario hace clic en un botón o submit del formulario,
                // enviamos el texto al agente como nuevo mensaje del usuario
                onSubmitAction={(text) => {
+                  trackUmamiEvent(
+                     UMAMI_EVENTS.travelDesignerHandoffSubmitted,
+                  );
                   processMessage({ role: "user", content: text });
                }}
             />
@@ -61,6 +106,7 @@ export function MessageList() {
                {dictionary.travelDesigner.thinking}
             </div>
          )}
+         <div ref={bottomRef} aria-hidden="true" />
       </div>
    );
 }

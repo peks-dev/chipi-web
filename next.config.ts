@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
    allowedDevOrigins: ["10.0.0.21", "10.255.126.75"],
+   serverExternalPackages: ["@lmnr-ai/lmnr"],
    images: {
       remotePatterns: [
          {

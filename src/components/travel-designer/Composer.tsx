@@ -1,14 +1,34 @@
 "use client";
 
-import { useState, useRef, useEffect, type KeyboardEvent } from "react";
+import {
+   useState,
+   useRef,
+   useEffect,
+   useSyncExternalStore,
+   type KeyboardEvent,
+} from "react";
 import { useThread } from "@openuidev/react-headless";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { Button } from "@/components/layout/Button";
+import { UMAMI_EVENTS, trackUmamiEvent } from "@/lib/analytics/umami";
 import { Send, Square } from "lucide-react";
+
+const subscribeToHydration = () => () => {};
+const getHydratedSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+function useHydrated() {
+   return useSyncExternalStore(
+      subscribeToHydration,
+      getHydratedSnapshot,
+      getServerSnapshot,
+   );
+}
 
 export function Composer() {
    const { dictionary } = useLocale();
    const [value, setValue] = useState("");
+   const hydrated = useHydrated();
    const {
       messages,
       processMessage,
@@ -18,9 +38,10 @@ export function Composer() {
       setMessages,
    } = useThread();
    const textareaRef = useRef<HTMLTextAreaElement>(null);
+   const hasTrackedConversationStart = useRef(false);
 
    const busy = isRunning || isLoadingMessages;
-   const canClearChat = messages.length > 0;
+   const canClearChat = hydrated && messages.length > 0;
 
    useEffect(() => {
       const textarea = textareaRef.current;
@@ -34,6 +55,11 @@ export function Composer() {
    const handleSubmit = async () => {
       const trimmed = value.trim();
       if (!trimmed || busy) return;
+
+      if (!hasTrackedConversationStart.current) {
+         hasTrackedConversationStart.current = true;
+         trackUmamiEvent(UMAMI_EVENTS.travelDesignerConversationStarted);
+      }
 
       setValue("");
       try {

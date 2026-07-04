@@ -2,6 +2,8 @@
 
 import { Search, Users } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { EXCHANGE_RATES } from "./constants";
+import type { DisplayCurrency } from "./types";
 
 type SortMode =
    | "recommended"
@@ -9,16 +11,20 @@ type SortMode =
    | "price-desc"
    | "duration-asc";
 
+const CURRENCY_OPTIONS = Object.keys(EXCHANGE_RATES) as DisplayCurrency[];
+
 interface ToursSortBarProps {
    sortMode: SortMode;
    searchQuery: string;
    resultCount: number;
    activeFilterCount: number;
    sharedOnly: boolean;
+   currency: DisplayCurrency;
    onSortChange: (value: SortMode) => void;
    onSearchChange: (value: string) => void;
    onOpenFilters: () => void;
    onToggleSharedOnly: () => void;
+   onCurrencyChange: (value: DisplayCurrency) => void;
 }
 
 export function ToursSortBar({
@@ -27,10 +33,12 @@ export function ToursSortBar({
    resultCount,
    activeFilterCount,
    sharedOnly,
+   currency,
    onSortChange,
    onSearchChange,
    onOpenFilters,
    onToggleSharedOnly,
+   onCurrencyChange,
 }: ToursSortBarProps) {
    const { dictionary } = useLocale();
    const sortOptions: Array<{ value: SortMode; label: string }> = [
@@ -113,6 +121,29 @@ export function ToursSortBar({
                      {option.label}
                   </button>
                ))}
+
+               <div
+                  role="group"
+                  aria-label={dictionary.toursPage.currencyToggle}
+                  className="ml-auto flex rounded-full border border-border p-0.5 lg:ml-0"
+               >
+                  {CURRENCY_OPTIONS.map((option) => (
+                     <button
+                        key={option}
+                        type="button"
+                        onClick={() => onCurrencyChange(option)}
+                        aria-pressed={currency === option}
+                        className={[
+                           "rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors sm:text-sm",
+                           currency === option
+                              ? "bg-button text-background"
+                              : "text-foreground/55 hover:text-button",
+                        ].join(" ")}
+                     >
+                        {option}
+                     </button>
+                  ))}
+               </div>
             </div>
 
             <label className="relative min-w-full lg:ml-auto lg:min-w-72 lg:max-w-xs">

@@ -3,18 +3,6 @@
 import { defineComponent, createLibrary } from "@openuidev/lang-core";
 import { z } from "zod";
 
-// ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
-
-const Card = defineComponent({
-   name: "Card",
-   description:
-      "Vertical container for all content in a chat response. Children stack top to bottom automatically.",
-   props: z.object({
-      children: z.array(z.any()).optional(),
-   }),
-   component: null,
-});
-
 // ─── DestinationCard ──────────────────────────────────────────────────────────
 
 const DestinationCard = defineComponent({
@@ -52,7 +40,9 @@ const DestinationCard = defineComponent({
       imagen: z
          .string()
          .optional()
-         .describe("Image URL if available from context, otherwise omit"),
+         .describe(
+            "Full https image URL from the destination image_url[1] database field. Omit when unavailable; never invent or shorten URLs.",
+         ),
       accion: z
          .string()
          .optional()
@@ -84,20 +74,159 @@ const DestinationPicker = defineComponent({
    component: null,
 });
 
+// ─── DestinationCarousel ─────────────────────────────────────────────────────
+
+const DestinationCarousel = defineComponent({
+   name: "DestinationCarousel",
+   description:
+      "Horizontal carousel for selectable destination options. Use this when the traveler must choose among multiple DestinationCard options.",
+   props: z.object({
+      titulo: z.string().describe("Section heading above the carousel"),
+      descripcion: z
+         .string()
+         .optional()
+         .describe("Optional short subtitle shown below the heading"),
+      destinos: z
+         .array(DestinationCard.ref)
+         .describe(
+            "Array of DestinationCard components — one per destination option. Minimum 2, maximum 4."
+         ),
+   }),
+   component: null,
+});
+
+// ─── ItineraryPreview ────────────────────────────────────────────────────────
+
+const ItineraryStop = defineComponent({
+   name: "ItineraryStop",
+   description:
+      "A single stop in the proposed itinerary. Use one per destination in visit order.",
+   props: z.object({
+      nombre: z.string().describe("Destination name"),
+      tipo: z.string().optional().describe("Destination type or category"),
+      descripcion: z
+         .string()
+         .describe("Short grounded explanation of what happens at this stop"),
+      duracion: z
+         .string()
+         .optional()
+         .describe("Estimated time at this stop, e.g. 2h, 90 min"),
+      rol: z
+         .enum(["principal", "complemento"])
+         .optional()
+         .describe("Whether this stop is the principal destination or a complement"),
+   }),
+   component: null,
+});
+
+const ItineraryPreview = defineComponent({
+   name: "ItineraryPreview",
+   description:
+      "Visual itinerary preview for Phase 6. Shows visit order, total duration, coherence assessment, and destination stops.",
+   props: z.object({
+      titulo: z.string().describe("Short itinerary title"),
+      resumen: z.string().describe("One-sentence summary of the experience"),
+      duracionTotal: z
+         .string()
+         .describe("Estimated total duration, e.g. 8h, 9–10h"),
+      coherencia: z
+         .enum(["light", "ideal", "long", "too_long"])
+         .describe("Day-length/coherence outcome from the Phase 6 rules"),
+      evaluacion: z
+         .string()
+         .describe("Grounded coherence assessment and next-step guidance"),
+      stops: z
+         .array(ItineraryStop.ref)
+         .describe("Itinerary stops in logical visit order"),
+   }),
+   component: null,
+});
+
+// ─── Card (built-in OpenUI) ───────────────────────────────────────────────────
+
+const openUIComponentRef = (name: string) => z.any().meta({ id: name });
+
+const CardChild = z.union([
+   openUIComponentRef("TextContent"),
+   openUIComponentRef("MarkDownRenderer"),
+   openUIComponentRef("CardHeader"),
+   openUIComponentRef("Callout"),
+   openUIComponentRef("TextCallout"),
+   openUIComponentRef("CodeBlock"),
+   openUIComponentRef("Image"),
+   openUIComponentRef("ImageBlock"),
+   openUIComponentRef("ImageGallery"),
+   openUIComponentRef("Separator"),
+   openUIComponentRef("HorizontalBarChart"),
+   openUIComponentRef("RadarChart"),
+   openUIComponentRef("PieChart"),
+   openUIComponentRef("RadialChart"),
+   openUIComponentRef("SingleStackedBarChart"),
+   openUIComponentRef("ScatterChart"),
+   openUIComponentRef("AreaChart"),
+   openUIComponentRef("BarChart"),
+   openUIComponentRef("LineChart"),
+   openUIComponentRef("Table"),
+   openUIComponentRef("TagBlock"),
+   openUIComponentRef("Form"),
+   openUIComponentRef("Buttons"),
+   openUIComponentRef("Steps"),
+   openUIComponentRef("ListBlock"),
+   openUIComponentRef("FollowUpBlock"),
+   openUIComponentRef("SectionBlock"),
+   openUIComponentRef("Tabs"),
+   openUIComponentRef("Carousel"),
+   DestinationCard.ref,
+   DestinationPicker.ref,
+   DestinationCarousel.ref,
+   ItineraryPreview.ref,
+]);
+
+const Card = defineComponent({
+   name: "Card",
+   description:
+      "Vertical container for all content in a chat response. Children stack top to bottom automatically.",
+   props: z.object({
+      children: z.array(CardChild).optional(),
+   }),
+   component: null,
+});
+
 // ─── Library ──────────────────────────────────────────────────────────────────
 
 export const travelChatLibrary = createLibrary({
-   components: [Card, DestinationCard, DestinationPicker],
+   components: [
+      Card,
+      DestinationCard,
+      DestinationPicker,
+      DestinationCarousel,
+      ItineraryStop,
+      ItineraryPreview,
+   ],
    root: "Card",
    componentGroups: [
       {
          name: "Travel — Destinations",
-         components: ["DestinationCard", "DestinationPicker"],
+         components: [
+            "DestinationCard",
+            "DestinationPicker",
+            "DestinationCarousel",
+         ],
          notes: [
-            "Use DestinationPicker (NOT Stack or Card) when presenting multiple destination options.",
-            "Always wrap DestinationCard items inside a DestinationPicker.",
+            "Use DestinationCarousel when presenting multiple selectable destination options.",
+            "Use DestinationPicker only as a fallback when a static grid is explicitly better than a carousel.",
+            "Always wrap DestinationCard items inside DestinationCarousel or DestinationPicker.",
             "Each DestinationCard must have a unique 'accion' that identifies the chosen destination.",
             "Keep 'narrativa' evocative (1-2 sentences). Keep 'diferencial' specific to this traveler.",
+         ],
+      },
+      {
+         name: "Travel — Itineraries",
+         components: ["ItineraryPreview", "ItineraryStop"],
+         notes: [
+            "Use ItineraryPreview in Phase 6 when showing the proposed itinerary.",
+            "Use ItineraryStop items inside ItineraryPreview.stops in logical visit order.",
+            "Keep duration and coherence grounded in database results and Phase 6 rules.",
          ],
       },
    ],
@@ -107,8 +236,8 @@ export const travelChatLibrary = createLibrary({
 
 export const travelPromptOptions = {
    examples: [
-      `root = Card([picker])
-picker = DestinationPicker(
+      `root = Card([carousel])
+carousel = DestinationCarousel(
    "Tus dos opciones perfectas",
    "Basado en tu perfil, aquí tienes los destinos que mejor encajan:",
    [campeche, merida]
