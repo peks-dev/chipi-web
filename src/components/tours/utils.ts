@@ -49,6 +49,10 @@ export function convertFromUsd(amountUsd: number, currency: DisplayCurrency) {
    return Math.round(amountUsd * EXCHANGE_RATES[currency]);
 }
 
+export function convertToUsd(amount: number, currency: DisplayCurrency) {
+   return amount / EXCHANGE_RATES[currency];
+}
+
 export function formatPrice(
    amountUsd: number,
    currency: DisplayCurrency,

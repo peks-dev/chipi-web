@@ -2,7 +2,12 @@
 
 import { Button } from "@/components/layout/Button";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { formatDuration, formatPrice } from "./utils";
+import {
+   convertFromUsd,
+   convertToUsd,
+   formatCurrency,
+   formatDuration,
+} from "./utils";
 import type {
    DisplayCurrency,
    TourFilterOption,
@@ -188,18 +193,27 @@ function FiltersContent({
                      {dictionary.toursPage.filterPanel.price}
                   </span>
                   <p className="text-sm font-semibold text-button">
-                     {formatPrice(maxBudget, currency, locale)}
+                     {formatCurrency(
+                        convertFromUsd(maxBudget, currency),
+                        locale,
+                        currency,
+                     )}
                   </p>
                </div>
 
                <input
                   type="range"
-                  min={budgetBounds.min}
-                  max={budgetBounds.max}
-                  step={50}
-                  value={maxBudget}
+                  min={convertFromUsd(budgetBounds.min, currency)}
+                  max={convertFromUsd(budgetBounds.max, currency)}
+                  step={1}
+                  value={convertFromUsd(maxBudget, currency)}
                   onChange={(event) =>
-                     onBudgetChange(Number(event.currentTarget.value))
+                     onBudgetChange(
+                        convertToUsd(
+                           Number(event.currentTarget.value),
+                           currency,
+                        ),
+                     )
                   }
                   className="w-full accent-button"
                />
