@@ -19,15 +19,15 @@ import {
    X,
 } from "lucide-react";
 import {
-   formatCurrency,
    formatDuration,
+   formatPrice,
    getPrivateTotalUsd,
    getTourAccent,
    hasPrivatePricing,
    hasSharedPricing,
    humanizeLabel,
 } from "./utils";
-import type { TourDiscoveryItem } from "./types";
+import type { DisplayCurrency, TourDiscoveryItem } from "./types";
 import { TourPriceCalculator } from "./TourPriceCalculator";
 import { useLocale } from "@/i18n/LocaleProvider";
 
@@ -49,6 +49,7 @@ const TourDestinationsMap = dynamic(
 interface TourDetailModalProps {
    tour: TourDiscoveryItem | null;
    isOpen: boolean;
+   currency: DisplayCurrency;
    onClose: () => void;
    onShare: () => void;
    shareFeedback: string | null;
@@ -246,6 +247,7 @@ function TourImageGallery({
 export function TourDetailModal({
    tour,
    isOpen,
+   currency,
    onClose,
    onShare,
    shareFeedback,
@@ -532,16 +534,17 @@ export function TourDetailModal({
                         <TourPriceCalculator
                            prices={tour.groupPricesUsd}
                            childPriceUsd={tour.childPriceUsd}
+                           currency={currency}
                            adults={adults}
                            childCount={childCount}
                            onAdultsChange={setAdults}
                            onChildCountChange={setChildCount}
                         />
                      </div>
-                  ) : tour.basePriceMxn !== null ? (
+                  ) : tour.basePriceUsd !== null ? (
                      <div className="mt-4 flex items-baseline gap-2">
                         <p className="text-3xl font-semibold">
-                           {formatCurrency(tour.basePriceMxn, locale, "MXN")}
+                           {formatPrice(tour.basePriceUsd, currency, locale)}
                         </p>
                         <span className="text-sm text-foreground/55">
                            {detailLabels.perPerson}
@@ -613,9 +616,9 @@ export function TourDetailModal({
                   </p>
                   <p className="mt-1 text-3xl font-semibold">
                      {showPrivateTotal
-                        ? formatCurrency(privateTotal, locale, "USD")
-                        : tour.basePriceMxn !== null
-                          ? formatCurrency(tour.basePriceMxn, locale, "MXN")
+                        ? formatPrice(privateTotal, currency, locale)
+                        : tour.basePriceUsd !== null
+                          ? formatPrice(tour.basePriceUsd, currency, locale)
                           : "—"}
                   </p>
                </div>

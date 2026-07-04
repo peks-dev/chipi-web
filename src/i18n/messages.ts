@@ -177,13 +177,14 @@ navbar: {
          description:
             "Explore chipi-chipi's experience catalog and filter by what matters most to you.",
          activeTours: "active tours",
-         budgetRange: "Budgets between ${min} and ${max}",
+         budgetRange: "Budgets between {min} and {max}",
          departure: "Departure from Mérida",
          sort: "Sort",
          filters: "Filters",
          resultSummary: "{count} tours",
          filtersSummary: "{count} filters",
          searchPlaceholder: "Search tour or destination",
+         currencyToggle: "Change currency",
          sortOptions: {
             recommended: "Recommended",
             priceAsc: "Price ↑",
@@ -357,7 +358,7 @@ terms: {
                 {
                    title: "IV. Pricing and Payments",
                    paragraphs: [
-                      "Prices displayed on the website are real and per person. Shared tours are priced in Mexican pesos (MXN); private tours are priced in US dollars (USD) and vary with group size.",
+                      "Prices displayed on the website are real, per person, and set in US dollars (USD). Private tour prices vary with group size. Amounts shown in other currencies, such as Mexican pesos (MXN), are reference conversions at our business exchange rate.",
                       "No discounts are offered for senior citizens or other groups.",
                       "Payment methods accepted: Cash, PayPal, and MercadoPago.",
                       "For transport services, a 10% deposit is required to secure the reservation.",
@@ -720,13 +721,14 @@ navbar: {
          description:
             "Explora el catálogo de experiencias de chipi-chipi y filtra por lo que más te interesa.",
          activeTours: "tours activos",
-         budgetRange: "Presupuestos entre ${min} y ${max}",
+         budgetRange: "Presupuestos entre {min} y {max}",
          departure: "Salida desde Mérida",
          sort: "Ordenar",
          filters: "Filtros",
          resultSummary: "{count} tours",
          filtersSummary: "{count} filtros",
          searchPlaceholder: "Buscar tour o destino",
+         currencyToggle: "Cambiar divisa",
          sortOptions: {
             recommended: "Recomendados",
             priceAsc: "Precio ↑",
@@ -899,7 +901,7 @@ terms: {
                 {
                    title: "IV. Precios y Pagos",
                    paragraphs: [
-                      "Los precios mostrados en el sitio web son reales y por persona. Los tours compartidos se cotizan en pesos mexicanos (MXN); los tours privados se cotizan en dólares estadounidenses (USD) y varían según el tamaño del grupo.",
+                      "Los precios mostrados en el sitio web son reales, por persona y están fijados en dólares estadounidenses (USD). Los precios de tours privados varían según el tamaño del grupo. Los montos mostrados en otras divisas, como pesos mexicanos (MXN), son conversiones de referencia según nuestro tipo de cambio.",
                       "No se ofrecen descuentos para personas mayores u otros grupos.",
                       "Métodos de pago aceptados: Efectivo, PayPal y MercadoPago.",
                       "Para servicios de transporte, se requiere un anticipo del 10% para garantizar la reservación.",

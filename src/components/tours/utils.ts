@@ -1,5 +1,6 @@
-import { TOUR_DESTINATION_COLORS } from "./constants";
+import { EXCHANGE_RATES, TOUR_DESTINATION_COLORS } from "./constants";
 import type {
+   DisplayCurrency,
    TourClusterSummary,
    TourDiscoveryItem,
    TourDestination,
@@ -29,16 +30,10 @@ export function getTourIntensityOptions(locale: Locale): TourIntensityOption[] {
    }));
 }
 
-export type TourCurrency = "MXN" | "USD";
-
-// Approximate rate used ONLY to compare/sort/filter mixed-currency tours.
-// Never shown to the user as a converted price.
-export const USD_TO_MXN_RATE = 18;
-
 export function formatCurrency(
    value: number,
    locale: Locale,
-   currency: TourCurrency = "MXN",
+   currency: DisplayCurrency = "USD",
 ) {
    const formatted = new Intl.NumberFormat(locale === "es" ? "es-MX" : "en-US", {
       style: "currency",
@@ -48,6 +43,18 @@ export function formatCurrency(
    }).format(value);
 
    return `${formatted} ${currency}`;
+}
+
+export function convertFromUsd(amountUsd: number, currency: DisplayCurrency) {
+   return Math.round(amountUsd * EXCHANGE_RATES[currency]);
+}
+
+export function formatPrice(
+   amountUsd: number,
+   currency: DisplayCurrency,
+   locale: Locale,
+) {
+   return formatCurrency(convertFromUsd(amountUsd, currency), locale, currency);
 }
 
 export function getMinGroupPriceUsd(
@@ -73,15 +80,13 @@ export function getUsdTierPrice(
    return prices[key] ?? null;
 }
 
-export function getMinPrice(
-   tour: TourDiscoveryItem,
-): { amount: number; currency: TourCurrency } | null {
-   if (tour.basePriceMxn !== null && tour.basePriceMxn > 0) {
-      return { amount: tour.basePriceMxn, currency: "MXN" };
-   }
+export function getMinPriceUsd(tour: TourDiscoveryItem): number | null {
+   const candidates = [
+      tour.basePriceUsd,
+      getMinGroupPriceUsd(tour.groupPricesUsd),
+   ].filter((price): price is number => price !== null && price > 0);
 
-   const minUsd = getMinGroupPriceUsd(tour.groupPricesUsd);
-   return minUsd !== null ? { amount: minUsd, currency: "USD" } : null;
+   return candidates.length > 0 ? Math.min(...candidates) : null;
 }
 
 export function getPrivateTotalUsd(
@@ -97,18 +102,6 @@ export function getPrivateTotalUsd(
    }
 
    return adults * perPerson + childCount * (childPriceUsd ?? perPerson);
-}
-
-export function getComparablePriceMxn(tour: TourDiscoveryItem) {
-   const minPrice = getMinPrice(tour);
-
-   if (!minPrice) {
-      return 0;
-   }
-
-   return minPrice.currency === "USD"
-      ? minPrice.amount * USD_TO_MXN_RATE
-      : minPrice.amount;
 }
 
 export function hasSharedPricing(tour: TourDiscoveryItem) {
@@ -257,7 +250,7 @@ export function getFilterMatchScore(
 
    if (maxBudget < maxBudgetBound) {
       score +=
-         Math.max(0, maxBudgetBound - getComparablePriceMxn(tour)) /
+         Math.max(0, maxBudgetBound - (getMinPriceUsd(tour) ?? 0)) /
          maxBudgetBound;
    }
 

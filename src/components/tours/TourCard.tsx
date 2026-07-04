@@ -2,20 +2,21 @@
 
 import { ArrowRight, Clock3, Lock, MapPinned, Users, Wallet } from "lucide-react";
 import {
-   formatCurrency,
    formatDuration,
+   formatPrice,
    getIntensityMeta,
-   getMinPrice,
+   getMinPriceUsd,
    getTourAccent,
    getTourCategoryTags,
    hasPrivatePricing,
    hasSharedPricing,
 } from "./utils";
-import type { TourDiscoveryItem } from "./types";
+import type { DisplayCurrency, TourDiscoveryItem } from "./types";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 interface TourCardProps {
    tour: TourDiscoveryItem;
+   currency: DisplayCurrency;
    onOpen: () => void;
 }
 
@@ -44,12 +45,12 @@ function IntensityDots({
    );
 }
 
-export function TourCard({ tour, onOpen }: TourCardProps) {
+export function TourCard({ tour, currency, onOpen }: TourCardProps) {
    const { locale, dictionary } = useLocale();
    const accent = getTourAccent(tour, locale);
    const intensity = getIntensityMeta(tour.intensity, locale);
    const tags = getTourCategoryTags(tour, locale);
-   const minPrice = getMinPrice(tour);
+   const minPriceUsd = getMinPriceUsd(tour);
 
    // Obtener la imagen del destino principal
    const primaryDestination = tour.destinations.find((d) => d.isPrimary);
@@ -173,12 +174,8 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
                <Wallet className="h-4 w-4 text-foreground/45" />
                <div className="text-center">
                   <p className="text-sm font-semibold">
-                     {minPrice
-                        ? formatCurrency(
-                             minPrice.amount,
-                             locale,
-                             minPrice.currency,
-                          )
+                     {minPriceUsd !== null
+                        ? formatPrice(minPriceUsd, currency, locale)
                         : "—"}
                   </p>
                   <p className="text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">

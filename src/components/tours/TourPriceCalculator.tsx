@@ -1,7 +1,8 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { formatCurrency, getUsdTierPrice } from "./utils";
+import { formatPrice, getUsdTierPrice } from "./utils";
+import type { DisplayCurrency } from "./types";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 const MAX_ADULTS = 15;
@@ -10,6 +11,7 @@ const MAX_CHILDREN = 10;
 interface TourPriceCalculatorProps {
    prices: Record<string, number>;
    childPriceUsd: number | null;
+   currency: DisplayCurrency;
    adults: number;
    childCount: number;
    onAdultsChange: (value: number) => void;
@@ -91,6 +93,7 @@ function CounterRow({
 export function TourPriceCalculator({
    prices,
    childPriceUsd,
+   currency,
    adults,
    childCount,
    onAdultsChange,
@@ -110,7 +113,7 @@ export function TourPriceCalculator({
             label={labels.calculator.adults}
             hint={
                perPerson !== null
-                  ? `${formatCurrency(perPerson, locale, "USD")} ${labels.perPerson}`
+                  ? `${formatPrice(perPerson, currency, locale)} ${labels.perPerson}`
                   : null
             }
             value={adults}
@@ -124,7 +127,7 @@ export function TourPriceCalculator({
          {childPriceUsd !== null ? (
             <CounterRow
                label={labels.calculator.children}
-               hint={`${formatCurrency(childPriceUsd, locale, "USD")} ${labels.calculator.childPrice}`}
+               hint={`${formatPrice(childPriceUsd, currency, locale)} ${labels.calculator.childPrice}`}
                value={childCount}
                min={0}
                max={MAX_CHILDREN}

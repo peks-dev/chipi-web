@@ -6,7 +6,7 @@ import {
    translateExperience,
    translateTourListItem,
 } from "@/i18n/db";
-import { getComparablePriceMxn, getTourIntensityOptions } from "./utils";
+import { getMinPriceUsd, getTourIntensityOptions } from "./utils";
 import type {
    TourClusterSummary,
    TourDestination,
@@ -29,7 +29,7 @@ interface TourRow {
    incluye_en: string[] | null;
    no_incluye: string[] | null;
    no_incluye_en: string[] | null;
-   costo_base_mxn: number | string | null;
+   costo_base_usd: number | string | null;
    tipo: TourPricingType | null;
    precio_nino_usd: number | string | null;
    precios_grupo_usd: Record<string, number | string> | null;
@@ -148,7 +148,7 @@ export const getToursDiscoveryData = cache(
          supabase
             .from("tours")
             .select(
-               "id,nombre,puede_ser_compartido,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_mxn,tipo,precio_nino_usd,precios_grupo_usd,incluye_compartido,incluye_compartido_en,no_incluye_compartido,no_incluye_compartido_en",
+               "id,nombre,puede_ser_compartido,experiencia_dominante,intensidad_promedio,duracion_horas,descripcion_corta,descripcion_corta_en,incluye,incluye_en,no_incluye,no_incluye_en,costo_base_usd,tipo,precio_nino_usd,precios_grupo_usd,incluye_compartido,incluye_compartido_en,no_incluye_compartido,no_incluye_compartido_en",
             )
             .eq("activo", true)
             .order("nombre", { ascending: true }),
@@ -294,7 +294,7 @@ export const getToursDiscoveryData = cache(
                         : tour.descripcion_corta,
                   shortDescriptionFallback: tour.descripcion_corta,
                   pricingType: tour.tipo,
-                  basePriceMxn: toNullableNumber(tour.costo_base_mxn),
+                  basePriceUsd: toNullableNumber(tour.costo_base_usd),
                   groupPricesUsd: normalizeGroupPrices(tour.precios_grupo_usd),
                   childPriceUsd: toNullableNumber(tour.precio_nino_usd),
                   includes: localizeTourList(
@@ -357,7 +357,7 @@ export const getToursDiscoveryData = cache(
          );
 
          const durationValues = tours.map((tour) => tour.durationHours);
-         const budgetValues = tours.map((tour) => getComparablePriceMxn(tour));
+         const budgetValues = tours.map((tour) => getMinPriceUsd(tour) ?? 0);
 
          return {
             tours,

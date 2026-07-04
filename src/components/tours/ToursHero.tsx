@@ -1,15 +1,19 @@
 import { useLocale } from "@/i18n/LocaleProvider";
+import { formatPrice } from "./utils";
+import type { DisplayCurrency } from "./types";
 
 interface ToursHeroProps {
    totalTours: number;
    minBudget: number;
    maxBudget: number;
+   currency: DisplayCurrency;
 }
 
 export function ToursHero({
    totalTours,
    minBudget,
    maxBudget,
+   currency,
 }: ToursHeroProps) {
    const { locale, dictionary } = useLocale();
 
@@ -49,18 +53,8 @@ export function ToursHero({
                   <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
                   <span>
                      {dictionary.toursPage.budgetRange
-                        .replace(
-                           "{min}",
-                           minBudget.toLocaleString(
-                              locale === "es" ? "es-MX" : "en-US",
-                           ),
-                        )
-                        .replace(
-                           "{max}",
-                           maxBudget.toLocaleString(
-                              locale === "es" ? "es-MX" : "en-US",
-                           ),
-                        )}
+                        .replace("{min}", formatPrice(minBudget, currency, locale))
+                        .replace("{max}", formatPrice(maxBudget, currency, locale))}
                   </span>
                </li>
                <li

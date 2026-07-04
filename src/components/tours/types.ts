@@ -26,6 +26,8 @@ export interface TourDestination {
 
 export type TourPricingType = "compartido" | "privado" | "ambos";
 
+export type DisplayCurrency = "USD" | "MXN";
+
 export interface TourDiscoveryItem {
    id: string;
    name: string;
@@ -36,7 +38,7 @@ export interface TourDiscoveryItem {
    shortDescription: string;
    shortDescriptionFallback: string;
    pricingType: TourPricingType | null;
-   basePriceMxn: number | null;
+   basePriceUsd: number | null;
    groupPricesUsd: Record<string, number> | null;
    childPriceUsd: number | null;
    includes: string[];
