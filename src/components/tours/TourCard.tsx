@@ -1,12 +1,15 @@
 "use client";
 
-import { ArrowRight, Clock3, MapPinned, Users, Wallet } from "lucide-react";
+import { ArrowRight, Clock3, Lock, MapPinned, Users, Wallet } from "lucide-react";
 import {
    formatCurrency,
    formatDuration,
    getIntensityMeta,
+   getMinPrice,
    getTourAccent,
    getTourCategoryTags,
+   hasPrivatePricing,
+   hasSharedPricing,
 } from "./utils";
 import type { TourDiscoveryItem } from "./types";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -46,6 +49,7 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
    const accent = getTourAccent(tour, locale);
    const intensity = getIntensityMeta(tour.intensity, locale);
    const tags = getTourCategoryTags(tour, locale);
+   const minPrice = getMinPrice(tour);
 
    // Obtener la imagen del destino principal
    const primaryDestination = tour.destinations.find((d) => d.isPrimary);
@@ -118,10 +122,16 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
                   >
                      {accent.typeLabel}
                   </span>
-                  {tour.canBeShared ? (
+                  {hasSharedPricing(tour) ? (
                      <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/68 backdrop-blur-sm">
                         <Users className="h-3.5 w-3.5" />
                         {dictionary.toursPage.card.sharedOption}
+                     </span>
+                  ) : null}
+                  {hasPrivatePricing(tour) ? (
+                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/68 backdrop-blur-sm">
+                        <Lock className="h-3.5 w-3.5" />
+                        {dictionary.toursPage.card.privateOption}
                      </span>
                   ) : null}
                </div>
@@ -163,7 +173,13 @@ export function TourCard({ tour, onOpen }: TourCardProps) {
                <Wallet className="h-4 w-4 text-foreground/45" />
                <div className="text-center">
                   <p className="text-sm font-semibold">
-                     {formatCurrency(tour.basePriceMxn, locale)}
+                     {minPrice
+                        ? formatCurrency(
+                             minPrice.amount,
+                             locale,
+                             minPrice.currency,
+                          )
+                        : "—"}
                   </p>
                   <p className="text-[0.62rem] uppercase tracking-[0.2em] text-foreground/42">
                      {dictionary.toursPage.card.from}

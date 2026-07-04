@@ -210,6 +210,7 @@ navbar: {
             from: "from",
             viewTour: "View tour",
             sharedOption: "Shared option",
+            privateOption: "Private tour",
          },
          detail: {
             close: "Close tour detail",
@@ -221,7 +222,6 @@ navbar: {
             includes: "What's included",
             excludes: "What's not included",
             price: "Price",
-            basePrice: "Base price",
             shareTour: "Share tour",
             copiedLink: "Link copied",
             shareFailed: "Could not share",
@@ -231,8 +231,24 @@ navbar: {
             shareTextFallback: "Take a look at this chipi-chipi tour",
             previousImage: "View previous image",
             nextImage: "View next image",
-            sharedOption: "Shared option",
-            sharedOptionDescription: "Can be shared tour.",
+            modalityShared: "Shared",
+            modalityPrivate: "Private",
+            modalitySharedDescription:
+               "Join other travelers. Fixed price per person.",
+            modalityPrivateDescription:
+               "Just your group. Price per person depends on group size.",
+            perPerson: "per person",
+            total: "Total",
+            traveler: "traveler",
+            travelers: "travelers",
+            calculator: {
+               title: "Calculate your group price",
+               adults: "Adults",
+               children: "Children",
+               childPrice: "per child",
+               decrease: "Decrease",
+               increase: "Increase",
+            },
          },
          quickFilters: {
             sharedOption: "Shared option",
@@ -341,7 +357,7 @@ terms: {
                 {
                    title: "IV. Pricing and Payments",
                    paragraphs: [
-                      "Prices displayed on the website are real and in Mexican pesos (MXN). Prices are per person.",
+                      "Prices displayed on the website are real and per person. Shared tours are priced in Mexican pesos (MXN); private tours are priced in US dollars (USD) and vary with group size.",
                       "No discounts are offered for senior citizens or other groups.",
                       "Payment methods accepted: Cash, PayPal, and MercadoPago.",
                       "For transport services, a 10% deposit is required to secure the reservation.",
@@ -737,6 +753,7 @@ navbar: {
             from: "desde",
             viewTour: "Ver tour",
             sharedOption: "Opción compartida",
+            privateOption: "Tour privado",
          },
          detail: {
             close: "Cerrar detalle del tour",
@@ -748,7 +765,6 @@ navbar: {
             includes: "Qué incluye",
             excludes: "Qué no incluye",
             price: "Precio",
-            basePrice: "Precio base",
             shareTour: "Compartir tour",
             copiedLink: "Link copiado",
             shareFailed: "No se pudo compartir",
@@ -758,8 +774,24 @@ navbar: {
             shareTextFallback: "Mira este tour de chipi-chipi",
             previousImage: "Ver imagen anterior",
             nextImage: "Ver imagen siguiente",
-            sharedOption: "Opción compartida",
-            sharedOptionDescription: "Puede ser tour compartido.",
+            modalityShared: "Compartido",
+            modalityPrivate: "Privado",
+            modalitySharedDescription:
+               "Únete a otros viajeros. Precio fijo por persona.",
+            modalityPrivateDescription:
+               "Solo tu grupo. El precio por persona depende del tamaño del grupo.",
+            perPerson: "por persona",
+            total: "Total",
+            traveler: "viajero",
+            travelers: "viajeros",
+            calculator: {
+               title: "Calcula el precio de tu grupo",
+               adults: "Adultos",
+               children: "Niños",
+               childPrice: "por niño",
+               decrease: "Disminuir",
+               increase: "Aumentar",
+            },
          },
          quickFilters: {
             sharedOption: "Opción compartida",
@@ -867,7 +899,7 @@ terms: {
                 {
                    title: "IV. Precios y Pagos",
                    paragraphs: [
-                      "Los precios mostrados en el sitio web son reales y están en pesos mexicanos (MXN). Los precios son por persona.",
+                      "Los precios mostrados en el sitio web son reales y por persona. Los tours compartidos se cotizan en pesos mexicanos (MXN); los tours privados se cotizan en dólares estadounidenses (USD) y varían según el tamaño del grupo.",
                       "No se ofrecen descuentos para personas mayores u otros grupos.",
                       "Métodos de pago aceptados: Efectivo, PayPal y MercadoPago.",
                       "Para servicios de transporte, se requiere un anticipo del 10% para garantizar la reservación.",

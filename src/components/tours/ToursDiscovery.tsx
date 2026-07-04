@@ -17,7 +17,12 @@ import { TourDetailModal } from "./TourDetailModal";
 import { ToursFilters } from "./ToursFilters";
 import { ToursHero } from "./ToursHero";
 import { ToursSortBar } from "./ToursSortBar";
-import { getFilterMatchScore, getTourSearchText } from "./utils";
+import {
+   getComparablePriceMxn,
+   getFilterMatchScore,
+   getTourSearchText,
+   hasSharedPricing,
+} from "./utils";
 import type { ToursDiscoveryData } from "./types";
 import { useLocale } from "@/i18n/LocaleProvider";
 
@@ -270,11 +275,11 @@ export function ToursDiscovery({
                return false;
             }
 
-            if (tour.basePriceMxn > maxBudget) {
+            if (getComparablePriceMxn(tour) > maxBudget) {
                return false;
             }
 
-            if (sharedOnly && !tour.canBeShared) {
+            if (sharedOnly && !hasSharedPricing(tour)) {
                return false;
             }
 
@@ -289,11 +294,17 @@ export function ToursDiscovery({
             const rightTour = right.tour;
 
             if (sortMode === "price-asc") {
-               return leftTour.basePriceMxn - rightTour.basePriceMxn;
+               return (
+                  getComparablePriceMxn(leftTour) -
+                  getComparablePriceMxn(rightTour)
+               );
             }
 
             if (sortMode === "price-desc") {
-               return rightTour.basePriceMxn - leftTour.basePriceMxn;
+               return (
+                  getComparablePriceMxn(rightTour) -
+                  getComparablePriceMxn(leftTour)
+               );
             }
 
             if (sortMode === "duration-asc") {
@@ -327,8 +338,11 @@ export function ToursDiscovery({
                return leftTour.intensity - rightTour.intensity;
             }
 
-            if (leftTour.basePriceMxn !== rightTour.basePriceMxn) {
-               return leftTour.basePriceMxn - rightTour.basePriceMxn;
+            const leftPrice = getComparablePriceMxn(leftTour);
+            const rightPrice = getComparablePriceMxn(rightTour);
+
+            if (leftPrice !== rightPrice) {
+               return leftPrice - rightPrice;
             }
 
             return leftTour.name.localeCompare(rightTour.name, locale === "es" ? "es-MX" : "en-US");
