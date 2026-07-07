@@ -11,15 +11,20 @@
 }
 /* ================================================
    Tokens — Light mode (default)
-   Dominante: café · región yucateca
+   Dominante: rosa/lavanda · logo flamenco
    ================================================ */
 :root {
-   --background: #f7ede0; /* crema café — tono chukum/henequén */
-   --background-top: #fdf6ec; /* crema suave para navbar/cards */
-   --foreground: #3a1e0c; /* espresso — texto principal */
-   --button: #7a4a2a; /* café medio — CTA principal */
-   --surface: #faf3e8; /* superficie cálida */
-   --border: #d4b896; /* café claro — separadores */
+   --background: #f6ecf7; /* lavanda pálida — fondo de página */
+   --background-top: #fdf9fd; /* casi blanco lavanda — navbar/cards */
+   --foreground: #431a35; /* ciruela oscura — texto principal */
+   --muted: #7d5a72; /* ciruela apagada — texto secundario */
+   --button: #fe5d9f; /* rose-kiss — CTA principal (marca) */
+   --button-text: #ffffff; /* texto sobre CTA */
+   --accent: #f686bd; /* pink-carnation — links, hovers, focus */
+   --soft: #f4bbd3; /* soft-blossom — chips, fills suaves */
+   --soft-text: #74284e; /* texto sobre --soft */
+   --surface: #faf3fb; /* superficie intermedia — inputs/paneles */
+   --border: #d6d2d2; /* dust-grey — separadores, disabled */
    /* Destinos — light */
    --cenote: #1bc4d4; /* turquesa cenote */
    --playa: #58b8e0; /* azul caribe */
@@ -35,12 +40,17 @@
    ================================================ */
 @media (prefers-color-scheme: dark) {
    :root:not(.light) {
-      --background: #1e1208; /* espresso negro */
-      --background-top: #2c1e12; /* café oscuro */
-      --foreground: #f0d9b5; /* crema cálida */
-      --button: #c4905a; /* café dorado */
-      --surface: #261810; /* café profundo */
-      --border: #5a3820; /* café medio */
+      --background: #1e1120; /* ciruela profunda */
+      --background-top: #2c1a2e; /* ciruela media */
+      --foreground: #f3e6f2; /* lavanda clara */
+      --muted: #b593ac; /* ciruela desaturada clara */
+      --button: #fe5d9f; /* rose-kiss — marca, fijo */
+      --button-text: #2a0a1b; /* ciruela oscuro — contraste sobre rosa */
+      --accent: #f686bd; /* pink-carnation — fijo */
+      --soft: #472a44; /* shade ciruela — fills suaves */
+      --soft-text: #f4bbd3; /* soft-blossom — texto sobre --soft */
+      --surface: #271627; /* ciruela intermedia */
+      --border: #4a2f4a; /* shade ciruela — separadores */
       /* Destinos — dark (más luminosos para contrastar) */
       --cenote: #35d8e8;
       --playa: #7ccff0;
@@ -56,12 +66,17 @@
    Dark mode EXPLÍCITO
    ================================================ */
 .dark {
-   --background: #1e1208;
-   --background-top: #2c1e12;
-   --foreground: #f0d9b5;
-   --button: #c4905a;
-   --surface: #261810;
-   --border: #5a3820;
+   --background: #1e1120;
+   --background-top: #2c1a2e;
+   --foreground: #f3e6f2;
+   --muted: #b593ac;
+   --button: #fe5d9f;
+   --button-text: #2a0a1b;
+   --accent: #f686bd;
+   --soft: #472a44;
+   --soft-text: #f4bbd3;
+   --surface: #271627;
+   --border: #4a2f4a;
    --cenote: #35d8e8;
    --playa: #7ccff0;
    --ruinas: #e0bb55;
@@ -75,12 +90,17 @@
    Light mode EXPLÍCITO
    ================================================ */
 .light {
-   --background: #f7ede0;
-   --background-top: #fdf6ec;
-   --foreground: #3a1e0c;
-   --button: #7a4a2a;
-   --surface: #faf3e8;
-   --border: #d4b896;
+   --background: #f6ecf7;
+   --background-top: #fdf9fd;
+   --foreground: #431a35;
+   --muted: #7d5a72;
+   --button: #fe5d9f;
+   --button-text: #ffffff;
+   --accent: #f686bd;
+   --soft: #f4bbd3;
+   --soft-text: #74284e;
+   --surface: #faf3fb;
+   --border: #d6d2d2;
    --cenote: #1bc4d4;
    --playa: #58b8e0;
    --ruinas: #c9a235;
@@ -97,7 +117,12 @@
    --color-background: var(--background);
    --color-background-top: var(--background-top);
    --color-foreground: var(--foreground);
+   --color-muted: var(--muted);
    --color-button: var(--button);
+   --color-button-text: var(--button-text);
+   --color-accent: var(--accent);
+   --color-soft: var(--soft);
+   --color-soft-text: var(--soft-text);
    --color-surface: var(--surface);
    --color-border: var(--border);
    /* Destinos */
