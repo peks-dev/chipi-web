@@ -56,7 +56,7 @@ function FilterChip({
          className={[
             "rounded-full border px-2 py-1 text-left text-xs transition-all",
             active
-               ? "border-button bg-button text-background shadow-[0_10px_25px_rgba(122,74,42,0.18)]"
+               ? "border-button bg-button text-background shadow-[0_10px_25px_rgba(254,93,159,0.25)]"
                : "border-border text-button hover:border-button hover:text-button",
          ].join(" ")}
       >

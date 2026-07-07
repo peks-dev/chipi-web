@@ -54,92 +54,87 @@ export function TourCard({ tour, currency, onOpen }: TourCardProps) {
 
    // Obtener la imagen del destino principal
    const primaryDestination = tour.destinations.find((d) => d.isPrimary);
-   const backgroundImage =
+   const tourImage =
       primaryDestination?.imageUrl && primaryDestination.imageUrl.length > 0
          ? primaryDestination.imageUrl[0]
          : null;
+
+   const typeBadge = (
+      <span
+         className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
+         style={{
+            borderColor: accent.color,
+            color: accent.color,
+            backgroundColor:
+               "color-mix(in srgb, var(--background) 70%, transparent)",
+         }}
+      >
+         {accent.typeLabel}
+      </span>
+   );
+
+   const pricingChips = (
+      <>
+         {hasSharedPricing(tour) ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+               <Users className="h-3.5 w-3.5" />
+               {dictionary.toursPage.card.sharedOption}
+            </span>
+         ) : null}
+         {hasPrivatePricing(tour) ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+               <Lock className="h-3.5 w-3.5" />
+               {dictionary.toursPage.card.privateOption}
+            </span>
+         ) : null}
+      </>
+   );
 
    return (
       <button
          type="button"
          onClick={onOpen}
-         className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-background-top px-3 py-3 text-left transition-all duration-200 hover:-translate-y-1 sm:rounded-[1.75rem]"
+         className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-background-top text-left transition-all duration-200 hover:-translate-y-1 sm:rounded-[1.75rem]"
          style={
             {
                "--accent": accent.color,
-               boxShadow: "0 24px 50px rgba(58,30,12,0.12)",
+               boxShadow: "0 24px 50px rgba(67,26,53,0.12)",
             } as React.CSSProperties
          }
          onMouseEnter={(e) => {
             e.currentTarget.style.boxShadow = `0 24px 50px color-mix(in srgb, ${accent.color} 12%, transparent)`;
          }}
          onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = "0 24px 50px rgba(58,30,12,0.12)";
+            e.currentTarget.style.boxShadow = "0 24px 50px rgba(67,26,53,0.12)";
          }}
       >
-         {backgroundImage && (
-            <div
-               className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl sm:rounded-[1.75rem]"
-               style={{ zIndex: 0 }}
-            >
+         {tourImage && (
+            <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden">
                <div
-                  className="absolute left-0 right-0 top-0 h-[55%]"
+                  className="absolute inset-0 transition-transform duration-300 group-hover:scale-105"
                   style={{
-                     backgroundImage: `url('${backgroundImage}')`,
+                     backgroundImage: `url('${tourImage}')`,
                      backgroundSize: "cover",
-                     backgroundPosition: "center 40%",
-                     maskImage: `linear-gradient(
-                   to bottom,
-                   black 0%,
-                   black 30%,
-                   rgba(0,0,0,0.6) 55%,
-                   rgba(0,0,0,0.15) 80%,
-                   transparent 100%
-                 )`,
-                     WebkitMaskImage: `linear-gradient(
-                   to bottom,
-                   black 0%,
-                   black 30%,
-                   rgba(0,0,0,0.6) 55%,
-                   rgba(0,0,0,0.15) 80%,
-                   transparent 100%
-                 )`,
-                     opacity: 0.65,
+                     backgroundPosition: "center",
                   }}
                />
+               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+               <div className="absolute left-3.5 top-3 z-10 flex flex-wrap gap-1.5">
+                  {pricingChips}
+               </div>
+               <div className="absolute bottom-3 left-3.5 z-10">{typeBadge}</div>
             </div>
          )}
-         <div className="relative z-10 flex flex-col">
-            <div className="flex flex-col items-start">
-               <div className="flex flex-wrap items-center gap-2">
-                  <span
-                     className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
-                     style={{
-                        borderColor: accent.color,
-                        color: accent.color,
-                        backgroundColor:
-                           "color-mix(in srgb, var(--background) 70%, transparent)",
-                     }}
-                  >
-                     {accent.typeLabel}
-                  </span>
-                  {hasSharedPricing(tour) ? (
-                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/68 backdrop-blur-sm">
-                        <Users className="h-3.5 w-3.5" />
-                        {dictionary.toursPage.card.sharedOption}
-                     </span>
-                  ) : null}
-                  {hasPrivatePricing(tour) ? (
-                     <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/72 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/68 backdrop-blur-sm">
-                        <Lock className="h-3.5 w-3.5" />
-                        {dictionary.toursPage.card.privateOption}
-                     </span>
-                  ) : null}
+         <div className="flex flex-col px-3 pt-3">
+            {!tourImage && (
+               <div className="flex flex-wrap items-center gap-2 pb-3">
+                  {typeBadge}
+                  {pricingChips}
                </div>
-               <h2 className="my-3 text-[1.6rem] leading-none sm:text-[1.75rem]">
-                  {tour.name}
-               </h2>
-            </div>
+            )}
+            <h2 className="mb-3 text-[1.6rem] leading-none sm:text-[1.75rem]">
+               {tour.name}
+            </h2>
 
             <p className="line-clamp-3 text-sm leading-6 text-foreground/68 sm:leading-7">
                {tour.shortDescription}
@@ -157,7 +152,7 @@ export function TourCard({ tour, currency, onOpen }: TourCardProps) {
             </div>
          </div>
 
-         <div className="grid grid-cols-3 border-t border-border">
+         <div className="mx-3 mt-auto grid grid-cols-3 border-t border-border">
             <div className="flex flex-col items-center gap-2 py-2">
                <Clock3 className="h-4 w-4 text-foreground/45" />
                <div className="text-center">
@@ -200,7 +195,7 @@ export function TourCard({ tour, currency, onOpen }: TourCardProps) {
 
          {/* Footer card */}
          <div
-            className="flex items-center justify-between gap-3 border-t border-border px-2 pt-2 text-sm text-foreground/62 transition-colors group-hover:text-(--accent)"
+            className="flex items-center justify-between gap-3 border-t border-border px-3 pb-3 pt-2 text-sm text-foreground/62 transition-colors group-hover:text-(--accent)"
             style={{ "--accent": accent.color } as React.CSSProperties}
          >
             <span className="min-w-0 truncate">{tour.dominantExperience}</span>

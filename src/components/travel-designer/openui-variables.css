@@ -1,34 +1,34 @@
 #openui-wrapper.light,
 #openui-wrapper:not(.dark) {
-   --openui-interactive-accent-default: #7a4a2a !important;
-   --openui-interactive-accent-hover: #8c5b3a !important;
-   --openui-interactive-accent-pressed: #6a3a1a !important;
-   --openui-interactive-accent-disabled: #a47a5a !important;
-   --openui-text-neutral-primary: #3a1e0c !important;
-   --openui-text-neutral-secondary: #5a3a2a !important;
-   --openui-text-neutral-tertiary: #8a6a5a !important;
-   --openui-background: #f7ede0 !important;
-   --openui-surface: #faf3e8 !important;
-   --openui-foreground: #3a1e0c !important;
-   --openui-border-default: #d4b896 !important;
-   --openui-border-interactive: #d4b896 !important;
-   --openui-highlight: rgba(122, 74, 42, 0.1) !important;
+   --openui-interactive-accent-default: #fe5d9f !important;
+   --openui-interactive-accent-hover: #fe74ac !important;
+   --openui-interactive-accent-pressed: #e8438b !important;
+   --openui-interactive-accent-disabled: #f4bbd3 !important;
+   --openui-text-neutral-primary: #431a35 !important;
+   --openui-text-neutral-secondary: #7d5a72 !important;
+   --openui-text-neutral-tertiary: #a48a9c !important;
+   --openui-background: #f6ecf7 !important;
+   --openui-surface: #faf3fb !important;
+   --openui-foreground: #431a35 !important;
+   --openui-border-default: #d6d2d2 !important;
+   --openui-border-interactive: #d6d2d2 !important;
+   --openui-highlight: rgba(254, 93, 159, 0.1) !important;
 }
 
 #openui-wrapper.dark {
-   --openui-interactive-accent-default: #c4905a !important;
-   --openui-interactive-accent-hover: #d4a06a !important;
-   --openui-interactive-accent-pressed: #b4804a !important;
-   --openui-interactive-accent-disabled: #e4b08a !important;
-   --openui-text-neutral-primary: #f0d9b5 !important;
-   --openui-text-neutral-secondary: #c0a080 !important;
-   --openui-text-neutral-tertiary: #a09070 !important;
-   --openui-background: #1e1208 !important;
-   --openui-surface: #261810 !important;
-   --openui-foreground: #f0d9b5 !important;
-   --openui-border-default: #5a3820 !important;
-   --openui-border-interactive: #5a3820 !important;
-   --openui-highlight: rgba(196, 144, 90, 0.1) !important;
+   --openui-interactive-accent-default: #fe5d9f !important;
+   --openui-interactive-accent-hover: #fe74ac !important;
+   --openui-interactive-accent-pressed: #e8438b !important;
+   --openui-interactive-accent-disabled: #8a4a68 !important;
+   --openui-text-neutral-primary: #f3e6f2 !important;
+   --openui-text-neutral-secondary: #b593ac !important;
+   --openui-text-neutral-tertiary: #8a6f82 !important;
+   --openui-background: #1e1120 !important;
+   --openui-surface: #271627 !important;
+   --openui-foreground: #f3e6f2 !important;
+   --openui-border-default: #4a2f4a !important;
+   --openui-border-interactive: #4a2f4a !important;
+   --openui-highlight: rgba(246, 134, 189, 0.1) !important;
 }
 
 .openui-card-card {
