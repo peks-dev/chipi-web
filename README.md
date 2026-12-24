@@ -58,7 +58,7 @@ NEXT_PUBLIC_UMAMI_HOST_URL=https://cloud.umami.is
 - **Framework:** Next.js 16 (React 19)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
-- **Maps:** Leaflet + React-Leaflet
+- **Maps:** Leaflet + React-Leaflet, OpenFreeMap basemap (via MapLibre GL, no API key)
 - **AI:** OpenRouter + AI SDK + MCP
 - **Database:** Supabase (PostgreSQL)
 - **Email:** Resend

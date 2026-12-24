@@ -15,3 +15,10 @@
 .map-loader-dot {
    animation: map-loader-dot 1.2s ease-in-out infinite;
 }
+
+/* ================================================
+   Atribución — visible por encima de la barra de filtros
+   ================================================ */
+.map-with-filters .leaflet-bottom {
+   bottom: 3.125rem;
+}
