@@ -7,15 +7,13 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 
-import { useTheme } from "@/components/layout/theme/ThemeProvider";
+import { ThemeBasemap } from "./ThemeBasemap";
 import type { Destination, DestinationType } from "./map.types";
 import {
    MAP_CENTER,
    MAP_ZOOM_DESKTOP,
+   MAP_ZOOM_MAX,
    MAP_ZOOM_MOBILE,
-   TILE_URL_LIGHT,
-   TILE_URL_DARK,
-   TILE_ATTRIBUTION,
    TIPO_COLORS_LIGHT,
    getTipoIconSvg,
 } from "./map.constants";
@@ -199,40 +197,6 @@ function MarkersLayer({
 }
 
 // ─────────────────────────────────────────
-// Tiles reactivos al tema claro/oscuro
-// Leaflet no soporta CSS vars en URLs → swap manual
-// ─────────────────────────────────────────
-
-function ThemeTileLayer() {
-   const map = useMap();
-   const { theme } = useTheme();
-   const tileLayerRef = useRef<L.TileLayer | null>(null);
-
-   useEffect(() => {
-      // Remover tile layer anterior
-      if (tileLayerRef.current) {
-         tileLayerRef.current.remove();
-         tileLayerRef.current = null;
-      }
-
-      // Crear nuevo tile layer según el tema
-      const url = theme === "dark" ? TILE_URL_DARK : TILE_URL_LIGHT;
-      const layer = L.tileLayer(url, { attribution: TILE_ATTRIBUTION });
-      layer.addTo(map);
-      tileLayerRef.current = layer;
-
-      return () => {
-         if (tileLayerRef.current) {
-            tileLayerRef.current.remove();
-            tileLayerRef.current = null;
-         }
-      };
-   }, [map, theme]);
-
-   return null;
-}
-
-// ─────────────────────────────────────────
 // Zoom responsivo
 // ─────────────────────────────────────────
 
@@ -292,11 +256,12 @@ export default function MapLeaflet({
       <MapContainer
          center={MAP_CENTER}
          zoom={MAP_ZOOM_DESKTOP}
-         className="w-full h-full z-0"
+         maxZoom={MAP_ZOOM_MAX}
+         className="map-with-filters w-full h-full z-0"
          zoomControl={false}
-         attributionControl={true}
+         attributionControl={false}
       >
-         <ThemeTileLayer />
+         <ThemeBasemap />
          <ResponsiveZoom />
          <MarkersLayer
             destinations={destinations}

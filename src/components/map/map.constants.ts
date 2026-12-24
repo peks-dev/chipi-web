@@ -86,14 +86,15 @@ export function getTipoIconSvg(tipo: DestinationType): string {
 export const MAP_CENTER: [number, number] = [20.4, -89.5];
 export const MAP_ZOOM_DESKTOP = 8;
 export const MAP_ZOOM_MOBILE = 7;
+// markercluster necesita un zoom máximo; la capa vectorial no define uno
+export const MAP_ZOOM_MAX = 18;
 
-export const TILE_URL_LIGHT =
-   "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-export const TILE_URL_DARK =
-   "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-/** @deprecated Usar TILE_URL_LIGHT o TILE_URL_DARK según el tema */
-export const TILE_URL = TILE_URL_LIGHT;
-export const TILE_ATTRIBUTION =
-   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>';
+// OpenFreeMap: gratuito, sin API key y con uso comercial permitido.
+// La atribución es obligatoria y debe quedar visible en todos los mapas.
+export const MAP_STYLE_URL_LIGHT =
+   "https://tiles.openfreemap.org/styles/liberty";
+export const MAP_STYLE_URL_DARK = "https://tiles.openfreemap.org/styles/dark";
+export const MAP_ATTRIBUTION =
+   '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 export const ALL_TIPOS = Object.keys(TIPO_CSS_VAR) as DestinationType[];

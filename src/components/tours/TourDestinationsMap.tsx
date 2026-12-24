@@ -1,19 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useTheme } from "@/components/layout/theme/ThemeProvider";
+import { ThemeBasemap } from "@/components/map/ThemeBasemap";
 import type { TourDestination } from "./types";
 import { Plus, Minus } from "lucide-react";
-
-const TILE_URL_LIGHT =
-   "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const TILE_URL_DARK =
-   "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const TILE_ATTRIBUTION =
-   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>';
 
 const DESTINATION_MARKER_COLORS: Record<TourDestination["type"], string> = {
    cenote: "#1bc4d4",
@@ -136,13 +129,6 @@ function TourMapMarker({ destination }: { destination: TourDestination }) {
    );
 }
 
-function ThemeAwareTileLayer() {
-    const { theme } = useTheme();
-    const tileUrl = theme === "dark" ? TILE_URL_DARK : TILE_URL_LIGHT;
-
-    return <TileLayer url={tileUrl} attribution={TILE_ATTRIBUTION} />;
-}
-
 function ZoomControls() {
     const map = useMap();
 
@@ -236,7 +222,7 @@ export function TourDestinationsMap({
                keyboard={false}
                scrollWheelZoom={false}
             >
-               <ThemeAwareTileLayer />
+               <ThemeBasemap />
                <ZoomControls />
                <FitTourMapToBounds
                   destinations={mappableDestinations}

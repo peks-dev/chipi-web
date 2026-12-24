@@ -129,7 +129,7 @@ export function MapWrapper({ destinations }: MapWrapperProps) {
          {/* Contador — destinos visibles */}
          {showFilters && (
             <div
-               className="absolute bottom-15 right-3 z-3 px-3 py-1 rounded-full text-xs font-medium shadow"
+               className="absolute bottom-18 right-3 z-3 px-3 py-1 rounded-full text-xs font-medium shadow"
                style={{
                   background: "var(--background-top)",
                   color: "var(--foreground)",

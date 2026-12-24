@@ -8,6 +8,7 @@
 - **GSAP + @gsap/react** — Scroll animations and transitions
 - **Leaflet + React-Leaflet** — Interactive maps
 - **leaflet.markercluster** — Marker clustering for performance
+- **MapLibre GL + maplibre-gl-leaflet** — Vector basemap inside Leaflet (OpenFreeMap, no API key)
 - **OpenUI** — UI Ecosystem (Generative UI + React components)
   - **@openuidev/react-lang** — Generative UI language (streaming, AI component rendering)
   - **@openuidev/react-ui + @openuidev/react-headless** — UI components (chat, modals)
