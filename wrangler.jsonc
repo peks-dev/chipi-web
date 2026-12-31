@@ -26,5 +26,21 @@
   "keep_vars": true,
   "observability": {
     "enabled": true
+  },
+  // `wrangler preview` runs on every branch other than main. Previews don't
+  // inherit bindings or vars, so repeat here the ones the app needs. Secrets are
+  // set apart: npx wrangler preview base-config secret put <NAME>
+  // https://developers.cloudflare.com/workers/previews/configuration/
+  "previews": {
+    "images": {
+      "binding": "IMAGES"
+    },
+    "vars": {
+      "NEXT_PUBLIC_SUPABASE_URL": "https://ysblymllrnrritjkfrvd.supabase.co",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_niVamZBAP_-8iy2PBbe1-w_xSt4kWQq",
+      "OPENROUTER_MODEL": "z-ai/glm-5.3:free",
+      "OPENROUTER_TITLE": "chipi-chipi",
+      "RESEND_FROM_EMAIL": "contacto@chipi-chipi.com"
+    }
   }
 }
