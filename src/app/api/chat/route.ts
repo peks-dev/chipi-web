@@ -208,6 +208,9 @@ export async function POST(req: NextRequest) {
             headers: {
                Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
             },
+            // El valor por defecto ("error") no existe en Cloudflare Workers y
+            // hace fallar el chat
+            redirect: "follow",
          },
       });
 
