@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker connected to this repository in the Cloudflare dashboard.
+  "name": "chipi-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // next/image optimization through Cloudflare Images.
+  // See https://opennext.js.org/cloudflare/howtos/image
+  "images": {
+    "binding": "IMAGES"
+  },
+  // Keep the variables set in the dashboard on every deploy.
+  // Secrets never go in this file.
+  "keep_vars": true,
+  "observability": {
+    "enabled": true
+  }
+}
