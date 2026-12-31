@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
    ChatProvider,
    openAIMessageFormat,
    openAIAdapter,
-   type Message,
+   type ChatLLM,
 } from "@openuidev/react-headless";
 import gsap from "gsap";
 import { WelcomeSection } from "./WelcomeSection";
@@ -23,38 +23,29 @@ function createTravelDesignerSessionId() {
    return `td_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
 
-export default function TravelDesigner() {
-   const { dictionary } = useLocale();
-   const layoutRef = useRef<HTMLDivElement>(null);
-   const sessionIdRef = useRef<string | null>(null);
+function createTravelDesignerLLM(): ChatLLM {
+   const sessionId = createTravelDesignerSessionId();
 
-   if (sessionIdRef.current === null) {
-      sessionIdRef.current = createTravelDesignerSessionId();
-   }
-
-   const processTravelDesignerMessage = useCallback(
-      async ({
-         threadId,
-         messages,
-         abortController,
-      }: {
-         threadId: string;
-         messages: Message[];
-         abortController: AbortController;
-      }) => {
-         return fetch("/api/chat", {
+   return {
+      send: ({ threadId, messages, signal }) =>
+         fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                threadId,
-               travelDesignerSessionId: sessionIdRef.current,
+               travelDesignerSessionId: sessionId,
                messages: openAIMessageFormat.toApi(messages),
             }),
-            signal: abortController.signal,
-         });
-      },
-      [],
-   );
+            signal,
+         }),
+      streamProtocol: openAIAdapter(),
+   };
+}
+
+export default function TravelDesigner() {
+   const { dictionary } = useLocale();
+   const layoutRef = useRef<HTMLDivElement>(null);
+   const [llm] = useState(createTravelDesignerLLM);
 
    useEffect(() => {
       if (!layoutRef.current) return;
@@ -108,12 +99,7 @@ export default function TravelDesigner() {
          <TravelDesignerBetaWarning
             dictionary={dictionary.travelDesigner.betaWarning}
          />
-         <ChatProvider
-            processMessage={processTravelDesignerMessage}
-            streamProtocol={openAIAdapter()}
-            messageFormat={openAIMessageFormat}
-            data-style="openui-wrapper"
-         >
+         <ChatProvider llm={llm}>
             <TravelDesignerExitWarning
                dictionary={dictionary.travelDesigner.exitWarning}
             />

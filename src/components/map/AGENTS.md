@@ -5,8 +5,8 @@ Interactive map of the Yucatan peninsula with destination markers. Leaflet with 
 
 ## Specific Tech Stack
 - **React-Leaflet v5** — React integration for Leaflet
-- **leaflet.markercluster** — Marker clustering for performance
-- **MapLibre GL + @maplibre/maplibre-gl-leaflet** — Renders the vector basemap as a Leaflet layer (needs WebGL)
+- **leaflet.markercluster 2** — Marker clustering for performance. Import `MarkerClusterGroup` from the package (`L.markerClusterGroup` no longer exists); its types come from `@types/leaflet.markercluster` while Leaflet stays on 1.9
+- **MapLibre GL 6 + @maplibre/maplibre-gl-leaflet** — Renders the vector basemap as a Leaflet layer (needs WebGL). `ThemeBasemap` must call `setWorkerUrl()` or the basemap never draws
 
 ## Key Components
 | Component | Responsibility |

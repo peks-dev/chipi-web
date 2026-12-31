@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { join } from "path";
-import { streamText, stepCountIs, tool } from "ai";
+import { streamText, isStepCount, tool } from "ai";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { NextRequest } from "next/server";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
@@ -245,7 +245,7 @@ export async function POST(req: NextRequest) {
 
       const result = streamText({
          model: openrouter(aiModel),
-         system: systemPrompt,
+         instructions: systemPrompt,
          providerOptions: {
             openrouter: {
                reasoning: {
@@ -256,9 +256,9 @@ export async function POST(req: NextRequest) {
          },
          messages,
          tools,
-         experimental_telemetry: telemetry,
-         stopWhen: stepCountIs(10),
-         onFinish: async () => {
+         ...telemetry,
+         stopWhen: isStepCount(10),
+         onEnd: async () => {
             await mcpClient?.close();
          },
       });
@@ -275,7 +275,7 @@ export async function POST(req: NextRequest) {
                      messageCount,
                   },
                   async () => {
-                     for await (const chunk of result.fullStream) {
+                     for await (const chunk of result.stream) {
                         const encoded = chunkToOpenAISSE(chunk, id);
                         if (encoded) controller.enqueue(encoded);
                      }

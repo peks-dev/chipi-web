@@ -1,9 +1,9 @@
 # AGENTS.md — chipi-web
 
 ## Tech Stack
-- **Next.js 16.2.1** — Framework React (SSR/SSG, App Router)
-- **React 19.2.4** — UI library
-- **TypeScript 5** — Typed language
+- **Next.js 16.5.3** — Framework React (SSR/SSG, App Router)
+- **React 19.3.1** — UI library
+- **TypeScript 6** — Typed language
 - **Tailwind CSS v4** — Utility-first CSS
 - **GSAP + @gsap/react** — Scroll animations and transitions
 - **Leaflet + React-Leaflet** — Interactive maps
@@ -16,7 +16,7 @@
 - **@ai-sdk/mcp** — SDK for MCP tools
 - **@openrouter/ai-sdk-provider** — AI Provider (Gemini models, etc.)
 - **Resend** — Email sending
-- **Zod 4.3.6** — Schema validation
+- **Zod 4.6.7** — Schema validation
 - **Lucide React** — Icons
 - **clsx** — Conditional CSS classes
 

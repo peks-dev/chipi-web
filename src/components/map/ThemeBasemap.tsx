@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AttributionControl, useMap } from "react-leaflet";
 import { maplibreGL } from "@maplibre/maplibre-gl-leaflet";
+import { setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useTheme } from "@/components/layout/theme/ThemeProvider";
@@ -11,6 +12,11 @@ import {
    MAP_STYLE_URL_DARK,
    MAP_STYLE_URL_LIGHT,
 } from "./map.constants";
+
+// MapLibre 6 separa el worker del bundle: sin su URL el mapa base no se dibuja
+setWorkerUrl(
+   new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href,
+);
 
 let _webGLSupported: boolean | null = null;
 
