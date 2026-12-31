@@ -17,7 +17,7 @@ const eslintConfig = defineConfig([
   ]),
   {
     rules: {
-      // eslint-plugin-react@7.37.5 (pulled by eslint-config-next@16.2.9)
+      // eslint-plugin-react@7.37.5 (pulled by eslint-config-next@16.5.3)
       // still calls a removed ESLint 10 API while detecting the React version.
       // Keep Next.js and TypeScript linting enabled, but disable react/* until
       // eslint-plugin-react ships ESLint 10 compatibility.

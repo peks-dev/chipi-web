@@ -1,4 +1,4 @@
-import { getTracer, Laminar, observe } from "@lmnr-ai/lmnr";
+import { Laminar, observe, registerAiSdkTelemetry } from "@lmnr-ai/lmnr";
 
 const DISABLED_VALUES = new Set(["0", "false", "off"]);
 
@@ -10,6 +10,12 @@ function isLaminarEnabled() {
    const enabled = process.env.LMNR_ENABLED?.toLowerCase();
    return !DISABLED_VALUES.has(enabled ?? "") && Boolean(process.env.LMNR_PROJECT_API_KEY);
 }
+
+// El AI SDK 7 guarda las integraciones en globalThis y no quita duplicados,
+// así que se registra una sola vez aunque el módulo se vuelva a evaluar
+const globalForLaminar = globalThis as typeof globalThis & {
+   __chipiLaminarTelemetryRegistered?: boolean;
+};
 
 export function initializeLaminar() {
    if (!isLaminarEnabled()) return false;
@@ -24,6 +30,14 @@ export function initializeLaminar() {
             environment: getEnvironmentName(),
          },
       });
+   }
+
+   if (
+      Laminar.initialized() &&
+      !globalForLaminar.__chipiLaminarTelemetryRegistered
+   ) {
+      registerAiSdkTelemetry();
+      globalForLaminar.__chipiLaminarTelemetryRegistered = true;
    }
 
    return Laminar.initialized();
@@ -55,11 +69,23 @@ function getTravelDesignerMetadata({
 export function getTravelDesignerTelemetry(params: TravelDesignerTelemetryParams) {
    if (!initializeLaminar()) return undefined;
 
+   // El AI SDK solo envía a la telemetría las claves de runtimeContext que se
+   // listan en includeRuntimeContext
    return {
-      isEnabled: true,
-      tracer: getTracer(),
-      functionId: "travel-designer.chat",
-      metadata: getTravelDesignerMetadata(params),
+      runtimeContext: getTravelDesignerMetadata(params),
+      telemetry: {
+         functionId: "travel-designer.chat",
+         includeRuntimeContext: {
+            app: true,
+            feature: true,
+            provider: true,
+            model: true,
+            sessionId: true,
+            messageCount: true,
+            environment: true,
+            route: true,
+         },
+      },
    };
 }
 

@@ -1,11 +1,12 @@
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- un import cargaría los tipos del paquete, que son para Leaflet 2
+/// <reference types="leaflet.markercluster" />
 "use client";
 
 import { useEffect, useRef } from "react";
 import { MapContainer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import "leaflet.markercluster";
-import "leaflet.markercluster/dist/MarkerCluster.css";
+import { MarkerClusterGroup as MarkerClusterGroupModule } from "leaflet.markercluster";
 
 import { ThemeBasemap } from "./ThemeBasemap";
 import type { Destination, DestinationType } from "./map.types";
@@ -17,6 +18,11 @@ import {
    TIPO_COLORS_LIGHT,
    getTipoIconSvg,
 } from "./map.constants";
+
+// leaflet.markercluster 2 ya no agrega L.markerClusterGroup y sus tipos son para
+// Leaflet 2. Con Leaflet 1.9 se usan los de @types/leaflet.markercluster.
+const MarkerClusterGroup =
+   MarkerClusterGroupModule as unknown as typeof L.MarkerClusterGroup;
 
 // ─────────────────────────────────────────
 // Icono de marcador individual
@@ -122,7 +128,7 @@ function MarkersLayer({
          clusterRef.current = null;
       }
 
-      const clusterGroup = L.markerClusterGroup({
+      const clusterGroup = new MarkerClusterGroup({
          iconCreateFunction: createClusterIcon,
          showCoverageOnHover: false,
          zoomToBoundsOnClick: true,
