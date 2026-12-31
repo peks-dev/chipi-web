@@ -316,6 +316,7 @@ navbar: {
             cleanChat: "Clean chat",
          },
          thinking: "Thinking...",
+         error: "I couldn't answer right now. Please try again in a few minutes.",
       },
       legal: {
          section: "Legal",
@@ -848,6 +849,7 @@ navbar: {
             cleanChat: "Limpiar chat",
          },
          thinking: "Pensando...",
+         error: "No pude responder en este momento. Inténtalo de nuevo en unos minutos.",
       },
       legal: {
          section: "Legal",

@@ -1,5 +1,4 @@
 import { streamText, isStepCount, tool } from "ai";
-import { createMCPClient } from "@ai-sdk/mcp";
 import { NextRequest } from "next/server";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import {
@@ -8,12 +7,15 @@ import {
 } from "@/components/travel-designer/destination-library-spec";
 import businessRules from "@/components/travel-designer/system-prompt.txt" with { type: "text" };
 import { z } from "zod";
+import { createServerClient } from "@/lib/supabase/server";
+import { createCatalogTools } from "./catalog-tools";
 import { Resend } from "resend";
 import {
    flushLaminar,
    getTravelDesignerTelemetry,
    observeTravelDesignerChat,
 } from "@/lib/observability/laminar";
+import { describeError } from "@/lib/observability/describe-error";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -164,61 +166,56 @@ const systemPrompt = `${businessRules}\n\n${openUIPrompt}`;
 
 const encoder = new TextEncoder();
 
-function chunkToOpenAISSE(chunk: unknown, id: string): Uint8Array | null {
-   const c = chunk as { type: string; text?: string; finishReason?: string };
+function logError(event: string, error: unknown) {
+   console.error(`[travel-designer] ${event}`, describeError(error));
+}
 
-   if (c.type === "text-delta" && c.text != null) {
-      const payload = {
-         id,
-         object: "chat.completion.chunk",
-         choices: [
-            { index: 0, delta: { content: c.text }, finish_reason: null },
-         ],
-      };
-      return encoder.encode(`data: ${JSON.stringify(payload)}\n\n`);
-   }
+// Un espacio o salto de línea pegado junto al secreto invalida la cabecera
+function readSecret(name: string) {
+   return process.env[name]?.trim() || undefined;
+}
 
-   if (c.type === "finish") {
-      const payload = {
-         id,
-         object: "chat.completion.chunk",
-         choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
-      };
-      return encoder.encode(
-         `data: ${JSON.stringify(payload)}\n\ndata: [DONE]\n\n`,
-      );
-   }
+function errorResponse(code: string, status: number) {
+   return Response.json({ error: code }, { status });
+}
 
-   return null;
+function toOpenAISSE(id: string, content: string): Uint8Array {
+   const payload = {
+      id,
+      object: "chat.completion.chunk",
+      choices: [{ index: 0, delta: { content }, finish_reason: null }],
+   };
+   return encoder.encode(`data: ${JSON.stringify(payload)}\n\n`);
+}
+
+function endOfOpenAISSE(id: string): Uint8Array {
+   const payload = {
+      id,
+      object: "chat.completion.chunk",
+      choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+   };
+   return encoder.encode(
+      `data: ${JSON.stringify(payload)}\n\ndata: [DONE]\n\n`,
+   );
 }
 
 export async function POST(req: NextRequest) {
-   let mcpClient: Awaited<ReturnType<typeof createMCPClient>> | undefined;
-   const openrouter = createOpenRouter({
-      apiKey: process.env.OPENROUTER_API_KEY,
-   });
+   const openRouterApiKey = readSecret("OPENROUTER_API_KEY");
+
+   if (!openRouterApiKey) {
+      logError(
+         "Chat unavailable",
+         new Error("OPENROUTER_API_KEY is not configured"),
+      );
+      return errorResponse("chat_unavailable", 503);
+   }
 
    try {
       const { messages, threadId, travelDesignerSessionId } = await req.json();
 
-      mcpClient = await createMCPClient({
-         transport: {
-            type: "http",
-            url: `https://mcp.supabase.com/mcp?project_ref=${process.env.SUPABASE_PROJECT_REF}&read_only=true`,
-            headers: {
-               Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
-            },
-            // El valor por defecto ("error") no existe en Cloudflare Workers y
-            // hace fallar el chat
-            redirect: "follow",
-         },
-      });
-
-      const mcpTools = await mcpClient.tools();
-
-      // Combinar tools de MCP con tools custom (Resend)
+      // Combinar las consultas del catálogo con el envío de correo (Resend)
       const tools = {
-         ...mcpTools,
+         ...createCatalogTools(await createServerClient()),
          send_email: sendEmailTool,
       };
 
@@ -238,6 +235,8 @@ export async function POST(req: NextRequest) {
          sessionId,
          messageCount,
       });
+      const openrouter = createOpenRouter({ apiKey: openRouterApiKey });
+      const abortController = new AbortController();
 
       const result = streamText({
          model: openrouter(aiModel),
@@ -254,14 +253,16 @@ export async function POST(req: NextRequest) {
          tools,
          ...telemetry,
          stopWhen: isStepCount(10),
-         onEnd: async () => {
-            await mcpClient?.close();
-         },
+         abortSignal: abortController.signal,
+         // El fallo se registra una vez al leer el stream. El valor por defecto
+         // imprime el error entero, con la conversación dentro.
+         onError: () => {},
       });
 
       const stream = new ReadableStream({
          async start(controller) {
-            let failed = false;
+            let failure: unknown;
+            let answered = false;
 
             try {
                await observeTravelDesignerChat(
@@ -272,21 +273,47 @@ export async function POST(req: NextRequest) {
                   },
                   async () => {
                      for await (const chunk of result.stream) {
-                        const encoded = chunkToOpenAISSE(chunk, id);
-                        if (encoded) controller.enqueue(encoded);
+                        // El AI SDK entrega los fallos del modelo como un chunk
+                        // más: si se ignora, el visitante recibe una respuesta vacía
+                        if (chunk.type === "error") throw chunk.error;
+
+                        if (chunk.type === "text-delta" && chunk.text) {
+                           controller.enqueue(toOpenAISSE(id, chunk.text));
+                           answered = true;
+                        }
+                     }
+
+                     if (!answered) {
+                        throw new Error("The model finished without any text");
                      }
                   },
                );
+            } catch (error) {
+               failure = error;
+            }
+
+            try {
                await flushLaminar();
             } catch (error) {
-               failed = true;
-               console.error("[travel-designer] Chat stream failed", error);
-               controller.error(error);
-            } finally {
-               if (!failed) {
-                  controller.close();
-               }
+               logError("Telemetry flush failed", error);
             }
+
+            // El visitante detuvo la respuesta o cerró la página
+            if (abortController.signal.aborted) return;
+
+            // Sin el cierre "stop" el navegador sabe que la respuesta falló.
+            // controller.error() no sirve aquí: en Cloudflare Workers cuelga la
+            // petición y llena el registro de errores ajenos al motivo real.
+            if (failure) {
+               logError(`Chat stream failed (${aiModel})`, failure);
+            } else {
+               controller.enqueue(endOfOpenAISSE(id));
+            }
+
+            controller.close();
+         },
+         cancel() {
+            abortController.abort();
          },
       });
 
@@ -297,12 +324,8 @@ export async function POST(req: NextRequest) {
             Connection: "keep-alive",
          },
       });
-   } catch (err) {
-      await mcpClient?.close();
-      const message = err instanceof Error ? err.message : "Unknown error";
-      return new Response(JSON.stringify({ error: message }), {
-         status: 500,
-         headers: { "Content-Type": "application/json" },
-      });
+   } catch (error) {
+      logError("Chat request failed", error);
+      return errorResponse("chat_failed", 500);
    }
 }

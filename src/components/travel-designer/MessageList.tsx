@@ -11,7 +11,7 @@ type FormState = Record<string, unknown>;
 
 export function MessageList() {
    const { dictionary } = useLocale();
-   const { messages, isRunning, processMessage } = useThread();
+   const { messages, isRunning, threadError, processMessage } = useThread();
    const listRef = useRef<HTMLDivElement>(null);
    const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -53,6 +53,7 @@ export function MessageList() {
       lastVisibleMessage?.id,
       lastVisibleMessage?.content,
       isRunning,
+      threadError,
       scrollToBottom,
    ]);
 
@@ -101,6 +102,14 @@ export function MessageList() {
             <div className="self-start rounded-lg border border-border/30 bg-background/50 px-3 py-1.5 text-sm text-foreground/50 animate-pulse">
                {dictionary.travelDesigner.thinking}
             </div>
+         )}
+         {threadError && !isRunning && (
+            <p
+               role="alert"
+               className="self-start rounded-lg border border-border/30 bg-background/50 px-3 py-1.5 text-sm text-foreground/80"
+            >
+               {dictionary.travelDesigner.error}
+            </p>
          )}
          <div ref={bottomRef} aria-hidden="true" />
       </div>
