@@ -47,3 +47,8 @@ CLAUDE.md
 .claude
 .lmnr
 
+
+# cloudflare (OpenNext and Wrangler)
+/.open-next/
+.wrangler
+.dev.vars*

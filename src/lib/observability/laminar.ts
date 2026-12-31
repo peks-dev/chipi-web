@@ -23,6 +23,8 @@ export function initializeLaminar() {
    if (!Laminar.initialized()) {
       Laminar.initialize({
          projectApiKey: process.env.LMNR_PROJECT_API_KEY,
+         // The default gRPC exporter needs an HTTP/2 client, which Cloudflare Workers lack.
+         forceHttp: true,
          metadata: {
             app: "chipi-web",
             environment: getEnvironmentName(),

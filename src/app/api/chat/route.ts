@@ -1,5 +1,3 @@
-import { readFileSync } from "fs";
-import { join } from "path";
 import { streamText, isStepCount, tool } from "ai";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { NextRequest } from "next/server";
@@ -8,6 +6,7 @@ import {
    travelChatLibrary,
    travelPromptOptions,
 } from "@/components/travel-designer/destination-library-spec";
+import businessRules from "@/components/travel-designer/system-prompt.txt" with { type: "text" };
 import { z } from "zod";
 import { Resend } from "resend";
 import {
@@ -157,16 +156,10 @@ const sendEmailTool = tool({
    },
 });
 
-// Reglas de negocio del Travel Designer (secciones 1-9, 11-13)
-const businessRules = readFileSync(
-   join(process.cwd(), "src/components/travel-designer/system-prompt.txt"),
-   "utf-8",
-);
-
 // Prompt de componentes OpenUI generado dinámicamente desde la librería
 const openUIPrompt = travelChatLibrary.prompt(travelPromptOptions);
 
-// Combinar: reglas de negocio + spec de componentes
+// Combinar: reglas de negocio (system-prompt.txt, secciones 1-9, 11-13) + spec de componentes
 const systemPrompt = `${businessRules}\n\n${openUIPrompt}`;
 
 const encoder = new TextEncoder();

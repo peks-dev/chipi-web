@@ -6,13 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload"
   },
   "dependencies": {
     "@ai-sdk/mcp": "^2.0.122",
     "@gsap/react": "^2.1.2",
     "@lmnr-ai/lmnr": "^0.9.14",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "@openuidev/react-headless": "^0.20.8",
     "@openuidev/react-lang": "^1.4.3",
@@ -43,6 +47,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   }
 }
