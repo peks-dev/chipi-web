@@ -13,7 +13,7 @@
   - **@openuidev/react-lang** — Generative UI language (streaming, AI component rendering)
   - **@openuidev/react-ui + @openuidev/react-headless** — UI components (chat, modals)
 - **@supabase/supabase-js + @supabase/ssr** — DB Client (PostgreSQL)
-- **@ai-sdk/mcp** — SDK for MCP tools
+- **ai (AI SDK)** — Chat streaming and tools
 - **@openrouter/ai-sdk-provider** — AI Provider (Gemini models, etc.)
 - **Resend** — Email sending
 - **Zod 4.6.7** — Schema validation

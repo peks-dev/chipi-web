@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
    ChatProvider,
+   EventType,
    openAIMessageFormat,
    openAIAdapter,
    type ChatLLM,
@@ -23,6 +24,21 @@ function createTravelDesignerSessionId() {
    return `td_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
 
+// Si la respuesta termina sin su cierre, el servidor falló o se cortó la conexión.
+// Lanzar el error hace que MessageList avise al visitante.
+const chatStreamProtocol: ChatLLM["streamProtocol"] = {
+   async *parse(response) {
+      let completed = false;
+
+      for await (const event of openAIAdapter().parse(response)) {
+         if (event.type === EventType.TEXT_MESSAGE_END) completed = true;
+         yield event;
+      }
+
+      if (!completed) throw new Error("The chat response was incomplete");
+   },
+};
+
 function createTravelDesignerLLM(): ChatLLM {
    const sessionId = createTravelDesignerSessionId();
 
@@ -38,7 +54,7 @@ function createTravelDesignerLLM(): ChatLLM {
             }),
             signal,
          }),
-      streamProtocol: openAIAdapter(),
+      streamProtocol: chatStreamProtocol,
    };
 }
 

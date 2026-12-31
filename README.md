@@ -26,11 +26,7 @@ Create a `.env.local` file in the project root:
 ```bash
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Supabase MCP (generate PAT at: supabase.com/dashboard/account/tokens)
-SUPABASE_ACCESS_TOKEN=your_access_token
-SUPABASE_PROJECT_REF=your_project_ref
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 
 # OpenRouter
 OPENROUTER_TITLE=your_title
@@ -48,7 +44,7 @@ RESEND_FROM_EMAIL=your_from_email
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
 - **Maps:** Leaflet + React-Leaflet, OpenFreeMap basemap (via MapLibre GL, no API key)
-- **AI:** OpenRouter + AI SDK + MCP
+- **AI:** OpenRouter + AI SDK
 - **Database:** Supabase (PostgreSQL)
 - **Email:** Resend
 

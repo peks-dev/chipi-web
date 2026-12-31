@@ -1,5 +1,6 @@
 import { createServerClient as createServerClientFn, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config';
 
 /**
  * Cliente de Supabase para Server Components
@@ -21,8 +22,8 @@ export async function createServerClient() {
   const cookieStore = await cookies();
 
   return createServerClientFn(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll() {

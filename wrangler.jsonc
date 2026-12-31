@@ -17,11 +17,10 @@
   // Public values only. API keys and tokens go in the dashboard as secrets.
   "vars": {
     "NEXT_PUBLIC_SUPABASE_URL": "https://ysblymllrnrritjkfrvd.supabase.co",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_niVamZBAP_-8iy2PBbe1-w_xSt4kWQq",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_niVamZBAP_-8iy2PBbe1-w_xSt4kWQq",
     "OPENROUTER_MODEL": "z-ai/glm-5.3:free",
     "OPENROUTER_TITLE": "chipi-chipi",
-    "RESEND_FROM_EMAIL": "contacto@chipi-chipi.com",
-    "SUPABASE_PROJECT_REF": "ysblymllrnrritjkfrvd"
+    "RESEND_FROM_EMAIL": "contacto@chipi-chipi.com"
   },
   // Keep any other variable set in the dashboard on every deploy.
   "keep_vars": true,

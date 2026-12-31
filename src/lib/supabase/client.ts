@@ -1,4 +1,5 @@
 import { createBrowserClient as createBrowserClientFn } from '@supabase/ssr';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config';
 
 /**
  * Cliente de Supabase para el navegador (Client Components)
@@ -16,7 +17,7 @@ import { createBrowserClient as createBrowserClientFn } from '@supabase/ssr';
  */
 export function createBrowserClient() {
   return createBrowserClientFn(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
   );
 }
