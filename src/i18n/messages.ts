@@ -6,14 +6,6 @@ export const messages = {
          label: "Switch language",
          shortLabel: "EN",
       },
-      privacyConsent: {
-         title: "Privacy preferences",
-         description:
-            "We use necessary technologies to operate the site. With your consent, we also use Umami for aggregated analytics so we can improve navigation and Travel Designer conversion. We do not send names, emails, phone numbers, or free-form chat text to analytics events.",
-         acceptAnalytics: "Accept analytics",
-         rejectAnalytics: "Only necessary",
-         privacyNotice: "Read Privacy Notice",
-      },
 navbar: {
           home: "Home",
           tours: "Tours",
@@ -452,8 +444,8 @@ privacy: {
                    title: "Simplified Privacy Notice",
                    paragraphs: [
                       "Controller: Abraham Jesús Marrufo Tabasco, located at C 17 C 10 y 14, sin número, Río Lagartos, Yucatán, CP 97720, Mexico.",
-                      "Data processed: contact details, travel preferences, Travel Designer conversation data and technical observability data, website analytics events, and connection/device information. We do not intentionally request sensitive personal data.",
-                      "Main purposes: provide tourism information, prepare personalized tour proposals, contact you, operate Travel Designer, detect errors, measure performance, and understand aggregated website use. Optional purposes that require your consent include promotional communications and non-essential analytics where applicable.",
+                      "Data processed: contact details, travel preferences, Travel Designer conversation data and technical observability data, and connection/device information. We do not intentionally request sensitive personal data.",
+                      "Main purposes: provide tourism information, prepare personalized tour proposals, contact you, operate Travel Designer, detect errors, and measure performance. Optional purposes that require your consent include promotional communications where applicable.",
                       "You may limit use or disclosure and exercise your ARCO rights by contacting: ajmtc9@outlook.com. This simplified notice is complemented by the full Privacy Notice below.",
                    ],
                 },
@@ -468,16 +460,15 @@ privacy: {
                    title: "II. Personal Data We Collect",
                    paragraphs: [
                       "Through our website and the Travel Designer (AI chatbot), we may collect the following personal data when you choose to provide it: full name, email address, phone number, travel preferences, requested destinations, dates, group size, budget, and additional notes related to your tour request.",
-                      "For technical observability and service improvement, we may also process Travel Designer conversation traces, input and output tokens, latency, errors, agent tool calls or technical events, and aggregated website usage events.",
-                      "We do NOT intentionally collect sensitive personal data such as financial information, medical data, biometric data, ethnic origin, religious beliefs, political affiliation, sexual orientation, or union membership. Please do not provide sensitive or unnecessary personal information through the chatbot or analytics-related interactions.",
+                      "For technical observability and service improvement, we may also process Travel Designer conversation traces, input and output tokens, latency, errors, and agent tool calls or technical events.",
+                      "We do NOT intentionally collect sensitive personal data such as financial information, medical data, biometric data, ethnic origin, religious beliefs, political affiliation, sexual orientation, or union membership. Please do not provide sensitive or unnecessary personal information through the chatbot.",
                    ],
                 },
                 {
                    title: "III. Purpose of Data Processing",
                    paragraphs: [
                       "Purposes that do not require separate consent because they are necessary to provide the requested service: responding to your inquiry, preparing a personalized tour proposal, contacting you about that request, operating the website and Travel Designer, maintaining security, preventing abuse, detecting technical errors, measuring latency and performance, and keeping evidence of requests when necessary.",
-                      "Purposes that may require consent or may be limited by you: sending promotional communications, newsletters, or marketing content; and using non-essential analytics or tracking technologies when they process personal data beyond what is strictly necessary.",
-                      "Analytics purposes: To measure visited pages, traffic sources, aggregated events, and non-invasive usage metrics through Umami so we can improve navigation, content, and conversion toward contact or tour design. We do not intentionally send names, emails, phone numbers, free-form chat text, or unnecessary personal data to Umami events.",
+                      "Purposes that may require consent or may be limited by you: sending promotional communications, newsletters, or marketing content.",
                       "We do not use your data for unrelated or analogous purposes without providing the legally required notice or obtaining consent when applicable.",
                    ],
                 },
@@ -495,7 +486,6 @@ privacy: {
                       "We do not sell your personal data. We may use third-party service providers as processors or independent services needed to operate the website and Travel Designer.",
                       "OpenRouter (openrouter.ai) processes Travel Designer conversations to provide AI functionality. OpenRouter has its own data retention policy, available at: https://openrouter.ai/privacy",
                       "Laminar is used for technical and LLM observability of Travel Designer, including traces, input/output token counts, latency, errors, and technical tool-call events. This helps us debug and improve the service.",
-                      "Umami is used for privacy-friendly web analytics, including visited pages, traffic sources, aggregated events, and non-invasive usage metrics. We do not intentionally send names, emails, phone numbers, free-form chat text, or unnecessary personal data to Umami events.",
                       "Some providers may be located outside Mexico, which may involve international transfers or remote processing. By using Travel Designer or submitting information through the website, you acknowledge that these providers may process data under their own terms and privacy policies, which we do not control. Where the law requires express consent for a specific transfer, we will request it before carrying it out.",
                    ],
                 },
@@ -525,9 +515,8 @@ privacy: {
                 {
                    title: "IX. Cookies and Tracking Technologies",
                    paragraphs: [
-                      "We classify tracking technologies by purpose: necessary technologies for site operation and security; analytics technologies for aggregated measurement; and external service technologies used by providers that enable AI, hosting, or observability.",
-                      "Our website does not use first-party advertising cookies. Umami is configured as a lightweight analytics tool focused on aggregated metrics and does not require us to send personally identifying event data.",
-                      "Umami may process technical request information necessary to provide analytics, such as visited pages, referrers or traffic sources, browser/device information, and aggregated events. According to the way we use it, analytics events should not include personal data such as names, emails, phone numbers, or free-form chat content.",
+                      "We classify tracking technologies by purpose: necessary technologies for site operation and security; and external service technologies used by providers that enable AI, hosting, or observability.",
+                      "Our website does not use first-party advertising cookies.",
                       "Other third-party services may indirectly collect technical data: web hosting servers may register IP addresses and connection data; OpenRouter processes Travel Designer conversations; and Laminar processes technical observability data for Travel Designer.",
                       "You can disable or limit cookies and tracking technologies through your browser settings, although doing so may affect some site functionality.",
                    ],
@@ -537,7 +526,7 @@ privacy: {
                    paragraphs: [
                       "If you consider that your personal data protection rights have been violated, you may contact the competent Mexican data protection authority. Following the 2025 institutional changes, the competent authority is linked to the Secretaría Anticorrupción y Buen Gobierno / Transparencia para el Pueblo, subject to the applicable regulations in force.",
                       "We reserve the right to modify this Privacy Notice at any time. Any changes will be published on this same page.",
-                      "Date of last update: June 23, 2026",
+                      "Date of last update: December 31, 2026",
                       "By providing your personal data through our website or chatbot, you acknowledge that you have read, understood, and accept the terms of this Privacy Notice.",
                    ],
                 },
@@ -549,14 +538,6 @@ privacy: {
       localeSwitch: {
          label: "Cambiar idioma",
          shortLabel: "ES",
-      },
-      privacyConsent: {
-         title: "Preferencias de privacidad",
-         description:
-            "Usamos tecnologías necesarias para operar el sitio. Con tu consentimiento, también usamos Umami para analítica agregada y mejorar la navegación y la conversión de Travel Designer. No enviamos nombres, correos, teléfonos ni texto libre del chat a eventos de analítica.",
-         acceptAnalytics: "Aceptar analítica",
-         rejectAnalytics: "Solo necesarias",
-         privacyNotice: "Leer Aviso de Privacidad",
       },
 navbar: {
           home: "Inicio",
@@ -995,8 +976,8 @@ privacy: {
                    title: "Aviso de Privacidad Simplificado",
                    paragraphs: [
                       "Responsable: Abraham Jesús Marrufo Tabasco, con domicilio en C 17 C 10 y 14, sin número, Río Lagartos, Yucatán, CP 97720, México.",
-                      "Datos tratados: datos de contacto, preferencias de viaje, datos de conversación de Travel Designer y observabilidad técnica, eventos de analítica web e información de conexión/dispositivo. No solicitamos intencionalmente datos personales sensibles.",
-                      "Finalidades principales: proporcionar información turística, elaborar propuestas personalizadas de tour, contactarle, operar Travel Designer, detectar errores, medir rendimiento y entender el uso agregado del sitio. Las finalidades opcionales que requieren su consentimiento incluyen comunicaciones promocionales y analítica no esencial cuando aplique.",
+                      "Datos tratados: datos de contacto, preferencias de viaje, datos de conversación de Travel Designer y observabilidad técnica, e información de conexión/dispositivo. No solicitamos intencionalmente datos personales sensibles.",
+                      "Finalidades principales: proporcionar información turística, elaborar propuestas personalizadas de tour, contactarle, operar Travel Designer, detectar errores y medir rendimiento. Las finalidades opcionales que requieren su consentimiento incluyen comunicaciones promocionales cuando aplique.",
                       "Puede limitar el uso o divulgación y ejercer sus derechos ARCO escribiendo a: ajmtc9@outlook.com. Este aviso simplificado se complementa con el Aviso de Privacidad integral que aparece a continuación.",
                    ],
                 },
@@ -1011,16 +992,15 @@ privacy: {
                    title: "II. Datos Personales que Recopilamos",
                    paragraphs: [
                       "A través de nuestro sitio web y del Travel Designer (chatbot de IA), podemos recopilar los siguientes datos personales cuando usted decide proporcionarlos: nombre completo, correo electrónico, número de teléfono, preferencias de viaje, destinos solicitados, fechas, tamaño del grupo, presupuesto y notas adicionales relacionadas con su solicitud de tour.",
-                      "Para observabilidad técnica y mejora del servicio, también podemos procesar trazas de conversación del Travel Designer, tokens de entrada y salida, latencia, errores, llamadas a herramientas o eventos técnicos del agente, y eventos agregados de uso del sitio web.",
-                      "NO recopilamos intencionalmente datos personales sensibles como: información financiera, datos médicos, datos biométricos, origen étnico, creencias religiosas, afiliación política, orientación sexual o afiliación sindical. Por favor, no proporcione información sensible ni datos personales innecesarios a través del chatbot o interacciones relacionadas con analítica.",
+                      "Para observabilidad técnica y mejora del servicio, también podemos procesar trazas de conversación del Travel Designer, tokens de entrada y salida, latencia, errores, y llamadas a herramientas o eventos técnicos del agente.",
+                      "NO recopilamos intencionalmente datos personales sensibles como: información financiera, datos médicos, datos biométricos, origen étnico, creencias religiosas, afiliación política, orientación sexual o afiliación sindical. Por favor, no proporcione información sensible ni datos personales innecesarios a través del chatbot.",
                    ],
                 },
                 {
                    title: "III. Finalidad del Tratamiento de Datos",
                    paragraphs: [
                       "Finalidades que no requieren consentimiento separado por ser necesarias para prestar el servicio solicitado: responder a su solicitud, elaborar una propuesta personalizada de tour, contactarle sobre esa solicitud, operar el sitio web y Travel Designer, mantener la seguridad, prevenir abuso, detectar errores técnicos, medir latencia y rendimiento, y conservar evidencia de solicitudes cuando sea necesario.",
-                      "Finalidades que pueden requerir consentimiento o que usted puede limitar: enviar comunicaciones promocionales, boletines o contenido de marketing; y usar analítica o tecnologías de rastreo no esenciales cuando procesen datos personales más allá de lo estrictamente necesario.",
-                      "Finalidades de analítica: Medir páginas visitadas, fuentes de tráfico, eventos agregados y métricas de uso no invasivas mediante Umami para mejorar la navegación, el contenido y la conversión hacia contacto o diseño de tours. No enviamos intencionalmente nombres, correos, teléfonos, texto libre del chat ni datos personales innecesarios a eventos de Umami.",
+                      "Finalidades que pueden requerir consentimiento o que usted puede limitar: enviar comunicaciones promocionales, boletines o contenido de marketing.",
                       "No usamos sus datos para finalidades no relacionadas o análogas sin proporcionar el aviso legalmente requerido u obtener consentimiento cuando aplique.",
                    ],
                 },
@@ -1038,7 +1018,6 @@ privacy: {
                       "No vendemos sus datos personales. Podemos utilizar proveedores externos como encargados del tratamiento o servicios independientes necesarios para operar el sitio web y Travel Designer.",
                       "OpenRouter (openrouter.ai) procesa las conversaciones de Travel Designer para proporcionar funcionalidad de IA. OpenRouter tiene su propia política de retención de datos, disponible en: https://openrouter.ai/privacy",
                       "Laminar se utiliza para observabilidad técnica y de LLM en Travel Designer, incluyendo trazas, conteo de tokens de entrada/salida, latencia, errores y eventos técnicos de llamadas a herramientas. Esto nos ayuda a depurar y mejorar el servicio.",
-                      "Umami se utiliza para analítica web con enfoque de privacidad, incluyendo páginas visitadas, fuentes de tráfico, eventos agregados y métricas de uso no invasivas. No enviamos intencionalmente nombres, correos, teléfonos, texto libre del chat ni datos personales innecesarios a eventos de Umami.",
                       "Algunos proveedores pueden encontrarse fuera de México, lo que puede implicar transferencias internacionales o procesamiento remoto. Al usar Travel Designer o enviar información por el sitio, usted reconoce que estos proveedores pueden procesar datos bajo sus propios términos y políticas de privacidad, las cuales no controlamos. Cuando la ley exija consentimiento expreso para una transferencia específica, lo solicitaremos antes de realizarla.",
                    ],
                 },
@@ -1068,9 +1047,8 @@ privacy: {
                 {
                    title: "IX. Cookies y Tecnologías de Rastreo",
                    paragraphs: [
-                      "Clasificamos las tecnologías de rastreo por finalidad: tecnologías necesarias para operación y seguridad del sitio; tecnologías analíticas para medición agregada; y tecnologías de servicios externos usados por proveedores que habilitan IA, alojamiento u observabilidad.",
-                      "Nuestro sitio web no utiliza cookies propias de publicidad. Umami está configurado como una herramienta ligera de analítica enfocada en métricas agregadas y no requiere que enviemos datos personales identificables en los eventos.",
-                      "Umami puede procesar información técnica necesaria para proporcionar analítica, como páginas visitadas, referentes o fuentes de tráfico, información de navegador/dispositivo y eventos agregados. Según la forma en que lo usamos, los eventos de analítica no deben incluir datos personales como nombres, correos, teléfonos ni contenido libre del chat.",
+                      "Clasificamos las tecnologías de rastreo por finalidad: tecnologías necesarias para operación y seguridad del sitio; y tecnologías de servicios externos usados por proveedores que habilitan IA, alojamiento u observabilidad.",
+                      "Nuestro sitio web no utiliza cookies propias de publicidad.",
                       "Otros servicios de terceros pueden recopilar datos técnicos de manera indirecta: los servidores de alojamiento web pueden registrar direcciones IP y datos de conexión; OpenRouter procesa conversaciones de Travel Designer; y Laminar procesa datos de observabilidad técnica de Travel Designer.",
                       "Puede deshabilitar o limitar cookies y tecnologías de rastreo desde la configuración de su navegador, aunque hacerlo podría afectar algunas funcionalidades del sitio.",
                    ],
@@ -1080,7 +1058,7 @@ privacy: {
                    paragraphs: [
                       "Si considera que sus derechos de protección de datos personales han sido vulnerados, puede acudir ante la autoridad mexicana competente en protección de datos personales. Tras los cambios institucionales de 2025, la autoridad competente está vinculada a la Secretaría Anticorrupción y Buen Gobierno / Transparencia para el Pueblo, sujeto a la normativa aplicable vigente.",
                       "Nos reservamos el derecho de modificar el presente Aviso de Privacidad en cualquier momento. Los cambios serán publicados en esta misma página.",
-                      "Fecha de última actualización: 23 de junio de 2026",
+                      "Fecha de última actualización: 31 de diciembre de 2026",
                       "Al proporcionar sus datos personales a través de nuestro sitio web o chatbot, usted manifiesta haber leído, entendido y aceptado los términos del presente Aviso de Privacidad.",
                    ],
                 },
